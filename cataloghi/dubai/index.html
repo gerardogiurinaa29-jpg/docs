@@ -34,6 +34,9 @@ main{max-width:860px;margin:auto;padding:16px max(2vw,8px) 80px}
 .pg{position:relative;margin:0 auto 18px;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.08);aspect-ratio:1120 / 1400}
 .pg img{display:block;width:100%;height:100%;object-fit:contain}
 .pg span{position:absolute;right:8px;bottom:-16px;font-size:11px;color:var(--mute)}
+.dl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.dl .main{background:linear-gradient(180deg,#f6e0a0,#d2a650 55%,#b08333);color:#1f0a0e;border:0;font-weight:700}
+.dlmsg{font-size:13px;color:var(--mute);margin:8px auto 0;max-width:560px;min-height:1.2em}
 .sep{text-align:center;margin:34px 0 22px;font:italic 500 26px "Cormorant Garamond",serif;color:var(--br)}
 main.grid{max-width:1100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
 main.grid .sep{grid-column:1/-1;margin:16px 0 0}
@@ -56,6 +59,12 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 40px}
 <h1>Catalogo Dubai 2025</h1>
 <p>World Art Dubai · 17–20 aprile 2025 · 296 pagine</p>
 <div class="parts" id="parts"></div>
+<div class="dl">
+<button class="main" id="sendpdf" type="button">Invia il catalogo PDF</button>
+<a class="back" id="getpdf" href="catalogo.pdf" download="Catalogo Dubai 2025 - Re d'Italia Art.pdf" style="min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:22px">Scarica PDF (65 MB)</a>
+<button id="sendlink" type="button">Invia il link</button>
+</div>
+<p class="dlmsg" id="dlmsg"></p>
 </section>
 <main id="m"></main>
 <footer>M&amp;M Re d’Italia Art · Arte Italia Nostra</footer>
@@ -84,6 +93,23 @@ m.addEventListener('click',e=>{if(!m.classList.contains('grid'))return;const p=e
 document.getElementById('go').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('n');if(v.value)go(+v.value);v.blur()});
 const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting)ctr.textContent=x.target.dataset.i+' / '+N},{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('.pg').forEach(p=>io.observe(p));
+}
+
+{
+const T='Catalogo Dubai 2025',FN="Catalogo Dubai 2025 - Re d'Italia Art.pdf",msg=document.getElementById("dlmsg"),b=document.getElementById("sendpdf");
+document.getElementById("sendlink").addEventListener("click",async()=>{const url=location.href.split("#")[0],text=T+" · Re d'Italia Art";
+ try{if(navigator.share){await navigator.share({title:T,text,url});return}}catch(e){if(e.name==="AbortError")return}
+ window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank","noopener")});
+b.addEventListener("click",async()=>{
+ if(!(navigator.canShare&&window.File)){msg.textContent="Su questo dispositivo usa “Scarica PDF” e poi allega il file al messaggio.";document.getElementById("getpdf").click();return}
+ b.disabled=true;
+ try{const r=await fetch("catalogo.pdf");const tot=+r.headers.get("content-length")||0;const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;msg.textContent="Scarico il catalogo… "+(tot?Math.round(got/tot*100)+"%":(got/1048576).toFixed(0)+" MB")}
+  const f=new File(parts,FN,{type:"application/pdf"});
+  if(navigator.canShare({files:[f]})){msg.textContent="Scegli WhatsApp, Mail o un'altra app.";await navigator.share({files:[f],title:T});msg.textContent="Catalogo pronto per l'invio."}
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=FN;document.body.appendChild(a);a.click();a.remove();msg.textContent="PDF scaricato: allegalo al messaggio."}
+ }catch(e){msg.textContent=e&&e.name==="AbortError"?"Invio annullato.":"Non riesco a scaricare il catalogo: controlla la connessione e riprova."}
+ b.disabled=false});
 }
 </script>
 </body>
