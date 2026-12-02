@@ -87,6 +87,7 @@ const ROOT="1if7QeoBv5gIhnFW1xD6KmKB3NYvzoiEg";
 const C=[
  {t:"Schede tecniche",s:"Da far firmare al cliente",id:"11g2MIFojN7oRI5Zock-OrUYuzc5hqYLI"},
  {t:"Depliant opere",s:"Da mostrare ai clienti",id:"1VeSRM_OWhH4CkkyUe8uKS_ML2N9-SwMb"},
+ {t:"Cataloghi",s:"Dubai · Bruxelles · Miami",url:"https://gerardogiurinaa29-jpg.github.io/docs/cataloghi/",l:"Apri i cataloghi a schermo intero ↗"},
  {t:"Approfondimenti",s:"I libretti delle opere",id:"1hq2YVq-z_rbTBS9-9GcXczskYkmnPSrc"},
  {t:"Metodologie di vendita",s:"Analitica e sintetica",id:"1gBWqyt8-oXubmd58SIi_5uoIN5_BY9nC"},
  {t:"Dispense tecniche",s:"Per prepararsi all’incontro",id:"1CpstZyncIzS_MQWMrNt1nMm-s_nn8DDB"},
@@ -97,7 +98,7 @@ const C=[
 ];
 const sp=document.getElementById("spines"),fr=document.getElementById("frame"),op=document.getElementById("open");
 sp.innerHTML=C.map((c,i)=>`<button class="spine" role="tab" data-i="${i}" aria-selected="false"><b>${c.t}</b><span>${c.s}</span></button>`).join("");
-const pick=i=>{sp.querySelectorAll(".spine").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.i===i)));fr.src=C[i].url||("https://drive.google.com/embeddedfolderview?id="+C[i].id+"#list");op.href=C[i].url||("https://drive.google.com/drive/folders/"+C[i].id);op.textContent=C[i].url?"Apri il video a schermo intero ↗":"Apri la cartella su Drive ↗";try{localStorage.setItem("rdi-docs",i)}catch(e){}};
+const pick=i=>{sp.querySelectorAll(".spine").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.i===i)));fr.src=C[i].url||("https://drive.google.com/embeddedfolderview?id="+C[i].id+"#list");op.href=C[i].url||("https://drive.google.com/drive/folders/"+C[i].id);op.textContent=C[i].l||(C[i].url?"Apri il video a schermo intero ↗":"Apri la cartella su Drive ↗");try{localStorage.setItem("rdi-docs",i)}catch(e){}};
 sp.addEventListener("click",e=>{const b=e.target.closest(".spine");if(b)pick(+b.dataset.i)});
 let start=0;try{start=+localStorage.getItem("rdi-docs")||0}catch(e){}pick(Math.min(start,C.length-1));
 const share='<span style="white-space:nowrap">Condividi ⬆️</span>';

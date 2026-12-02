@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cataloghi Re d'Italia Art</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#e8bf62;--gold2:#f6dc98;--ink:#f3ead8;--soft:#cdb9a0;--line:rgba(232,191,98,.3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050505;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px 40px}
+h1{font:600 clamp(28px,6vw,40px)/1.05 "Cormorant Garamond",Georgia,serif;color:var(--gold2);margin:0 0 4px}
+p{margin:0 0 18px;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#141210;color:var(--ink);text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--gold);outline:none}
+.card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#fbf6ec}
+.card div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
+.card b{font:600 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--gold2)}
+.card span{font-size:14px;color:var(--soft)}
+.card em{font-style:normal;font-weight:700;font-size:14px;color:var(--gold);margin-top:4px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card b{font-size:17px}.card span{display:none}.card em{font-size:12px}.card div{padding:8px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <h1>Cataloghi Re d'Italia Art</h1>
+ <p>Tocca un catalogo per sfogliarlo pagina per pagina.</p>
+ <div class="grid">
+  <a class="card" href="miami/"><img src="miami/cover.jpg" alt="Copertina Catalogo Miami 2026" loading="lazy"><div><b>Catalogo Miami 2026</b><span>Spectrum · Red Dot Miami · 2–6 dicembre 2026</span><em>448 pagine · Sfoglia →</em></div></a>
+  <a class="card" href="bruxelles/"><img src="bruxelles/cover.jpg" alt="Copertina Catalogo Bruxelles 2025" loading="lazy"><div><b>Catalogo Bruxelles 2025</b><span>Art3f Bruxelles · 21–23 novembre 2025</span><em>304 pagine · Sfoglia →</em></div></a>
+  <a class="card" href="dubai/"><img src="dubai/cover.jpg" alt="Copertina Catalogo Dubai 2025" loading="lazy"><div><b>Catalogo Dubai 2025</b><span>World Art Dubai · 17–20 aprile 2025</span><em>296 pagine · Sfoglia →</em></div></a>
+ </div>
+</main>
+</body>
+</html>
