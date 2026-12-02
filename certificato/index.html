@@ -64,10 +64,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 
 /* Modello 1 · Accademico (diploma di laurea) */
 .m1{background:#f8f1e1}
-.m1 .body{padding:118px 100px 96px}
-.m1 .uni{font-family:UnifrakturMaguntia,"Cormorant Garamond",serif;font-size:58px;line-height:1;color:#1d1a16;margin:8px 0 2px}
+.m1 .body{padding:104px 100px 96px}
+.m1 .uni{font-family:UnifrakturMaguntia,"Cormorant Garamond",serif;font-size:50px;line-height:1.05;color:#1d1a16;margin:30px 0 6px}
 .m1 .sub{font-family:Cinzel,serif;font-size:13px;letter-spacing:.34em;color:#6b5320}
-.m1 .title{font-family:Cinzel,serif;font-weight:600;font-size:25px;letter-spacing:.16em;margin:34px 0 4px}
+.m1 .title{font-family:Cinzel,serif;font-weight:600;font-size:20px;letter-spacing:.3em;margin:0 0 4px}
 .m1 .prog{font-style:italic;font-size:22px;color:#6b5320}
 .m1 .lead{font-size:20px;font-style:italic;margin:30px 0 4px}
 .m1 .f-name{font-size:60px;color:#1d1a16;margin:2px 0 4px}
@@ -128,29 +128,17 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 <main class="wrap">
  <header class="top">
   <img src="../icon-192.png" alt="Re d'Italia Docs">
-  <div><h1>Certificato del collezionista</h1><p>Compila, scegli il modello e invialo via WhatsApp o email.</p></div>
+  <div><h1>Certificato del collezionista</h1><p>Compila nome, opera e data, poi invialo via WhatsApp o email.</p></div>
  </header>
  <div class="app">
   <section class="form" aria-label="Dati del certificato">
-   <h2>Modello</h2>
-   <div class="models" id="models"></div>
-   <h2>Dati</h2>
-   <label for="cat">Tipologia</label>
-   <select id="cat"></select>
-   <label for="nome">Collezionista</label>
-   <input id="nome" autocomplete="off" placeholder="Nome e cognome">
-   <label for="opera">Opera o collezione</label>
+   <h2>Compila il certificato</h2>
+   <label for="nome">Nome e cognome del collezionista</label>
+   <input id="nome" autocomplete="off" autocapitalize="words" placeholder="Es. Giovanni Rossi">
+   <label for="opera">Opera</label>
    <input id="opera" autocomplete="off" placeholder="Es. Icones Bibliae – La Bibbia della speranza">
-   <label for="det">Autore, editore, dettagli</label>
-   <textarea id="det" placeholder="Es. Facsimile in tiratura limitata, esemplare n. 125/999"></textarea>
-   <div class="row">
-    <div><label for="luogo">Luogo</label><input id="luogo" autocomplete="off" placeholder="Roma"></div>
-    <div><label for="data">Data</label><input id="data" type="date"></div>
-   </div>
-   <div class="row">
-    <div><label for="ad">Art dealer</label><input id="ad" autocomplete="name" placeholder="Nome e cognome"></div>
-    <div><label for="num">N. certificato</label><input id="num" autocomplete="off"></div>
-   </div>
+   <label for="data">Data</label>
+   <input id="data" type="date">
    <div class="acts">
     <button class="btn" id="share" type="button">Invia (WhatsApp, email…)</button>
     <button class="btn alt" id="pdf" type="button">Scarica PDF</button>
@@ -185,8 +173,8 @@ const MODELS=[
  {k:"m3",n:"Istituzionale",d:"Sobrio, da atto ufficiale"},
  {k:"m4",n:"Nero e oro",d:"Lo stile della maison"}
 ];
-$("cat").innerHTML=CATS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join("");
-$("models").innerHTML=MODELS.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="false">${m.n}<small>${m.d}</small></button>`).join("");
+
+
 
 /* ---------- disegni SVG ---------- */
 const crown=(c,w)=>`<svg width="${w}" height="${w*.62}" viewBox="0 0 100 62" aria-hidden="true"><g fill="${c}"><path d="M8 46 L4 14 L26 32 L50 6 L74 32 L96 14 L92 46 Z"/><rect x="8" y="49" width="84" height="9" rx="2"/><circle cx="4" cy="12" r="4.5"/><circle cx="50" cy="5" r="5"/><circle cx="96" cy="12" r="4.5"/></g><g fill="#fff" opacity=".55"><circle cx="30" cy="53.5" r="2"/><circle cx="50" cy="53.5" r="2"/><circle cx="70" cy="53.5" r="2"/></g></svg>`;
@@ -210,11 +198,11 @@ function seal(kind){
  <g transform="translate(46 50) scale(.4)" fill="${wax[2]}" opacity=".9"><path d="M8 46 L4 14 L26 32 L50 6 L74 32 L96 14 L92 46 Z"/><rect x="8" y="49" width="84" height="9" rx="2"/></g></svg>`}
 
 /* ---------- testi comuni ---------- */
+let NUM="";
 function data(){
- const c=CATS[+$("cat").value]||CATS[0];
  const d=$("data").value?new Date($("data").value+"T12:00"):new Date();
  const dt=d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
- return {c,nome:$("nome").value.trim()||"Nome del collezionista",opera:$("opera").value.trim()||"Titolo dell’opera o della collezione",det:$("det").value.trim(),luogo:$("luogo").value.trim()||"Roma",dt,ad:$("ad").value.trim(),num:$("num").value.trim()}
+ return {nome:$("nome").value.trim()||"Nome e Cognome",opera:$("opera").value.trim()||"Titolo dell’opera",dt,num:NUM,ad:""}
 }
 const sigs=(v,sealKind)=>`<div class="sigs"><div class="sig"><div class="who">${esc(v.ad)}</div><div class="ln">L’Art Dealer</div></div>${seal(sealKind)}<div class="sig"><div class="who">Re d’Italia Art</div><div class="ln">La Direzione</div></div></div>`;
 
@@ -232,17 +220,16 @@ function render(k,v){
    ${rosette(W/2,H*.56,250,60,36,g,.07)}
   </svg>
   <div class="body">
-   ${crown("#8a6d2b",64)}
-   <div class="uni">Re d’Italia Art</div>
-   <div class="sub">COLLEZIONI PRIVATE D’ARTE ITALIANA</div>
-   <div class="title">CERTIFICAZIONE OPERA STORICA</div>
+   <img class="logo" src="logo-oro.png" alt="M&amp;M Re d’Italia Art" style="height:118px">
+   <div class="sub" style="margin-top:10px">COLLEZIONI PRIVATE D’ARTE ITALIANA</div>
+   <div class="uni">Certificazione Opera Storica</div>
    <div class="prog">«Arte Italia Nostra»</div>
    <div class="mid"><div class="lead">si conferisce al Collezionista</div>
    <div class="f-name">${esc(v.nome)}</div>
-   <div class="txt">il presente attestato, a certificazione che ${esc(v.c.art)}</div>
-   <div class="op">${esc(v.opera)}</div>${det}
-   <div class="txt" style="margin-top:8px">${esc(v.c.tx)}.</div>
-   <div class="place">${esc(v.luogo)}, ${esc(v.dt)}</div></div>
+   <div class="txt">il presente attestato, a certificazione che l’opera</div>
+   <div class="op">${esc(v.opera)}</div>
+   <div class="txt" style="margin-top:8px">facente parte della sua collezione, riveste un rilevante valore storico e culturale all’interno del patrimonio artistico italiano.</div>
+   <div class="place">${esc(v.dt)}</div></div>
    ${sigs(v,"red")}
    <div class="num" style="margin-top:18px;color:#6b5320">CERTIFICATO N. ${esc(v.num)}</div>
   </div></div>`}
@@ -256,7 +243,7 @@ function render(k,v){
    ${corner(58,58,1,1,g)}${corner(W-58,58,-1,1,g)}${corner(58,H-58,1,-1,g)}${corner(W-58,H-58,-1,-1,g)}
   </svg>
   <div class="body">
-   <img class="logo" src="logo-ink.png" alt="Re d’Italia Art" style="height:96px" onerror="this.outerHTML=window.__mark('#2a2117',40)">
+   <img class="logo" src="logo-oro.png" alt="Re d’Italia Art" style="height:96px" onerror="this.outerHTML=window.__mark('#2a2117',40)">
    <div class="title">Certificazione<br>Opera Storica</div>
    <div class="prog">«ARTE ITALIA NOSTRA»</div>
    ${orn(g,300)}
@@ -319,22 +306,15 @@ function render(k,v){
 window.__mark=mark;
 
 /* ---------- stato, anteprima ---------- */
-let model="m1";
-const S="rdi-cert";
-try{const s=JSON.parse(localStorage.getItem(S)||"{}");if(s.ad)$("ad").value=s.ad;if(s.luogo)$("luogo").value=s.luogo;if(s.model)model=s.model}catch(e){}
+const model="m1";
 const p2=n=>String(n).padStart(2,"0"),now=new Date();
 $("data").value=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
-$("num").value=`RDI-${now.getFullYear()}-${p2(now.getMonth()+1)}${p2(now.getDate())}-${String(Math.floor(Math.random()*9000)+1000)}`;
+NUM=`RDI-${now.getFullYear()}-${p2(now.getMonth()+1)}${p2(now.getDate())}-${String(Math.floor(Math.random()*9000)+1000)}`;
 const box=$("box");
 function fit(){const c=box.firstElementChild;if(c)c.style.transform=`scale(${box.clientWidth/794})`}
-function draw(){
- box.innerHTML=render(model,data());fit();
- document.querySelectorAll("#models button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===model)));
- try{localStorage.setItem(S,JSON.stringify({ad:$("ad").value,luogo:$("luogo").value,model}))}catch(e){}
-}
+function draw(){box.innerHTML=render(model,data());fit()}
 new ResizeObserver(fit).observe(box);
-$("models").addEventListener("click",e=>{const b=e.target.closest("button");if(b){model=b.dataset.k;draw()}});
-["cat","nome","opera","det","luogo","data","ad","num"].forEach(id=>$(id).addEventListener("input",draw));
+["nome","opera","data"].forEach(id=>$(id).addEventListener("input",draw));
 draw();
 if(document.fonts)document.fonts.ready.then(draw);
 
