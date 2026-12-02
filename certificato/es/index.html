@@ -39,6 +39,13 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;background:linear-gradient(180deg,#f6e0a0,#d2a650 55%,#b08333);color:#1f0a0e;font:700 15px Manrope,sans-serif;cursor:pointer;text-decoration:none}
 .btn.alt{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
 .btn[disabled]{opacity:.6;cursor:wait}
+.padwrap{margin-top:14px}
+.pad{position:relative;height:150px;border:1px dashed var(--gold);border-radius:12px;background:#fbf6ec;touch-action:none;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.pad .ph{position:absolute;left:0;right:0;bottom:34px;text-align:center;color:#9b8a6e;font-size:14px;pointer-events:none}
+.pad .bl{position:absolute;left:18px;right:18px;bottom:30px;border-top:1px solid #cdbb98;pointer-events:none}
+.padrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--soft)}
+.link{background:none;border:0;color:var(--gold2);font:600 14px Manrope,sans-serif;min-height:40px;cursor:pointer;padding:0 4px}
 .note{font-size:13px;color:var(--soft);margin:10px 0 0}
 .stage{position:sticky;top:12px}
 .paperbox{width:100%;aspect-ratio:210/297;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(232,191,98,.25)}
@@ -57,7 +64,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .cert .sigs{display:flex;justify-content:space-between;align-items:flex-end;width:100%}
 .cert .sig{width:230px;text-align:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .cert .sig .ln{border-top:1px solid currentColor;padding-top:6px;margin-top:6px}
-.cert .sig .who{font-family:"Pinyon Script",cursive;font-size:30px;letter-spacing:0;text-transform:none;line-height:1;height:34px}
+.cert .sig .who{font-family:"Pinyon Script",cursive;font-size:30px;letter-spacing:0;text-transform:none;line-height:1;height:76px;display:flex;align-items:flex-end;justify-content:center}
+.cert .sig .who img{max-height:74px;max-width:220px;display:block}
+.cert .sig .mm{position:relative;font-size:60px;color:#1a2440;transform:rotate(-6deg);transform-origin:50% 80%;padding-bottom:4px}
+.cert .sig .mm svg{position:absolute;left:-18px;right:-18px;bottom:-6px;width:calc(100% + 36px);height:22px}
 .cert .seal{width:132px;height:132px;flex:none}
 .cert .num{font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em}
 .cert img.logo{display:block}
@@ -139,6 +149,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
    <input id="opera" autocomplete="off" placeholder="Ej. Icones Bibliae – La Biblia de la esperanza">
    <label for="data">Fecha</label>
    <input id="data" type="date">
+   <div class="padwrap">
+    <label for="pad">Firma del Art Dealer</label>
+    <div class="pad"><div class="bl"></div><div class="ph" id="ph">Firme aquí con el dedo, el lápiz o el ratón</div><canvas id="pad" aria-label="Firma del Art Dealer"></canvas></div>
+    <div class="padrow"><span id="padmsg"></span><button class="link" id="clr" type="button">Borrar firma</button></div>
+   </div>
    <div class="acts">
     <button class="btn" id="share" type="button">Enviar (WhatsApp, correo…)</button>
     <button class="btn alt" id="pdf" type="button">Descargar PDF</button>
@@ -198,13 +213,13 @@ function seal(kind){
  <g transform="translate(46 50) scale(.4)" fill="${wax[2]}" opacity=".9"><path d="M8 46 L4 14 L26 32 L50 6 L74 32 L96 14 L92 46 Z"/><rect x="8" y="49" width="84" height="9" rx="2"/></g></svg>`}
 
 /* ---------- testi comuni ---------- */
-let NUM="";
+let NUM="",SIG="";
 function data(){
  const d=$("data").value?new Date($("data").value+"T12:00"):new Date();
  const dt=d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
  return {nome:$("nome").value.trim()||"Nombre y Apellidos",opera:$("opera").value.trim()||"Título de la obra",dt,num:NUM,ad:""}
 }
-const sigs=(v,sealKind)=>`<div class="sigs"><div class="sig"><div class="who">${esc(v.ad)}</div><div class="ln">El Art Dealer</div></div>${seal(sealKind)}<div class="sig"><div class="who">Re d’Italia Art</div><div class="ln">La Dirección</div></div></div>`;
+const sigs=(v,sealKind)=>`<div class="sigs"><div class="sig"><div class="who">${SIG?`<img src="${SIG}" alt="">`:""}</div><div class="ln">El Art Dealer</div></div>${seal(sealKind)}<div class="sig"><div class="who"><span class="mm">M&amp;M<svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C40 4 90 20 130 10 S185 6 196 12" fill="none" stroke="#1a2440" stroke-width="1.6" stroke-linecap="round"/></svg></span></div><div class="ln">La Dirección</div></div></div>`;
 
 function render(k,v){
  const W=794,H=1123;
@@ -317,6 +332,26 @@ new ResizeObserver(fit).observe(box);
 ["nome","opera","data"].forEach(id=>$(id).addEventListener("input",draw));
 draw();
 if(document.fonts)document.fonts.ready.then(draw);
+
+/* ---------- firma ---------- */
+const cv=$("pad"),ctx=cv.getContext("2d"),ph=$("ph"),pm=$("padmsg");
+let drawing=false,last=null,dirty=false;
+try{SIG=localStorage.getItem("rdi-firma")||""}catch(e){}
+function sizePad(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#1a2440";
+ if(SIG){const im=new Image();im.onload=()=>{const k=Math.min((r.width-40)/im.width,(r.height-40)/im.height,1);const w=im.width*k,h=im.height*k;ctx.drawImage(im,(r.width-w)/2,r.height-36-h,w,h)};im.src=SIG;ph.hidden=true;pm.textContent="Firma guardada en este dispositivo"}else{ph.hidden=false;pm.textContent=""}}
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure&&e.pointerType==="pen"?e.pressure:.5}}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pos(e);ph.hidden=true;if(!dirty&&SIG){ctx.clearRect(0,0,cv.width,cv.height)}dirty=true;ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle="#1a2440";ctx.fill()});
+cv.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const q=pos(ev);ctx.lineWidth=1.4+q.p*2.2;ctx.beginPath();ctx.moveTo(last.x,last.y);const mx=(last.x+q.x)/2,my=(last.y+q.y)/2;ctx.quadraticCurveTo(last.x,last.y,mx,my);ctx.lineTo(q.x,q.y);ctx.stroke();last=q}});
+function endStroke(){if(!drawing)return;drawing=false;exportSig()}
+cv.addEventListener("pointerup",endStroke);cv.addEventListener("pointercancel",endStroke);cv.addEventListener("pointerleave",endStroke);
+function exportSig(){ // ritaglia la firma e la mette nel certificato
+ const w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<=x0){return}
+ const m=8,c=document.createElement("canvas");c.width=x1-x0+m*2;c.height=y1-y0+m*2;c.getContext("2d").drawImage(cv,x0-m,y0-m,c.width,c.height,0,0,c.width,c.height);
+ SIG=c.toDataURL("image/png");try{localStorage.setItem("rdi-firma",SIG)}catch(e){}pm.textContent="Firma guardada en este dispositivo";draw()}
+$("clr").addEventListener("click",()=>{SIG="";dirty=false;try{localStorage.removeItem("rdi-firma")}catch(e){}ctx.clearRect(0,0,cv.width,cv.height);ph.hidden=false;pm.textContent="";draw()});
+new ResizeObserver(()=>{if(!drawing){dirty=false;sizePad()}}).observe(cv);
 
 /* ---------- PDF, invio, stampa ---------- */
 const msg=$("msg");
