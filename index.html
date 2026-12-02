@@ -36,6 +36,13 @@ h1{font:600 clamp(30px,6vw,42px)/1.05 "Cormorant Garamond",Georgia,serif;margin:
 .spine span{font-size:13px;color:var(--soft);font-weight:500}
 .spine[aria-selected=true]{background:linear-gradient(180deg,rgba(232,191,98,.22),rgba(232,191,98,.06));border-color:var(--gold)}
 .spine:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.extras{display:grid;gap:8px;margin:0 0 12px}.extras:empty{display:none}
+.xtra{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,rgba(232,191,98,.18),rgba(232,191,98,.04));color:var(--ink);text-decoration:none}
+.xtra:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.xtra i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1f0a0e;font:700 20px "Cormorant Garamond",serif;font-style:normal}
+.xtra b{display:block;font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--gold2)}
+.xtra span{font-size:14px;color:var(--soft)}
+.xtra em{margin-left:auto;font-style:normal;color:var(--gold);font-weight:700;white-space:nowrap}
 .shelf{background:#fbf6ec;border-radius:16px;overflow:hidden;border:1px solid var(--gold)}
 .shelf iframe{display:block;width:100%;height:min(62vh,560px);border:0;background:#fbf6ec}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:10px 0 0}
@@ -68,6 +75,7 @@ ol li b{color:var(--gold2)}
  </header>
 
  <div class="spines" role="tablist" id="spines"></div>
+ <div class="extras" id="extras"></div>
  <div class="shelf"><iframe id="frame" title="Documenti" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
  <div class="bar"><p id="hint">Tocca un documento per aprirlo, poi scaricalo o stampalo.</p><a class="btn" id="open" target="_blank" rel="noopener" href="#">Apri la cartella su Drive ↗</a></div>
  <p class="tip">🖨️ <b>Per stampare:</b> apri il documento → icona <b>Scarica</b> o menu <b>⋮</b> → <b>Stampa</b>. Su iPhone: <b>Condividi ⬆️ → Stampa</b>.</p>
@@ -85,9 +93,8 @@ ol li b{color:var(--gold2)}
 {
 const ROOT="1if7QeoBv5gIhnFW1xD6KmKB3NYvzoiEg";
 const C=[
- {t:"Schede tecniche",s:"Da far firmare al cliente",id:"11g2MIFojN7oRI5Zock-OrUYuzc5hqYLI"},
+ {t:"Schede tecniche",s:"Da far firmare al cliente",id:"11g2MIFojN7oRI5Zock-OrUYuzc5hqYLI",x:[{t:"Certificato di opera storica",s:"Compila nome, opera e data e invialo al collezionista",url:"https://gerardogiurinaa29-jpg.github.io/docs/certificato/"}]},
  {t:"Depliant opere",s:"Da mostrare ai clienti",id:"1VeSRM_OWhH4CkkyUe8uKS_ML2N9-SwMb"},
- {t:"Certificato",s:"Da compilare e inviare al collezionista",url:"https://gerardogiurinaa29-jpg.github.io/docs/certificato/",l:"Apri il certificato a schermo intero ↗"},
  {t:"Cataloghi",s:"Dubai · Bruxelles · Miami",url:"https://gerardogiurinaa29-jpg.github.io/docs/cataloghi/",l:"Apri i cataloghi a schermo intero ↗"},
  {t:"Approfondimenti",s:"I libretti delle opere",id:"1hq2YVq-z_rbTBS9-9GcXczskYkmnPSrc"},
  {t:"Metodologie di vendita",s:"Analitica e sintetica",id:"1gBWqyt8-oXubmd58SIi_5uoIN5_BY9nC"},
@@ -95,11 +102,11 @@ const C=[
  {t:"Rassegna stampa",s:"Dicono di noi",id:"1t_iMMNDhAhvNDIhP-Ndi1iAUxNozNbzE"},
  {t:"Video opere",s:"Icones Bibliae con musica",id:"1E0BjARhu6RmoGQrMQdddq0yRm772vGL9",url:"https://gerardogiurinaa29-jpg.github.io/docs/invito/video-icones/"},
  {t:"Video Walters",s:"Archimede e Icones Bibliae",id:"1E0BjARhu6RmoGQrMQdddq0yRm772vGL9",url:"https://gerardogiurinaa29-jpg.github.io/docs/invito/video-walters/"},
- {t:"Spagna Docs",s:"Documentos en español",id:"1lS293tgVNBWT6fjTNSTvJxHBus2hkz8R"}
+ {t:"Spagna Docs",s:"Documentos en español",id:"1lS293tgVNBWT6fjTNSTvJxHBus2hkz8R",x:[{t:"Certificado de obra histórica",s:"Rellene nombre, obra y fecha y envíelo al coleccionista",url:"https://gerardogiurinaa29-jpg.github.io/docs/certificato/es/",o:"Abrir ↗"}]}
 ];
-const sp=document.getElementById("spines"),fr=document.getElementById("frame"),op=document.getElementById("open");
+const ex=document.getElementById("extras"),sp=document.getElementById("spines"),fr=document.getElementById("frame"),op=document.getElementById("open");
 sp.innerHTML=C.map((c,i)=>`<button class="spine" role="tab" data-i="${i}" aria-selected="false"><b>${c.t}</b><span>${c.s}</span></button>`).join("");
-const pick=i=>{sp.querySelectorAll(".spine").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.i===i)));fr.src=C[i].url||("https://drive.google.com/embeddedfolderview?id="+C[i].id+"#list");op.href=C[i].url||("https://drive.google.com/drive/folders/"+C[i].id);op.textContent=C[i].l||(C[i].url?"Apri il video a schermo intero ↗":"Apri la cartella su Drive ↗");try{localStorage.setItem("rdi-docs",i)}catch(e){}};
+const pick=i=>{ex.innerHTML=(C[i].x||[]).map(x=>`<a class="xtra" href="${x.url}" target="_blank" rel="noopener"><i>✦</i><div><b>${x.t}</b><span>${x.s}</span></div><em>${x.o||"Apri ↗"}</em></a>`).join("");sp.querySelectorAll(".spine").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.i===i)));fr.src=C[i].url||("https://drive.google.com/embeddedfolderview?id="+C[i].id+"#list");op.href=C[i].url||("https://drive.google.com/drive/folders/"+C[i].id);op.textContent=C[i].l||(C[i].url?"Apri il video a schermo intero ↗":"Apri la cartella su Drive ↗");try{localStorage.setItem("rdi-docs",i)}catch(e){}};
 sp.addEventListener("click",e=>{const b=e.target.closest(".spine");if(b)pick(+b.dataset.i)});
 let start=0;try{start=+localStorage.getItem("rdi-docs")||0}catch(e){}pick(Math.min(start,C.length-1));
 const share='<span style="white-space:nowrap">Condividi ⬆️</span>';

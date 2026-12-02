@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificado Re d'Italia Art</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&family=UnifrakturMaguntia&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: solenne, istituzionale, come un diploma di laurea.
+   IDEA: il certificato è un foglio A4 vero, compilato a mano dall'art dealer.
+   PICTURE: il foglio stesso, grande, con cornici, sigillo e firme.
+   COLOUR and TYPE: avorio, inchiostro, oro e ceralacca; Cinzel, Cormorant, Pinyon Script per il nome.
+   LAYOUT: modulo a sinistra (sopra su telefono), foglio a destra, azioni sotto. */
+:root{color-scheme:dark;--gold:#e8bf62;--gold2:#f6dc98;--ink:#f3ead8;--soft:#cdb9a0;--line:rgba(232,191,98,.3);--card:#141210}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050505;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top img{width:48px;height:48px;border-radius:12px;box-shadow:0 0 0 1px rgba(232,191,98,.35)}
+.top h1{font:600 clamp(26px,5vw,36px)/1.05 "Cormorant Garamond",Georgia,serif;color:var(--gold2);margin:0}
+.top p{margin:0;color:var(--soft);font-size:14px}
+.app{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.form h2{font:600 20px "Cormorant Garamond",Georgia,serif;color:var(--gold2);margin:0 0 10px}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.models button{min-height:56px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);font:600 14px Manrope,sans-serif;text-align:left;padding:8px 10px;cursor:pointer}
+.models button small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.models button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(180deg,rgba(232,191,98,.22),rgba(232,191,98,.05))}
+label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:#0b0a09;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts{display:grid;gap:8px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;background:linear-gradient(180deg,#f6e0a0,#d2a650 55%,#b08333);color:#1f0a0e;font:700 15px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.stage{position:sticky;top:12px}
+.paperbox{width:100%;aspect-ratio:210/297;position:relative;overflow:hidden;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(232,191,98,.25)}
+.paperbox>.cert{position:absolute;left:0;top:0;transform-origin:0 0}
+.cap{text-align:center;color:var(--soft);font-size:13px;margin-top:8px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+
+/* ======= Il certificato: 794 × 1123 px = A4 a 96 dpi ======= */
+.cert{width:794px;height:1123px;position:relative;overflow:hidden;color:#1d1a16;font-family:"Cormorant Garamond",Georgia,serif;-webkit-font-smoothing:antialiased}
+.cert *{box-sizing:border-box}
+.cert .bg,.cert .frame{position:absolute;inset:0;width:100%;height:100%}
+.cert .body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert .f-name{font-family:"Pinyon Script",cursive;line-height:1.1}
+.cert .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.cert .fill{border-bottom:1px solid currentColor;padding:0 8px 2px;display:inline-block;min-width:60%}
+.cert .sigs{display:flex;justify-content:space-between;align-items:flex-end;width:100%}
+.cert .sig{width:230px;text-align:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.cert .sig .ln{border-top:1px solid currentColor;padding-top:6px;margin-top:6px}
+.cert .sig .who{font-family:"Pinyon Script",cursive;font-size:30px;letter-spacing:0;text-transform:none;line-height:1;height:34px}
+.cert .seal{width:132px;height:132px;flex:none}
+.cert .num{font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em}
+.cert img.logo{display:block}
+
+/* Modello 1 · Accademico (diploma di laurea) */
+.m1{background:#f8f1e1}
+.m1 .body{padding:104px 100px 96px}
+.m1 .uni{font-family:UnifrakturMaguntia,"Cormorant Garamond",serif;font-size:50px;line-height:1.05;color:#1d1a16;margin:30px 0 6px}
+.m1 .sub{font-family:Cinzel,serif;font-size:13px;letter-spacing:.34em;color:#6b5320}
+.m1 .title{font-family:Cinzel,serif;font-weight:600;font-size:23px;letter-spacing:.11em;white-space:nowrap;margin:34px 0 4px}
+.m1 .prog{font-style:italic;font-size:22px;color:#6b5320}
+.m1 .lead{font-size:20px;font-style:italic;margin:30px 0 4px}
+.m1 .f-name{font-size:60px;color:#1d1a16;margin:2px 0 4px}
+.m1 .txt{font-size:20px;line-height:1.5;max-width:560px;margin:14px 0 0}
+.m1 .op{font-family:"EB Garamond",serif;font-size:25px;font-weight:500;margin:6px 0 2px}
+.m1 .det{font-size:17px;font-style:italic;color:#4a3f33}
+.m1 .place{font-size:18px;margin:26px 0 0}
+.m1 .sigs{margin-top:auto}
+
+/* Modello 2 · Sigillo (classico, ceralacca e oro) */
+.m2{background:#fbf7ee}
+.m2 .body{padding:104px 92px 92px}
+.m2 .title{font-family:Cinzel,serif;font-weight:700;font-size:34px;letter-spacing:.12em;line-height:1.15;margin:22px 0 6px;color:#2a2117}
+.m2 .prog{font-family:Cinzel,serif;font-size:15px;letter-spacing:.3em;color:#8b1e22}
+.m2 .orn{width:300px;margin:18px 0}
+.m2 .lead{font-family:Cinzel,serif;font-size:13px;letter-spacing:.3em;color:#6b5320;margin-top:6px}
+.m2 .f-name{font-size:56px;margin:8px 0 2px}
+.m2 .txt{font-size:20px;line-height:1.5;max-width:560px;margin:16px 0 0}
+.m2 .op{font-family:Cinzel,serif;font-size:21px;font-weight:600;letter-spacing:.06em;margin:4px 0 2px}
+.m2 .det{font-size:17px;font-style:italic;color:#4a3f33}
+.m2 .place{font-size:18px;margin-top:20px}
+.m2 .sigs{margin-top:auto}
+
+/* Modello 3 · Istituzionale (sobrio, ministeriale) */
+.m3{background:#fdfcf8}
+.m3 .body{padding:84px 96px 84px;text-align:left;align-items:stretch}
+.m3 .head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #13233f;padding-bottom:14px}
+.m3 .head .t{font-family:Cinzel,serif;font-size:12px;letter-spacing:.24em;color:#13233f;text-align:right;line-height:1.7}
+.m3 .title{font-family:Cinzel,serif;font-weight:600;font-size:25px;white-space:nowrap;letter-spacing:.1em;color:#13233f;text-align:center;margin:56px 0 4px}
+.m3 .prog{text-align:center;font-style:italic;font-size:21px;color:#8a6d2b}
+.m3 .rule{height:1px;background:#c9a24a;width:120px;margin:22px auto}
+.m3 .txt{font-family:"EB Garamond",serif;font-size:19px;line-height:1.65;text-align:justify;margin:0}
+.m3 .mid{align-items:stretch}
+.m3 .grid{margin:26px 0 0;border-top:1px solid #cfc6b3}
+.m3 .grid div{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid #cfc6b3;font-family:"EB Garamond",serif;font-size:18px}
+.m3 .grid b{font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;font-weight:600;color:#13233f;padding-top:5px}
+.m3 .f-name{font-size:34px;line-height:1}
+.m3 .sigs{margin-top:auto}
+.m3 .sig{color:#13233f}
+
+/* Modello 4 · Nero e oro (della maison) */
+.m4{background:#0c0b0a;color:#f1e4c6}
+.m4 .body{padding:108px 96px 96px}
+.m4 .title{font-family:Cinzel,serif;font-weight:600;font-size:30px;letter-spacing:.16em;color:#e8c46e;margin:26px 0 6px;line-height:1.2}
+.m4 .prog{font-style:italic;font-size:22px;color:#d8c49b}
+.m4 .lead{font-family:Cinzel,serif;font-size:12px;letter-spacing:.34em;color:#b99a5a;margin-top:34px}
+.m4 .f-name{font-size:58px;color:#f6dc98;margin:6px 0 2px}
+.m4 .txt{font-size:20px;line-height:1.5;max-width:560px;margin:16px 0 0;color:#efe3c8}
+.m4 .op{font-family:Cinzel,serif;font-size:21px;letter-spacing:.06em;color:#f6dc98;margin:4px 0 2px}
+.m4 .det{font-size:17px;font-style:italic;color:#cbb98f}
+.m4 .place{font-size:18px;margin-top:20px;color:#efe3c8}
+.m4 .sigs{margin-top:auto}
+.m4 .sig{color:#e8c46e}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="top">
+  <img src="../../icon-192.png" alt="Re d'Italia Docs">
+  <div><h1>Certificado del coleccionista</h1><p>Rellene nombre, obra y fecha, y envíelo por WhatsApp o correo.</p></div>
+ </header>
+ <div class="app">
+  <section class="form" aria-label="Datos del certificado">
+   <h2>Rellene el certificado</h2>
+   <label for="nome">Nombre y apellidos del coleccionista</label>
+   <input id="nome" autocomplete="off" autocapitalize="words" placeholder="Ej. Juan García López">
+   <label for="opera">Obra</label>
+   <input id="opera" autocomplete="off" placeholder="Ej. Icones Bibliae – La Biblia de la esperanza">
+   <label for="data">Fecha</label>
+   <input id="data" type="date">
+   <div class="acts">
+    <button class="btn" id="share" type="button">Enviar (WhatsApp, correo…)</button>
+    <button class="btn alt" id="pdf" type="button">Descargar PDF</button>
+    <button class="btn alt" id="print" type="button">Imprimir</button>
+   </div>
+   <p class="note" id="msg">En el móvil, “Enviar” abre WhatsApp, Correo y las demás apps con el PDF ya adjunto.</p>
+  </section>
+  <section class="stage" aria-label="Vista previa">
+   <div class="paperbox" id="box"></div>
+   <p class="cap">Formato A4 vertical · vista previa en directo</p>
+  </section>
+ </div>
+</main>
+<div id="printArea" aria-hidden="true" style="position:absolute;left:-10000px;top:0"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=[
+ {k:"edit",n:"Opera editoriale di pregio",art:"l’opera editoriale",tx:"riveste un rilevante valore storico e culturale all’interno del patrimonio artistico italiano"},
+ {k:"arte",n:"Opera d’arte",art:"l’opera d’arte",tx:"riveste un rilevante valore storico e artistico all’interno del patrimonio culturale italiano"},
+ {k:"coll",n:"Collezione d’arte editoriale",art:"la collezione d’arte editoriale",tx:"riveste un rilevante valore storico e culturale all’interno del patrimonio artistico italiano"},
+ {k:"num",n:"Collezione numismatica",art:"la collezione numismatica",tx:"riveste un rilevante valore storico e numismatico all’interno del patrimonio culturale italiano"},
+ {k:"lib",n:"Editoria di pregio",art:"l’edizione di pregio",tx:"riveste un rilevante valore storico e bibliografico all’interno del patrimonio culturale italiano"}
+];
+const MODELS=[
+ {k:"m1",n:"Accademico",d:"Come un diploma di laurea"},
+ {k:"m2",n:"Sigillo",d:"Classico, oro e ceralacca"},
+ {k:"m3",n:"Istituzionale",d:"Sobrio, da atto ufficiale"},
+ {k:"m4",n:"Nero e oro",d:"Lo stile della maison"}
+];
+
+
+
+/* ---------- disegni SVG ---------- */
+const crown=(c,w)=>`<svg width="${w}" height="${w*.62}" viewBox="0 0 100 62" aria-hidden="true"><g fill="${c}"><path d="M8 46 L4 14 L26 32 L50 6 L74 32 L96 14 L92 46 Z"/><rect x="8" y="49" width="84" height="9" rx="2"/><circle cx="4" cy="12" r="4.5"/><circle cx="50" cy="5" r="5"/><circle cx="96" cy="12" r="4.5"/></g><g fill="#fff" opacity=".55"><circle cx="30" cy="53.5" r="2"/><circle cx="50" cy="53.5" r="2"/><circle cx="70" cy="53.5" r="2"/></g></svg>`;
+const mark=(c,size)=>`<div style="display:flex;flex-direction:column;align-items:center;color:${c}">${crown(c,size*.9)}<div style="font:italic 500 ${size}px/1 'Cormorant Garamond',Georgia,serif;margin-top:2px;white-space:nowrap">Re d’Italia Art</div></div>`;
+function rosette(cx,cy,R,r,n,col,op){let d="";for(let k=0;k<n;k++){const a=k*Math.PI*2/n;d+=`<ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${r}" transform="rotate(${a*180/Math.PI} ${cx} ${cy})"/>`}return `<g fill="none" stroke="${col}" stroke-width=".6" opacity="${op}">${d}</g>`}
+function guilloche(W,H,inset,col,amp,waves){ // onda intrecciata lungo il bordo
+ let out="";for(let s=0;s<3;s++){let p="";const ph=s*Math.PI*2/3;const pts=[];const L=2*(W+H-4*inset);const N=900;
+  for(let i=0;i<=N;i++){const t=i/N*L;let x,y,nx,ny;const w=W-2*inset,h=H-2*inset;
+   if(t<w){x=inset+t;y=inset;nx=0;ny=1}else if(t<w+h){x=W-inset;y=inset+t-w;nx=-1;ny=0}else if(t<2*w+h){x=W-inset-(t-w-h);y=H-inset;nx=0;ny=-1}else{x=inset;y=H-inset-(t-2*w-h);nx=1;ny=0}
+   const o=amp*Math.sin(t/L*Math.PI*2*waves+ph);pts.push((x+nx*o).toFixed(1)+","+(y+ny*o).toFixed(1))}
+  out+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width=".7"/>`}
+ return out}
+const corner=(x,y,sx,sy,c)=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})" fill="none" stroke="${c}" stroke-width="1.2"><path d="M0 60 C0 20 20 0 60 0"/><path d="M8 60 C8 26 26 8 60 8"/><path d="M14 40 C24 40 40 24 40 14 C40 30 30 40 14 40 Z" fill="${c}" opacity=".85"/><circle cx="46" cy="46" r="4" fill="${c}"/><path d="M60 0 h40 M0 60 v40"/></g>`;
+const orn=(c,w)=>`<svg class="orn" width="${w}" height="24" viewBox="0 0 300 24" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="1"><path d="M10 12 H120 M180 12 H290"/><path d="M120 12 C132 0 142 0 150 12 C158 24 168 24 180 12"/><path d="M120 12 C132 24 142 24 150 12 C158 0 168 0 180 12"/></g><circle cx="150" cy="12" r="3" fill="${c}"/><circle cx="10" cy="12" r="2" fill="${c}"/><circle cx="290" cy="12" r="2" fill="${c}"/></svg>`;
+function seal(kind){
+ const wax=kind==="gold"?["#f6dc98","#c9a24a","#7a5a1d"]:["#b3262c","#7e1418","#4a0a0d"];
+ let blob="";const n=22;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,r=60+((i%2)?3:-2)+Math.sin(i*1.7)*2;blob+=(i?"L":"M")+(66+r*Math.cos(a)).toFixed(1)+" "+(66+r*Math.sin(a)).toFixed(1)}
+ return `<svg class="seal" viewBox="0 0 132 132" aria-hidden="true"><defs><radialGradient id="w${kind}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${wax[0]}"/><stop offset=".55" stop-color="${wax[1]}"/><stop offset="1" stop-color="${wax[2]}"/></radialGradient><path id="ring${kind}" d="M66 66 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs>
+ <path d="${blob}Z" fill="url(#w${kind})"/><circle cx="66" cy="66" r="47" fill="none" stroke="${wax[2]}" stroke-width="2" opacity=".6"/><circle cx="66" cy="66" r="31" fill="none" stroke="${wax[2]}" stroke-width="1.5" opacity=".6"/>
+ <text font-family="Cinzel,serif" font-size="9.5" letter-spacing="2.2" fill="${wax[2]}" opacity=".85"><textPath href="#ring${kind}" startOffset="2%">RE D’ITALIA ART · ARTE ITALIA NOSTRA ·</textPath></text>
+ <g transform="translate(46 50) scale(.4)" fill="${wax[2]}" opacity=".9"><path d="M8 46 L4 14 L26 32 L50 6 L74 32 L96 14 L92 46 Z"/><rect x="8" y="49" width="84" height="9" rx="2"/></g></svg>`}
+
+/* ---------- testi comuni ---------- */
+let NUM="";
+function data(){
+ const d=$("data").value?new Date($("data").value+"T12:00"):new Date();
+ const dt=d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+ return {nome:$("nome").value.trim()||"Nombre y Apellidos",opera:$("opera").value.trim()||"Título de la obra",dt,num:NUM,ad:""}
+}
+const sigs=(v,sealKind)=>`<div class="sigs"><div class="sig"><div class="who">${esc(v.ad)}</div><div class="ln">El Art Dealer</div></div>${seal(sealKind)}<div class="sig"><div class="who">Re d’Italia Art</div><div class="ln">La Dirección</div></div></div>`;
+
+function render(k,v){
+ const W=794,H=1123;
+ const det=v.det?`<div class="det">${esc(v.det)}</div>`:"";
+ if(k==="m1"){
+  const g="#8a6d2b";
+  return `<div class="cert m1">
+  <svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <rect x="26" y="26" width="${W-52}" height="${H-52}" fill="none" stroke="${g}" stroke-width="3"/>
+   <rect x="34" y="34" width="${W-68}" height="${H-68}" fill="none" stroke="${g}" stroke-width=".8"/>
+   <g opacity=".9">${guilloche(W,H,52,g,7,46)}</g>
+   <rect x="66" y="66" width="${W-132}" height="${H-132}" fill="none" stroke="${g}" stroke-width=".8"/>
+   ${rosette(W/2,H*.56,250,60,36,g,.07)}
+  </svg>
+  <div class="body">
+   <img class="logo" src="../logo-oro.png" alt="M&amp;M Re d’Italia Art" style="height:118px">
+   <div class="sub" style="margin-top:10px">COLECCIONES PRIVADAS DE ARTE ITALIANO</div>
+   <div class="title">CERTIFICACIÓN DE OBRA HISTÓRICA</div>
+   <div class="prog">«Arte Italia Nostra»</div>
+   <div class="mid"><div class="lead">se otorga al Coleccionista</div>
+   <div class="f-name">${esc(v.nome)}</div>
+   <div class="txt">el presente certificado, que acredita que la obra</div>
+   <div class="op">${esc(v.opera)}</div>
+   <div class="txt" style="margin-top:8px">que forma parte de su colección, posee un relevante valor histórico y cultural dentro del patrimonio artístico italiano.</div>
+   <div class="place">${esc(v.dt)}</div></div>
+   ${sigs(v,"red")}
+   <div class="num" style="margin-top:18px;color:#6b5320">CERTIFICADO N.º ${esc(v.num)}</div>
+  </div></div>`}
+ if(k==="m2"){
+  const g="#b08a3a";
+  return `<div class="cert m2">
+  <svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="${g}" stroke-width="1.2"/>
+   <rect x="40" y="40" width="${W-80}" height="${H-80}" fill="none" stroke="${g}" stroke-width="5"/>
+   <rect x="50" y="50" width="${W-100}" height="${H-100}" fill="none" stroke="${g}" stroke-width=".8"/>
+   ${corner(58,58,1,1,g)}${corner(W-58,58,-1,1,g)}${corner(58,H-58,1,-1,g)}${corner(W-58,H-58,-1,-1,g)}
+  </svg>
+  <div class="body">
+   <img class="logo" src="../logo-oro.png" alt="Re d’Italia Art" style="height:96px" onerror="this.outerHTML=window.__mark('#2a2117',40)">
+   <div class="title">Certificazione<br>Opera Storica</div>
+   <div class="prog">«ARTE ITALIA NOSTRA»</div>
+   ${orn(g,300)}
+   <div class="mid"><div class="lead">SI CERTIFICA CHE ${esc(v.c.art).toUpperCase()}</div>
+   <div class="op" style="margin-top:10px">${esc(v.opera)}</div>${det}
+   <div class="lead" style="margin-top:22px">APPARTENENTE ALLA COLLEZIONE DI</div>
+   <div class="f-name">${esc(v.nome)}</div>
+   <div class="txt">${esc(v.c.tx[0].toUpperCase()+v.c.tx.slice(1))}.</div>
+   <div class="place">${esc(v.luogo)}, ${esc(v.dt)}</div></div>
+   ${sigs(v,"red")}
+   <div class="num" style="margin-top:16px;color:#6b5320">N. ${esc(v.num)}</div>
+  </div></div>`}
+ if(k==="m3"){
+  const n="#13233f";
+  return `<div class="cert m3">
+  <svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <rect x="36" y="36" width="${W-72}" height="${H-72}" fill="none" stroke="${n}" stroke-width="1"/>
+   <rect x="42" y="42" width="${W-84}" height="${H-84}" fill="none" stroke="#c9a24a" stroke-width="1"/>
+   ${rosette(W/2,H*.52,200,46,48,n,.05)}
+  </svg>
+  <div class="body">
+   <div class="head">${window.__mark(n,30)}<div class="t">COLLEZIONI PRIVATE<br>D’ARTE ITALIANA<br>CERTIFICATO N. ${esc(v.num)}</div></div>
+   <div class="title">CERTIFICAZIONE OPERA STORICA</div>
+   <div class="prog">«Arte Italia Nostra»</div>
+   <div class="rule"></div>
+   <div class="mid"><p class="txt">Re d’Italia Art, nell’ambito del programma «Arte Italia Nostra», certifica che ${esc(v.c.art)} di seguito descritta, appartenente alla collezione del titolare qui indicato, ${esc(v.c.tx)}.</p>
+   <div class="grid">
+    <div><b>TITOLARE</b><span class="f-name">${esc(v.nome)}</span></div>
+    <div><b>TIPOLOGIA</b><span>${esc(v.c.n)}</span></div>
+    <div><b>OPERA / COLLEZIONE</b><span>${esc(v.opera)}</span></div>
+    ${v.det?`<div><b>DESCRIZIONE</b><span>${esc(v.det)}</span></div>`:""}
+    <div><b>LUOGO E DATA</b><span>${esc(v.luogo)}, ${esc(v.dt)}</span></div>
+   </div></div>
+   ${sigs(v,"red")}
+  </div></div>`}
+ const g="#c9a24a";
+ return `<div class="cert m4">
+  <svg class="frame" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+   <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e0a0"/><stop offset=".5" stop-color="#c9a24a"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient></defs>
+   <rect x="28" y="28" width="${W-56}" height="${H-56}" fill="none" stroke="url(#gg)" stroke-width="2.5"/>
+   <rect x="38" y="38" width="${W-76}" height="${H-76}" fill="none" stroke="url(#gg)" stroke-width=".8"/>
+   <g opacity=".55">${guilloche(W,H,56,g,6,40)}</g>
+   ${corner(70,70,.9,.9,g)}${corner(W-70,70,-.9,.9,g)}${corner(70,H-70,.9,-.9,g)}${corner(W-70,H-70,-.9,-.9,g)}
+   ${rosette(W/2,H*.55,230,54,40,g,.07)}
+  </svg>
+  <div class="body">
+   <img class="logo" src="../../invito/img/logo.png" alt="M&amp;M Re d’Italia Art" style="height:120px">
+   <div class="title">CERTIFICAZIONE<br>OPERA STORICA</div>
+   <div class="prog">«Arte Italia Nostra»</div>
+   <div class="mid"><div class="lead">CONFERITA AL COLLEZIONISTA</div>
+   <div class="f-name">${esc(v.nome)}</div>
+   <div class="txt">a certificazione che ${esc(v.c.art)}</div>
+   <div class="op">${esc(v.opera)}</div>${det}
+   <div class="txt" style="margin-top:8px">${esc(v.c.tx)}.</div>
+   <div class="place">${esc(v.luogo)}, ${esc(v.dt)}</div></div>
+   ${sigs(v,"gold")}
+   <div class="num" style="margin-top:16px;color:#b99a5a">CERTIFICATO N. ${esc(v.num)}</div>
+  </div></div>`;
+}
+window.__mark=mark;
+
+/* ---------- stato, anteprima ---------- */
+const model="m1";
+const p2=n=>String(n).padStart(2,"0"),now=new Date();
+$("data").value=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
+NUM=`RDI-${now.getFullYear()}-${p2(now.getMonth()+1)}${p2(now.getDate())}-${String(Math.floor(Math.random()*9000)+1000)}`;
+const box=$("box");
+function fit(){const c=box.firstElementChild;if(c)c.style.transform=`scale(${box.clientWidth/794})`}
+function draw(){box.innerHTML=render(model,data());fit()}
+new ResizeObserver(fit).observe(box);
+["nome","opera","data"].forEach(id=>$(id).addEventListener("input",draw));
+draw();
+if(document.fonts)document.fonts.ready.then(draw);
+
+/* ---------- PDF, invio, stampa ---------- */
+const msg=$("msg");
+function fileName(){const v=data();return ("Certificado Re d'Italia Art - "+($("nome").value.trim()||"coleccionista")).replace(/[\\/:*?"<>|]/g,"")+".pdf"}
+async function makePdf(){
+ if(!window.html2canvas||!window.jspdf)throw new Error("lib");
+ const host=$("printArea");host.innerHTML=render(model,data());
+ if(document.fonts)await document.fonts.ready;
+ await Promise.all([...host.querySelectorAll("img")].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+ const cv=await html2canvas(host.firstElementChild,{scale:2.5,useCORS:true,backgroundColor:null,logging:false});
+ const pdf=new jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+ pdf.addImage(cv.toDataURL("image/jpeg",.9),"JPEG",0,0,210,297);
+ pdf.setProperties({title:"Certificación de Obra Histórica – Re d'Italia Art",author:"Re d'Italia Art"});
+ return pdf.output("blob");
+}
+function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
+function save(blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$("pdf").addEventListener("click",async e=>{const b=e.currentTarget;busy(b,true,"Preparando el PDF…");try{save(await makePdf());msg.textContent="PDF descargado."}catch(err){msg.textContent="No se pudo crear el PDF: compruebe la conexión e inténtelo de nuevo."}busy(b,false,"Descargar PDF")});
+$("share").addEventListener("click",async e=>{const b=e.currentTarget;busy(b,true,"Preparando el PDF…");
+ try{const blob=await makePdf();const f=new File([blob],fileName(),{type:"application/pdf"});
+  const text=`Estimado/a ${$("nome").value.trim()||"Coleccionista"}: le enviamos el Certificado de Obra Histórica «Arte Italia Nostra» de Re d'Italia Art.`;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Certificado Re d'Italia Art",text});msg.textContent="Certificado listo para enviar."}
+  else{save(blob);msg.innerHTML="Se ha descargado el PDF: adjúntelo al mensaje. <a style='color:#f6dc98' target='_blank' rel='noopener' href='https://wa.me/?text="+encodeURIComponent(text)+"'>Abrir WhatsApp</a> · <a style='color:#f6dc98' href='mailto:?subject="+encodeURIComponent("Certificado Re d'Italia Art")+"&body="+encodeURIComponent(text)+"'>Abrir correo</a>"}
+ }catch(err){if(err&&err.name==="AbortError")msg.textContent="Envío cancelado.";else msg.textContent="No se pudo preparar el PDF: compruebe la conexión e inténtelo de nuevo."}
+ busy(b,false,"Enviar (WhatsApp, correo…)")});
+$("print").addEventListener("click",()=>{const h=$("printArea");h.innerHTML=render(model,data());h.style.left="0";setTimeout(()=>{window.print();h.style.left="-10000px"},300)});
+}
+</script>
+</body>
+</html>
