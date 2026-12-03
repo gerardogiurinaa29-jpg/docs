@@ -133,6 +133,8 @@ body{padding-bottom:84px}
 .gh{font:600 15px/1 "Cormorant SC",serif;letter-spacing:.05em;color:var(--gold);margin:12px 0 6px}
 .fin{display:flex;flex-wrap:wrap;gap:12px 40px}.fin div{display:flex;flex-direction:column}.fin b{font:700 clamp(40px,5vw,60px)/1 "Cormorant Garamond",serif;color:var(--red);white-space:nowrap}
 .final{border-color:var(--gold);outline:1px solid var(--gold);outline-offset:-5px}
+[hidden]{display:none!important}
+.srch{margin-bottom:8px;max-width:28em}.srch .in span{padding:0 0 0 10px}.srm .btn{margin-left:8px;min-height:36px}
 .formsel{display:none}
 @media(max-width:700px){.groups{display:none}.formsel{display:block}}
 .arch small{color:var(--mute)}
@@ -322,7 +324,7 @@ const TECN=["Olio su tela","Olio su tavola","Acrilico","Acquerello","Tempera","A
 const LISTS={fi:FIERE.flatMap(g=>g[1]),bi:BIEN,ri:RICO,te:TECN.map(x=>[x,0])};
 const tePts=n=>n<1?0:n<2?2:n<4?4:n<7?6:8;
 const itemPts=a=>{const v=S.a[a.id];if(a.t==="n"){const y=+v||0;return(a.th.find(t=>y>=t[0])||[0,0])[1]}if(a.t==="s")return(a.o[v??0]||a.o[0])[1];if(a.t==="c")return a.p[v??0]+(a.x&&S.a[a.x.id]?a.x.v:0);
-const sel=(v||[]).filter(i=>LISTS[a.id][i]);if(a.id==="te")return tePts(sel.length);return Math.min(a.cap,sel.reduce((s,i)=>s+LISTS[a.id][i][1],0))};
+const sel=(v||[]).filter(i=>LISTS[a.id][i]),nx=(S.a[a.id+"_x"]||[]).length;if(a.id==="te")return tePts(sel.length+nx);return Math.min(a.cap,sel.reduce((s,i)=>s+LISTS[a.id][i][1],0)+nx*XW[a.id][1])};
 const itemMax=a=>a.t==="n"?a.max:a.t==="s"?Math.max(...a.o.map(x=>x[1])):a.t==="c"?Math.max(...a.p)+(a.x?a.x.v:0):a.cap;
 const RAWMAX=ART.reduce((s,a)=>s+itemMax(a),0);
 const ART0={for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],anni:8};
@@ -366,10 +368,23 @@ fld("ore","Ore note (prevalgono sulla stima)",d.ore||"","h",v=>d.ore=n(v)),
 fld("mat","Materiali e lavorazioni noti",d.mat||"","€",v=>d.mat=n(v)),
 fld("tir","Tiratura (1 = pezzo unico)",d.tir,"es.",v=>d.tir=Math.max(1,Math.round(n(v))||1)));
 $("catHint").textContent=(o.hint?o.hint+" ":"")+(o.m==="a"?`Stima: ${o.h.join(", ")} ore al m² secondo la complessità.`:o.m==="v"?"Stima delle ore dal volume d'ingombro (altezza × larghezza × profondità).":`Stima: ${o.h.join(", ")} ore a pezzo secondo la complessità.`)}
-function chips(box,id,groups){box.innerHTML="";let k=0;const cur=new Set(S.a[id]||[]);
-groups.forEach(g=>{if(g[0]){const h=document.createElement("p");h.className="gh";h.textContent=g[0];box.append(h)}const d=document.createElement("div");d.className="chips";
-g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
-l.querySelector("input").onchange=e=>{const s2=new Set(S.a[id]||[]);e.target.checked?s2.add(i):s2.delete(i);S.a[id]=[...s2];calc()};d.append(l)});box.append(d)})}
+const nrm=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const XW={fi:["fiera",1],bi:["biennale o rassegna",1],ri:["riconoscimento",1],te:["tecnica",0]};
+function chips(box,id,groups){box.innerHTML="";let k=0;const cur=new Set(S.a[id]||[]);const xk=id+"_x";
+const sw=document.createElement("div");sw.className="srch";sw.innerHTML=`<div class="in"><span aria-hidden="true">🔎</span><input type="search" placeholder="Cerca ${XW[id][0]}…" aria-label="Cerca ${XW[id][0]}"></div><p class="hint srm" aria-live="polite"></p>`;box.append(sw);
+const q=sw.querySelector("input"),msg=sw.querySelector(".srm");
+const blocks=[];
+groups.forEach(g=>{let h=null;if(g[0]){h=document.createElement("p");h.className="gh";h.textContent=g[0];box.append(h)}const d=document.createElement("div");d.className="chips";
+g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.dataset.n=nrm(x[0]);l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
+l.querySelector("input").onchange=e=>{const s2=new Set(S.a[id]||[]);e.target.checked?s2.add(i):s2.delete(i);S.a[id]=[...s2];calc()};d.append(l)});box.append(d);blocks.push([h,d])});
+const cx=document.createElement("div");cx.className="chips";(S.a[xk]||[]).forEach((t,j)=>{const l=document.createElement("label");l.className="ck";l.dataset.n=nrm(t);l.innerHTML=`<input type="checkbox" checked> ${esc(t)} <small>aggiunta${XW[id][1]?" · "+XW[id][1]:""}</small>`;l.querySelector("input").onchange=()=>{S.a[xk].splice(j,1);chips(box,id,groups);calc()};cx.append(l)});
+if(cx.children.length){const h=document.createElement("p");h.className="gh";h.textContent="Aggiunte da te";box.append(h,cx);blocks.push([h,cx])}
+q.oninput=()=>{const v=nrm(q.value);let hits=0;
+blocks.forEach(([h,d])=>{let any=0;d.querySelectorAll(".ck").forEach(l=>{const ok=!v||v.split(" ").every(w=>l.dataset.n.includes(w));l.hidden=!ok;if(ok){any++}});if(h)h.hidden=!any;d.hidden=!any;hits+=any});
+if(!v){msg.innerHTML="";return}
+if(hits){msg.textContent=`${hits} ${hits===1?"risultato":"risultati"}: spunta quella giusta.`;return}
+msg.innerHTML=`Non è nell'elenco. <button type="button" class="btn">Aggiungi «${esc(q.value.trim())}»</button>`;
+msg.querySelector("button").onclick=()=>{(S.a[xk]=S.a[xk]||[]).push(q.value.trim());chips(box,id,groups);calc()}}}
 function renderArt(){const b=$("fArt");b.innerHTML="";ART.filter(a=>a.t!=="k").forEach(a=>{
 if(a.t==="n")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"anni",v=>S.a[a.id]=n(v)));
 else if(a.t==="s")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`)));
