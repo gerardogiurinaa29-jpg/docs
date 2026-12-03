@@ -11,7 +11,7 @@ const docNo=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1
 async function build(D,dealer){const {jsPDF}=await loadLib();const doc=new jsPDF({unit:"mm",format:"a4"});
 const W=210,H=297,M=18;let y=0;const no=docNo();
 const header=()=>{doc.setFillColor(...RED);doc.rect(0,0,W,34,"F");doc.setDrawColor(...GOLD);doc.setLineWidth(.6);doc.line(0,34,W,34);doc.line(0,35.2,W,35.2);
-doc.setTextColor(...GOLD);doc.setFont("times","bold");doc.setFontSize(9);doc.text("M&M  RE D'ITALIA ART",M,11,{charSpace:1.2});
+doc.setTextColor(...GOLD);doc.setFont("times","bold");doc.setFontSize(9);doc.text("M&M  RE D'ITALIA ART",M,11,{charSpace:1.2});doc.setFont("times","italic");doc.setFontSize(9);doc.setTextColor(...CREAM);doc.text("l'arte di comunicare l'arte",M,29);
 doc.setTextColor(...CREAM);doc.setFont("times","normal");doc.setFontSize(21);doc.text(clean(D.app),M,22);
 doc.setFontSize(10.5);doc.setFont("times","italic");doc.text("Documento di valutazione",W-M,14,{align:"right"});
 doc.setFont("times","normal");doc.setFontSize(9);doc.text("N. "+no+"  ·  "+today(),W-M,21,{align:"right"});y=46};
@@ -44,7 +44,7 @@ doc.setFont("times","bold");doc.setTextColor(...RED);doc.setFontSize(9);doc.text
 doc.setFont("times","italic");doc.setTextColor(...INK);doc.text(dl,M+5,y+11);
 const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont("times","normal");doc.setFontSize(8);doc.setTextColor(...MUTE);
 doc.setDrawColor(...GOLD);doc.setLineWidth(.2);doc.line(M,H-14,W-M,H-14);
-doc.text("M&M Re d'Italia Art  ·  "+clean(D.app)+"  ·  Documento n. "+no,M,H-9);doc.text("Pagina "+i+" di "+pages,W-M,H-9,{align:"right"})}
+doc.text("Re d'Italia Art · l'arte di comunicare l'arte  ·  "+clean(D.app)+"  ·  Documento n. "+no,M,H-9);doc.text("Pagina "+i+" di "+pages,W-M,H-9,{align:"right"})}
 const fname=(clean(D.file||"Valutazione").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"Valutazione")+"-"+no+".pdf";
 return{doc,fname,blob:doc.output("blob")}}
 let dlg=null;
@@ -58,7 +58,7 @@ dlg=document.createElement("dialog");dlg.className="rdd";dlg.innerHTML=`<h2>Docu
 <label for="rddD">Redatto da (Art Dealer)</label><input id="rddD" autocomplete="name">
 <div class="g"><button class="p" data-a="pdf" type="button">⬇ Scarica PDF</button><button data-a="share" type="button">📤 Condividi PDF</button><button data-a="wa" type="button">💬 WhatsApp</button><button data-a="mail" type="button">✉️ Email</button></div>
 <button data-a="open" type="button" class="x">🖨 Apri e stampa</button><p class="m" id="rddM" aria-live="polite"></p>
-<p class="nt">Il documento riporta una stima indicativa e include la nota sulla valutazione: non è una perizia né un certificato.</p>
+<p class="nt">Il documento riporta una stima indicativa e include la nota sulla valutazione: non è una perizia né un certificato. L'Art Dealer lo redige come professionista della comunicazione, non come perito.</p>
 <button data-a="close" type="button" class="x">Chiudi</button>`;document.body.append(dlg);
 const dd=dlg.querySelector("#rddD");try{dd.value=localStorage.getItem("rdi-dealer")||""}catch(e){}dd.oninput=()=>{try{localStorage.setItem("rdi-dealer",dd.value)}catch(e){}};
 return dlg}
