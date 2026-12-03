@@ -131,6 +131,8 @@ body{padding-bottom:84px}
 .ck input{accent-color:var(--gold)}
 .ck small{opacity:.7}
 .gh{font:600 15px/1 "Cormorant SC",serif;letter-spacing:.05em;color:var(--gold);margin:12px 0 6px}
+.fin{display:flex;flex-wrap:wrap;gap:12px 40px}.fin div{display:flex;flex-direction:column}.fin b{font:700 clamp(40px,5vw,60px)/1 "Cormorant Garamond",serif;color:var(--red);white-space:nowrap}
+.final{border-color:var(--gold);outline:1px solid var(--gold);outline-offset:-5px}
 .formsel{display:none}
 @media(max-width:700px){.groups{display:none}.formsel{display:block}}
 .arch small{color:var(--mute)}
@@ -139,17 +141,17 @@ body{padding-bottom:84px}
 <body>
 <header class="band"><div class="wrap">
 <h1>Re d'Italia Artist Values</h1>
-<p><b>Strumento riservato agli Art Dealer Re d'Italia.</b> Il valore di un'opera nasce da due cose: quanto costa farla oggi (ore dell'artista, materiali, lavorazioni) e quanto il Sistema dell'Arte riconosce chi l'ha fatta. Qui il costo di realizzazione si moltiplica per il coefficiente d'artista, costruito sui criteri della guida "Comprare arte" di Nicola Maggi.</p>
+<p><b>Strumento riservato agli Art Dealer Re d'Italia.</b> Dal curriculum dell'artista (studi, anni di lavoro, mostre, residenze, fiere, biennali, premi, tecniche, mercato) nasce il coefficiente d'artista: più ne ha, più sale. Il prezzo dell'opera è la somma di base e altezza in centimetri moltiplicata per il coefficiente. Criteri dalla guida "Comprare arte" di Nicola Maggi.</p>
 </div></header>
 <nav class="nav" aria-label="Forma d'arte"><div class="groups" id="cats"></div><div class="formsel"><label for="fsel">Forma d'arte</label><div class="in"><select id="fsel"></select></div></div></nav>
-<div class="mbar" aria-live="polite"><span>Valore stimato</span><b id="mTot">–</b></div>
+<div class="mbar" aria-live="polite"><span>Prezzo a coefficiente</span><b id="mTot">–</b></div>
 
 <main class="band"><div class="wrap grid">
 <section aria-label="Dati">
 <fieldset><legend id="catLeg">Opera</legend><div class="flds" id="fCat"></div><p class="hint" id="catHint"></p></fieldset>
 <fieldset><legend>Curriculum dell'artista · coefficiente</legend>
 <div class="flds" id="fArt"></div>
-<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, residenze, mostre personali e collettive (numero e livello), chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
+<p class="hint">Più l'artista ha fatto, più il coefficiente sale. Sono i passaggi di legittimazione descritti da Maggi: formazione, residenze, mostre personali e collettive (numero e livello), chi ha comprato, galleria, chi ha scritto, premi, mercato, anni di lavoro. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
 <fieldset><legend>Fiere d'arte a cui ha partecipato</legend><div id="fFi"></div><p class="hint">Spunta le fiere in cui l'artista è stato esposto. Il numero accanto è il peso in punti; il totale delle fiere vale al massimo 14 punti.</p></fieldset>
 <fieldset><legend>Biennali e grandi rassegne</legend><div id="fBi"></div><p class="hint">Partecipazioni alla mostra principale o a un padiglione nazionale. Massimo 12 punti.</p></fieldset>
 <fieldset><legend>Riconoscimenti e ranking</legend><div id="fRi"></div><p class="hint">Gli strumenti che usano case d'asta e collezionisti per verificare un nome. Massimo 12 punti.</p></fieldset>
@@ -157,14 +159,21 @@ body{padding-bottom:84px}
 <fieldset><legend>Le 7 qualità dell'opera</legend><div class="flds" id="fQ"></div>
 <p class="hint">Datazione, rappresentatività, tecnica e supporto, rarità, provenienza, mostre e pubblicazioni, conservazione.</p></fieldset>
 <fieldset><legend>Riferimenti ed extra</legend><div class="flds" id="fExt"></div></fieldset>
+<fieldset class="final"><legend>Risultato finale</legend>
+<div class="fin"><div><span class="k">Coefficiente d'artista</span><b id="cf2">–</b></div><div><span class="k">Prezzo dell'opera</span><b id="pz2">–</b></div></div>
+<p class="formula" id="formula2"></p>
+<p class="hint">Metodo del coefficiente, in uso nel mercato italiano: si sommano base e altezza in centimetri (per le sculture anche la profondità) e si moltiplica per il coefficiente d'artista. Esempio: 100 × 100 cm → 200 × 5 = 1.000 €.</p></fieldset>
 </section>
 
 <aside class="res" aria-live="polite">
-<div class="k">Valore stimato dell'opera</div>
-<div class="big" id="tot">–</div>
+<div class="k">Coefficiente d'artista</div>
+<div class="big" id="coef">–</div>
+<p class="sub" id="cls"></p>
+<div class="kbox"><span><span class="k">Prezzo a coefficiente</span><br><span id="formula"></span></span><b id="tot">–</b></div>
 <p class="sub">Forbice: <b id="lo">–</b> – <b id="hi">–</b> · <span id="ivaLbl">IVA esclusa</span></p>
+<h3>Verifica sul costo di realizzazione</h3>
+<p class="sub">Valore stimato col metodo del costo: <b id="val2">–</b> (premio d'artista <span id="kv">–</span>)</p>
 <p class="sub" id="baseLine"></p>
-<div class="kbox"><span><span class="k">Coefficiente d'artista</span><br><span id="cls"></span></span><b id="kv">–</b></div>
 <div class="score" id="score"></div>
 <dl class="facts" id="facts"></dl>
 <div class="alert" id="alert" hidden></div>
@@ -189,6 +198,9 @@ body{padding-bottom:84px}
 <h2>Come lavora Artist Values</h2>
 <div class="cols">
 <div>
+<div class="formula">Prezzo = (base + altezza in cm) × Coefficiente d'artista × peso della tecnica</div>
+<p><b>Coefficiente d'artista.</b> È il numero finale dell'app, il metodo usato nel mercato italiano. Nasce dal punteggio del curriculum: 0 punti = 1, 25 punti ≈ 4,7, 50 punti ≈ 22, 75 punti ≈ 100, 100 punti = 500. Per sculture e oggetti a tre dimensioni si sommano altezza, larghezza e profondità. Per sculture, oreficeria, installazioni e opere a pezzo si aggiungono materiali e lavorazioni esterne (fonderia, marmo, metalli). Per grafica, fotografia e tecniche più accessibili il prezzo si riduce col peso della tecnica. Se con l'artista o la galleria avete un coefficiente concordato, scrivilo e prevale.</p>
+<h3>Verifica sul costo</h3>
 <div class="formula">Valore = Costo di realizzazione × [1 + (Coefficiente d'artista − 1) × peso della tecnica] × Qualità dell'opera</div>
 <p><b>Costo di realizzazione.</b> Ore dell'artista stimate da misure e complessità (o scritte a mano), per la tariffa oraria, più materiali e lavorazioni esterne, più spese di studio. Nelle tirature (grafica, fotografia, bronzi, video) le ore di ideazione si dividono tra gli esemplari.</p>
 <p><b>Coefficiente d'artista.</b> Il curriculum (incluse fiere, biennali, residenze, riconoscimenti e tecniche) è riportato in centesimi. Il coefficiente cresce in modo esponenziale, come le quotazioni: 0 punti ×0,5 (sotto costo, come gran parte del mercato non riconosciuto), 25 punti ×1,6, 50 punti ×5, 75 punti ×16, 100 punti ×50.</p>
@@ -297,7 +309,7 @@ const ART=[
 {id:"mer",t:"s",l:"Mercato",why:"Dal mercato primario (prima vendita) al secondario (aste, rivendite) (Maggi).",o:[["Vendite occasionali",0],["Mercato primario regolare",3],["Presente alle fiere d'arte",6],["Passaggi in asta",9],["Quotazioni d'asta consolidate",12]]},
 {id:"ri",t:"k",l:"Riconoscimenti e ranking",why:"Cataloghi, archivi, classifiche e banche dati usati da case d'asta e collezionisti.",cap:12},
 {id:"te",t:"k",l:"Tecniche padroneggiate",why:"Gli artisti lavorano su più medium, in fasce di prezzo diverse (Maggi). La versatilità conta, ma meno della carriera.",cap:8},
-{id:"car",t:"s",l:"Continuità della carriera",why:"Il riconoscimento va rafforzato nel tempo, pena la perdita di valore (Maggi).",o:[["Meno di 3 anni",0],["3–10 anni",2],["10–20 anni con continuità",4],["Oltre 20 anni, riconoscimento costante",6]]}
+{id:"anni",t:"n",l:"Anni di lavoro come artista",why:"Il riconoscimento va costruito e rafforzato nel tempo, pena la perdita di valore (Maggi). Meno di 3 anni 0 pt, 3–9 anni 2, 10–19 anni 4, 20–29 anni 6, 30 anni e oltre 8.",th:[[30,8],[20,6],[10,4],[3,2]],max:8}
 ];
 const FIERE=[
 ["Fiere italiane",[["Artissima, Torino",4],["miart, Milano",4],["Arte Fiera, Bologna",4],["ArtVerona, Verona",2.5],["Roma Arte in Nuvola, Roma",2.5],["Flashback, Torino",2],["MIA Photo Fair, Milano",2],["Arte Padova, Padova",1.5],["BAF Bergamo Arte Fiera",1.5],["Grandart, Milano",1.5],["Paratissima, Torino",1],["Affordable Art Fair, Milano",1],["ArteGenova, Genova",1],["Art Parma Fair, Parma",1],["Arte Cremona, Cremona",1],["Mercanteinfiera, Parma",1],["Setup Contemporary Art Fair, Bologna",1],["Expo Arte Italiana e altre fiere locali",.5]]],
@@ -309,11 +321,11 @@ const RICO=[["Presente nel Catalogo dell'Arte Moderna (Mondadori)",3],["Archivio
 const TECN=["Olio su tela","Olio su tavola","Acrilico","Acquerello","Tempera","Affresco","Encausto","Pastello","Tecnica mista","Collage","Fondo oro e doratura","Disegno a matita e carboncino","China e inchiostro","Illustrazione","Calligrafia e miniatura","Acquaforte","Acquatinta","Puntasecca","Bulino","Maniera nera","Litografia","Serigrafia","Xilografia","Linoleografia","Monotipo","Giclée e stampa digitale","Scultura in bronzo","Scultura in marmo e pietra","Scultura in legno","Ceramica e terracotta","Porcellana","Modellazione in creta e gesso","Metallo saldato o forgiato","Resina e materiali sintetici","Stampa 3D","Cartapesta","Mosaico","Vetro soffiato","Vetrata","Arte tessile e arazzo","Oreficeria","Design d'arredo","Fotografia digitale","Fotografia analogica","Tecniche fotografiche antiche","Pittura digitale","Arte digitale e NFT","Videoarte","Installazione","Light art e neon","Sound art","Performance","Street art e murales","Land art","Libro d'artista"];
 const LISTS={fi:FIERE.flatMap(g=>g[1]),bi:BIEN,ri:RICO,te:TECN.map(x=>[x,0])};
 const tePts=n=>n<1?0:n<2?2:n<4?4:n<7?6:8;
-const itemPts=a=>{const v=S.a[a.id];if(a.t==="s")return(a.o[v??0]||a.o[0])[1];if(a.t==="c")return a.p[v??0]+(a.x&&S.a[a.x.id]?a.x.v:0);
+const itemPts=a=>{const v=S.a[a.id];if(a.t==="n"){const y=+v||0;return(a.th.find(t=>y>=t[0])||[0,0])[1]}if(a.t==="s")return(a.o[v??0]||a.o[0])[1];if(a.t==="c")return a.p[v??0]+(a.x&&S.a[a.x.id]?a.x.v:0);
 const sel=(v||[]).filter(i=>LISTS[a.id][i]);if(a.id==="te")return tePts(sel.length);return Math.min(a.cap,sel.reduce((s,i)=>s+LISTS[a.id][i][1],0))};
-const itemMax=a=>a.t==="s"?Math.max(...a.o.map(x=>x[1])):a.t==="c"?Math.max(...a.p)+(a.x?a.x.v:0):a.cap;
+const itemMax=a=>a.t==="n"?a.max:a.t==="s"?Math.max(...a.o.map(x=>x[1])):a.t==="c"?Math.max(...a.p)+(a.x?a.x.v:0):a.cap;
 const RAWMAX=ART.reduce((s,a)=>s+itemMax(a),0);
-const ART0={for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],car:1};
+const ART0={for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],anni:8};
 const Q=[
 {id:"dat",l:"1. Datazione",o:[["Fase ripetitiva della carriera",.85],["Periodo ordinario",1],["Apice creativo",1.3]],d:1},
 {id:"rap",l:"2. Rappresentatività",o:[["Poco riconoscibile",.8],["Riconoscibile",1],["Opera iconica del suo segno",1.3]],d:1},
@@ -346,6 +358,7 @@ for(const k in g){const d=document.createElement("div");d.className="grp";d.inne
 g[k].forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x[2];b.setAttribute("aria-pressed",x[1]===S.c);b.onclick=()=>{S.c=x[1];renderAll()};d.append(b)});$("cats").append(d)}}
 function renderCat(){const f=FM[S.c],o=f[3],d=D(),box=$("fCat");box.innerHTML="";$("catLeg").textContent=f[2];
 if(o.m==="a"){box.append(fld("w","Base",d.w,"cm",v=>d.w=n(v)),fld("h","Altezza",d.h,"cm",v=>d.h=n(v)))}
+if(o.m==="p"){box.append(fld("w","Base",d.w,"cm",v=>d.w=n(v)),fld("h","Altezza",d.h,"cm",v=>d.h=n(v)))}
 if(o.m==="v"){box.append(fld("h","Altezza",d.h,"cm",v=>d.h=n(v)),fld("l","Larghezza",d.l,"cm",v=>d.l=n(v)),fld("p","Profondità",d.p,"cm",v=>d.p=n(v)))}
 box.append(fld("cx","Complessità",d.cx,"",v=>d.cx=+v,CX),
 fld("liv","Livello dell'artista (tariffa)",d.liv,"",v=>d.liv=+v,["Esordiente","Con formazione","Professionista","Maestro affermato","Maestro d'eccellenza"].map((x,i)=>`${x} · ${S.P["r"+(i+1)]} €/h`)),
@@ -358,7 +371,8 @@ groups.forEach(g=>{if(g[0]){const h=document.createElement("p");h.className="gh"
 g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
 l.querySelector("input").onchange=e=>{const s2=new Set(S.a[id]||[]);e.target.checked?s2.add(i):s2.delete(i);S.a[id]=[...s2];calc()};d.append(l)});box.append(d)})}
 function renderArt(){const b=$("fArt");b.innerHTML="";ART.filter(a=>a.t!=="k").forEach(a=>{
-if(a.t==="s")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`)));
+if(a.t==="n")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"anni",v=>S.a[a.id]=n(v)));
+else if(a.t==="s")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`)));
 else{b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,CB.map((x,i)=>`${x} · ${a.p[i]} pt`)));
 if(a.x){const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox"${S.a[a.x.id]?" checked":""}> ${a.l}: ${a.x.l} (+${a.x.v} pt)</label>`;w.querySelector("input").onchange=e=>{S.a[a.x.id]=e.target.checked;calc()};b.append(w)}}});
 const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="met"${S.a.met?" checked":""}> Successo improvviso legato a una moda (rischio meteora, −8 pt)</label>`;w.querySelector("input").onchange=e=>{S.a.met=e.target.checked;calc()};b.append(w);
@@ -366,7 +380,8 @@ chips($("fFi"),"fi",FIERE);chips($("fBi"),"bi",[["",BIEN]]);chips($("fRi"),"ri",
 function renderQ(){const b=$("fQ");b.innerHTML="";Q.forEach(q=>b.append(fld("q_"+q.id,q.l,S.q[q.id]??q.d,"",v=>S.q[q.id]=+v,q.o.map(x=>`${x[0]} · ×${String(x[1]).replace(".",",")}`))))}
 function renderExt(){const b=$("fExt");b.innerHTML="";
 b.append(fld("rif","Prezzo di opere comparabili vendute (se noto)",S.rif||"","€",v=>S.rif=n(v)),
-fld("extra","Cornice, basamento, certificato, trasporto",S.extra||"","€",v=>S.extra=n(v)));
+fld("extra","Cornice, basamento, certificato, trasporto",S.extra||"","€",v=>S.extra=n(v)),
+fld("cman","Coefficiente concordato (se diverso dal calcolato)",S.cman||"","",v=>S.cman=n(v)));
 const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="iva"${S.iva?" checked":""}> Mostra IVA inclusa</label>`;w.querySelector("input").onchange=e=>{S.iva=e.target.checked;calc()};b.append(w)}
 function renderParams(){const t=$("tGen");t.innerHTML="";for(const k in PL){const r=document.createElement("tr");r.innerHTML=`<td>${PL[k][0]}</td><td class="r"><div class="in"><input inputmode="decimal" value="${S.P[k]}"><span>${PL[k][1]}</span></div></td>`;r.querySelector("input").oninput=e=>{S.P[k]=n(e.target.value);renderCat();calc()};t.append(r)}
 $("tPts").innerHTML=ART.map(a=>`<tr><td>${a.l}</td><td class="r num">${itemMax(a)}</td><td>${a.why}</td></tr>`).join("")+`<tr><td><b>Totale</b></td><td class="r num"><b>${RAWMAX}</b></td><td>Riportato in centesimi: punteggio = punti ÷ ${RAWMAX} × 100. Rischio meteora: −8 punti.</td></tr>`;
@@ -386,27 +401,33 @@ let val=cost*fac*q+(S.extra||0);
 const ivaM=S.iva?1+P.iva/100:1;val*=ivaM;
 const spread=.2+(pts>50?.1:0);
 const band=[...BANDS].reverse().find(b=>pts>=b[0]);
-$("tot").textContent=eur(val);$("mTot").textContent=eur(val);$("lo").textContent=eur(val*(1-spread));$("hi").textContent=eur(val*(1+spread));
+const cCalc=Math.pow(10,2.7*pts/100),C=S.cman>0?S.cman:(cCalc<10?Math.round(cCalc*10)/10:Math.round(cCalc));
+const sum=o.m==="v"?d.h+d.l+d.p:d.w+d.h;const fmt=x=>x.toLocaleString("it-IT",{maximumFractionDigits:1});
+const matAdd=o.m==="a"?0:mat*(1+P.sg/100);let price=sum*C*o.mf+matAdd+(S.extra||0);price*=ivaM;const ps=.15;
+const fs=`${fmt(sum)} cm × ${fmt(C)}${o.mf<1?" × "+fmt(o.mf)+" (peso "+f[2].toLowerCase()+")":""}${matAdd?" + materiali "+eur(matAdd):""}${S.extra?" + extra":""} = ${eur(price)}`;
+$("coef").textContent=fmt(C);$("cf2").textContent=fmt(C);$("pz2").textContent=eur(price);$("formula").textContent=fs;$("formula2").textContent=`(${o.m==="v"?fmt(d.h)+" + "+fmt(d.l)+" + "+fmt(d.p):fmt(d.w)+" + "+fmt(d.h)}) cm = ${fmt(sum)} cm × coefficiente ${fmt(C)}${o.mf<1?" × "+fmt(o.mf):""}${matAdd?" + materiali e lavorazioni "+eur(matAdd):""} = ${eur(price)}`;
+$("tot").textContent=eur(price);$("mTot").textContent=eur(price);$("lo").textContent=eur(price*(1-ps));$("hi").textContent=eur(price*(1+ps));$("val2").textContent=eur(val);
 $("ivaLbl").textContent=S.iva?`IVA ${P.iva}% inclusa`:"IVA esclusa";
 $("baseLine").innerHTML=`Costo di realizzazione: <b>${eur(cost*ivaM)}</b>${tir>1?` per esemplare (tiratura ${tir})`:""}`;
-$("kv").textContent="×"+K.toFixed(2).replace(".",",");$("cls").textContent=`${band[1]} · ${pts} punti su 100`;
+$("kv").textContent="×"+K.toFixed(2).replace(".",",");$("cls").textContent=`${band[1]} · ${pts} punti su 100${S.cman>0?" · concordato (calcolato "+fmt(cCalc<10?Math.round(cCalc*10)/10:Math.round(cCalc))+")":""}`;
 $("score").innerHTML=ART.map(a=>{const v=itemPts(a),m=itemMax(a);return`<span>${a.l}</span><span class="t"><i style="width:${Math.min(100,v/m*100)}%"></i></span><span class="n">${String(Math.round(v*10)/10).replace(".",",")}/${m}</span>`}).join("");
 const F2=[["Ore dell'artista",`${Math.round(hrs)} h${d.ore>0?" (note)":" (stima)"}${tir>1?" ÷ "+tir:""}`],["Tariffa oraria",rate+" €/h"],["Lavoro",eur(lab)],["Materiali e lavorazioni",eur(mat)],["Spese di studio",`+${P.sg}%`],["Peso della tecnica",`${Math.round(o.mf*100)}%`],["Premio d'artista applicato",`×${fac.toFixed(2).replace(".",",")}`],["Qualità dell'opera",`×${q.toFixed(2).replace(".",",")}`]];
 if(S.extra)F2.push(["Extra",eur(S.extra)]);
 $("facts").innerHTML=F2.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
-const al=[];const net=val/ivaM;
+const al=[];const net=price/ivaM;
+if(price<cost*ivaM*.9)al.push(`Il prezzo a coefficiente è sotto il costo di realizzazione (${eur(cost*ivaM)}): l'artista ci rimette. Valuta un coefficiente più alto o un'opera più piccola.`);
 if(band[3]&&net>band[3]*1.1)al.push(`Il valore supera la fascia tipica di un artista ${band[1].toLowerCase()} (fino a ${eur(band[3])}). Come ricorda Maggi: un artista emergente deve avere un prezzo da emergente.`);
 if(net<band[2]*.7&&pts>=15)al.push(`Il valore è sotto la fascia tipica del profilo (da ${eur(band[2])}): opera piccola o tecnica accessibile, oppure margine di crescita.`);
 if(S.rif>0){const r=net/S.rif;al.push(`Confronto con il venduto comparabile (${eur(S.rif)}): la stima è ${r>1?"più alta":"più bassa"} del ${Math.abs(Math.round((r-1)*100))}%. ${Math.abs(r-1)>.3?"Rivedi i livelli del curriculum o le qualità dell'opera.":"Stima coerente con il mercato."}`)}
 if(S.a.met)al.push("Rischio meteora: il successo legato a una moda può sparire in fretta. Meglio prezzi prudenti.");
 $("alert").hidden=!al.length;$("alert").innerHTML=al.join("<br>");
-$("dish").textContent=`Per confronto: ${Math.round(val/P.lav).toLocaleString("it-IT")} ore di lavoro non qualificato a ${P.lav.toLocaleString("it-IT")} €/h.`;
-last={f:f[2],val,lo:val*(1-spread),hi:val*(1+spread),cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
+$("dish").textContent=`Per confronto: ${Math.round(price/P.lav).toLocaleString("it-IT")} ore di lavoro non qualificato a ${P.lav.toLocaleString("it-IT")} €/h.`;
+last={f:f[2],val:price,lo:price*(1-ps),hi:price*(1+ps),val2:val,C,fs,cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
 save()}
 function txt(){const L=last,t=$("aT").value,a=$("aA").value;
-return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}${$("aC").value?"Cliente: "+$("aC").value+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nValore stimato: ${eur(L.val)} (forbice ${eur(L.lo)} – ${eur(L.hi)})\nCosto di realizzazione: ${eur(L.cost)}\nCoefficiente d'artista: ×${L.K.toFixed(2).replace(".",",")} · ${L.band}, ${L.pts}/100 punti\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
+return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}${$("aC").value?"Cliente: "+$("aC").value+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nCoefficiente d'artista: ${L.C.toLocaleString("it-IT")} · ${L.band}, ${L.pts}/100 punti\nPrezzo: ${L.fs}\nForbice: ${eur(L.lo)} – ${eur(L.hi)}\nVerifica sul costo: valore ${eur(L.val2)}, costo di realizzazione ${eur(L.cost)}\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
 $("copy").onclick=()=>{const s=txt();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>$("msg").textContent="Valutazione copiata.",()=>{prompt("Copia il testo:",s)})};
-$("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;renderAll();$("msg").textContent="Esempio ripristinato."};
+$("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;S.cman=0;renderAll();$("msg").textContent="Esempio ripristinato."};
 $("resetP").onclick=()=>{S.P={...P0};renderAll()};
 const getA=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return[]}};
 const putA=x=>{try{localStorage.setItem(AKEY,JSON.stringify(x))}catch(e){}};
