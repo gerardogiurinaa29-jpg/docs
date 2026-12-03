@@ -154,7 +154,8 @@ body{padding-bottom:84px}
 <fieldset><legend>Curriculum dell'artista · coefficiente</legend>
 <div class="flds" id="fArt"></div>
 <p class="hint">Più l'artista ha fatto, più il coefficiente sale. Sono i passaggi di legittimazione descritti da Maggi: formazione, residenze, mostre personali e collettive (numero e livello), chi ha comprato, galleria, chi ha scritto, premi, mercato, anni di lavoro. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
-<fieldset><legend>Fiere d'arte a cui ha partecipato</legend><div id="fFi"></div><p class="hint">Spunta le fiere in cui l'artista è stato esposto. Il numero accanto è il peso in punti; il totale delle fiere vale al massimo 14 punti.</p></fieldset>
+<fieldset><legend>Fiere d'arte a cui ha partecipato</legend><div id="fFi"></div><p class="hint">Spunta le fiere in cui l'artista è stato esposto, comprese quelle con Re d'Italia Art (in fondo all'elenco; l'elenco si aggiorna in Parametri). Il numero accanto è il peso in punti; il totale delle fiere vale al massimo 14 punti.</p></fieldset>
+<fieldset><legend>Eventi extra sistema dell'arte</legend><div id="fEx"></div><p class="hint">Opere esposte in locali, uffici, hotel e camere d'albergo, in TV, nei film, in grandi eventi come Sanremo. Il numero di esposizioni si sceglie nel curriculum. Peso contenuto: massimo 8 punti.</p></fieldset>
 <fieldset><legend>Biennali e grandi rassegne</legend><div id="fBi"></div><p class="hint">Partecipazioni alla mostra principale o a un padiglione nazionale. Massimo 12 punti.</p></fieldset>
 <fieldset><legend>Riconoscimenti e ranking</legend><div id="fRi"></div><p class="hint">Gli strumenti che usano case d'asta e collezionisti per verificare un nome. Massimo 12 punti.</p></fieldset>
 <fieldset><legend>Tecniche padroneggiate</legend><div id="fTe"></div><p class="hint">Spunta le tecniche in cui l'artista è competente: 1 tecnica 2 punti, 2–3 tecniche 4, 4–6 tecniche 6, 7 o più 8.</p></fieldset>
@@ -223,6 +224,9 @@ body{padding-bottom:84px}
 <h2>Parametri modificabili</h2>
 <div class="cols"><div>
 <div class="scroll"><table><tbody id="tGen"></tbody></table></div>
+<h3>Fiere ed eventi Re d'Italia Art</h3>
+<p class="hint">Una per riga (nome, città, anno). Compaiono nella sezione Fiere con peso 2,5 punti ciascuna.</p>
+<textarea id="rdiList" rows="6" style="width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--hair);border-radius:6px;background:var(--fld);color:var(--ink)"></textarea>
 </div><div>
 <p>Tariffe e percentuali di partenza a dicembre 2026, salvate in questo browser. Le ore per m² o per dm³ di ogni forma d'arte sono stime di bottega: se conosci le ore vere, scrivile in "Ore note".</p>
 <div class="acts"><button class="btn" id="resetP" type="button">Ripristina parametri</button></div>
@@ -303,6 +307,8 @@ const ART=[
 {id:"coln",t:"c",l:"Mostre collettive, numero",why:"Stessi criteri delle personali (Maggi).",p:[0,1,1,2,3,4,5,6]},
 {id:"col",t:"s",l:"Mostre collettive, livello più alto",why:"Attenzione al nome del curatore (Maggi).",o:[["Nessuna",0],["Collettive locali",1],["Gallerie o rassegne nazionali",3],["Collettive internazionali",6],["Con curatore di fama o in museo",10]]},
 {id:"fi",t:"k",l:"Fiere d'arte",why:"Le fiere mettono l'artista davanti a collezionisti e gallerie di tutto il mondo (Maggi). Pesano di più le fiere maggiori.",cap:14},
+{id:"exn",t:"c",l:"Esposizioni fuori dal sistema dell'arte, numero",why:"Locali, uffici, hotel, TV, cinema, grandi eventi: danno visibilità e collezionisti nuovi, ma pesano meno di gallerie e musei.",p:[0,.5,1,1.5,2,3,3.5,4]},
+{id:"ex",t:"k",l:"Eventi extra sistema dell'arte",why:"Dove sono state viste le opere fuori da gallerie e musei. Peso contenuto: visibilità, non legittimazione.",cap:8},
 {id:"bi",t:"k",l:"Biennali e grandi rassegne",why:"Prima voce del Kunstkompass e di Artfacts: le grandi mostre internazionali.",cap:12},
 {id:"chi",t:"s",l:"Chi ha comprato le sue opere",why:"Opere in collezioni private e pubbliche sono garanzia del prestigio riconosciuto (Maggi).",o:[["Nessuna collezione nota",0],["Collezioni private",4],["Collezionisti noti o fondazioni",8],["Collezioni pubbliche o aziendali",11],["Musei",14]]},
 {id:"gal",t:"s",l:"Galleria di appartenenza",why:"Per il collezionista è una sorta di garanzia economica (Maggi).",o:[["Nessuna, vende in proprio",0],["Galleria locale",4],["Galleria nazionale attiva da 5–10 anni",8],["Galleria presente alle fiere maggiori",11],["Galleria internazionale di primo piano",14]]},
@@ -313,7 +319,7 @@ const ART=[
 {id:"te",t:"k",l:"Tecniche padroneggiate",why:"Gli artisti lavorano su più medium, in fasce di prezzo diverse (Maggi). La versatilità conta, ma meno della carriera.",cap:8},
 {id:"anni",t:"n",l:"Anni di lavoro come artista",why:"Il riconoscimento va costruito e rafforzato nel tempo, pena la perdita di valore (Maggi). Meno di 3 anni 0 pt, 3–9 anni 2, 10–19 anni 4, 20–29 anni 6, 30 anni e oltre 8.",th:[[30,8],[20,6],[10,4],[3,2]],max:8}
 ];
-const FIERE=[
+const FIERE0=[
 ["Fiere italiane",[["Artissima, Torino",4],["miart, Milano",4],["Arte Fiera, Bologna",4],["ArtVerona, Verona",2.5],["Roma Arte in Nuvola, Roma",2.5],["Flashback, Torino",2],["MIA Photo Fair, Milano",2],["Arte Padova, Padova",1.5],["BAF Bergamo Arte Fiera",1.5],["Grandart, Milano",1.5],["Paratissima, Torino",1],["Affordable Art Fair, Milano",1],["ArteGenova, Genova",1],["Art Parma Fair, Parma",1],["Arte Cremona, Cremona",1],["Mercanteinfiera, Parma",1],["Setup Contemporary Art Fair, Bologna",1],["Expo Arte Italiana e altre fiere locali",.5]]],
 ["Fiere internazionali di primo piano",[["Art Basel, Basilea",7],["Art Basel Miami Beach",6],["Art Basel Hong Kong",6],["Art Basel Paris",6],["Frieze London e Frieze Masters",6],["Frieze New York",5],["Frieze Los Angeles",5],["Frieze Seoul",5],["TEFAF Maastricht",6],["TEFAF New York",5]]],
 ["Altre fiere internazionali",[["The Armory Show, New York",4],["ARCOmadrid",4],["Art Brussels",3.5],["Art Cologne",3.5],["Paris Photo",4],["Liste Art Fair Basel",4],["NADA, New York e Miami",3],["Untitled Art, Miami",3],["EXPO Chicago",3],["Zona Maco, Città del Messico",3],["SP-Arte, San Paolo",3],["Art Dubai",3],["Tokyo Gendai",3],["ART SG, Singapore",3],["Kiaf Seoul",3],["India Art Fair, Nuova Delhi",2.5],["1-54 Contemporary African Art Fair",3],["viennacontemporary, Vienna",2.5],["Art Paris",3],["Art Düsseldorf",2.5],["Volta, Basilea e New York",2],["Scope, Miami",2],["Positions Berlin",2],["Affordable Art Fair all'estero",1],["Altre fiere estere",1]]]
@@ -321,13 +327,16 @@ const FIERE=[
 const BIEN=[["Biennale di Venezia (mostra centrale o padiglione)",10],["documenta, Kassel",10],["Manifesta",6],["Quadriennale d'arte di Roma",6],["Bienal de São Paulo",6],["Whitney Biennial, New York",6],["Berlin Biennale",5],["Biennale de Lyon",5],["Biennale di Istanbul",5],["Biennale di Sydney",5],["Gwangju Biennale",5],["Shanghai Biennale",4],["Bienal de La Habana",4],["Biennale del Mediterraneo e biennali nazionali",2],["Biennali regionali o locali",1]];
 const RICO=[["Presente nel Catalogo dell'Arte Moderna (Mondadori)",3],["Archivio, fondazione o catalogo generale dedicati",4],["Nel Kunstkompass (classifica dei 100 artisti)",6],["Classificato su Artfacts",2],["Quotazioni su Artprice o Artnet",2],["Recensito su Flash Art, Artforum, Frieze, Exibart",2],["Opere in spazi pubblici o committenze pubbliche",2],["Docente in Accademia o università",1]];
 const TECN=["Olio su tela","Olio su tavola","Acrilico","Acquerello","Tempera","Affresco","Encausto","Pastello","Tecnica mista","Collage","Fondo oro e doratura","Disegno a matita e carboncino","China e inchiostro","Illustrazione","Calligrafia e miniatura","Acquaforte","Acquatinta","Puntasecca","Bulino","Maniera nera","Litografia","Serigrafia","Xilografia","Linoleografia","Monotipo","Giclée e stampa digitale","Scultura in bronzo","Scultura in marmo e pietra","Scultura in legno","Ceramica e terracotta","Porcellana","Modellazione in creta e gesso","Metallo saldato o forgiato","Resina e materiali sintetici","Stampa 3D","Cartapesta","Mosaico","Vetro soffiato","Vetrata","Arte tessile e arazzo","Oreficeria","Design d'arredo","Fotografia digitale","Fotografia analogica","Tecniche fotografiche antiche","Pittura digitale","Arte digitale e NFT","Videoarte","Installazione","Light art e neon","Sound art","Performance","Street art e murales","Land art","Libro d'artista"];
-const LISTS={fi:FIERE.flatMap(g=>g[1]),bi:BIEN,ri:RICO,te:TECN.map(x=>[x,0])};
+const EXTRA=[["Mostre in bar, ristoranti e caffè",.5],["Negozi, showroom e concept store",.5],["Uffici, studi professionali, banche e sedi aziendali",1],["Hotel: hall, saloni e spazi comuni",1],["Hotel: opere nelle camere o art hotel",1],["Eventi aziendali, convention e corporate art",1],["Opere in trasmissioni televisive (scenografie, ospitate)",2],["Opere su set di film, fiction e serie",2],["Grandi eventi: Festival di Sanremo",2],["Grandi eventi: Mostra del Cinema di Venezia, Festival di Cannes, Festa del Cinema di Roma",2],["Fuorisalone e Milano Design Week",1.5],["Fiere non artistiche: Salone del Mobile, Pitti, Vinitaly, EICMA",1],["Eventi sportivi: Olimpiadi, Giro d'Italia, Gran Premi",1.5],["Ambasciate, consolati e Istituti Italiani di Cultura",2],["Palazzi comunali, regioni e sedi istituzionali",1.5],["Chiese, santuari ed eventi religiosi",1],["Aeroporti, stazioni e spazi pubblici",1],["Navi da crociera e yacht",1],["Ospedali, cliniche e studi medici",.5],["Aste ed eventi di beneficenza",1],["Collaborazioni con brand e moda",2],["Copertine di libri, dischi e riviste",1],["Servizi su quotidiani, TV o radio nazionali",1.5],["Mostre online e gallerie virtuali",.5]];
+let FIERE=FIERE0;const LISTS={fi:FIERE.flatMap(g=>g[1]),bi:BIEN,ri:RICO,ex:EXTRA,te:TECN.map(x=>[x,0])};
+function buildFiere(){const r=String(S.P.rdi||"").split("\n").map(x=>x.trim()).filter(Boolean);
+FIERE=[...FIERE0,["Fiere ed eventi Re d'Italia Art",(r.length?r:["Fiera o evento Re d'Italia Art"]).map(x=>[x,2.5])]];LISTS.fi=FIERE.flatMap(g=>g[1])}
 const tePts=n=>n<1?0:n<2?2:n<4?4:n<7?6:8;
 const itemPts=a=>{const v=S.a[a.id];if(a.t==="n"){const y=+v||0;return(a.th.find(t=>y>=t[0])||[0,0])[1]}if(a.t==="s")return(a.o[v??0]||a.o[0])[1];if(a.t==="c")return a.p[v??0]+(a.x&&S.a[a.x.id]?a.x.v:0);
 const sel=(v||[]).filter(i=>LISTS[a.id][i]),nx=(S.a[a.id+"_x"]||[]).length;if(a.id==="te")return tePts(sel.length+nx);return Math.min(a.cap,sel.reduce((s,i)=>s+LISTS[a.id][i][1],0)+nx*XW[a.id][1])};
 const itemMax=a=>a.t==="n"?a.max:a.t==="s"?Math.max(...a.o.map(x=>x[1])):a.t==="c"?Math.max(...a.p)+(a.x?a.x.v:0):a.cap;
 const RAWMAX=ART.reduce((s,a)=>s+itemMax(a),0);
-const ART0={for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],anni:8};
+const ART0={exn:0,ex:[],for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],anni:8};
 const Q=[
 {id:"dat",l:"1. Datazione",o:[["Fase ripetitiva della carriera",.85],["Periodo ordinario",1],["Apice creativo",1.3]],d:1},
 {id:"rap",l:"2. Rappresentatività",o:[["Poco riconoscibile",.8],["Riconoscibile",1],["Opera iconica del suo segno",1.3]],d:1},
@@ -369,7 +378,7 @@ fld("mat","Materiali e lavorazioni noti",d.mat||"","€",v=>d.mat=n(v)),
 fld("tir","Tiratura (1 = pezzo unico)",d.tir,"es.",v=>d.tir=Math.max(1,Math.round(n(v))||1)));
 $("catHint").textContent=(o.hint?o.hint+" ":"")+(o.m==="a"?`Stima: ${o.h.join(", ")} ore al m² secondo la complessità.`:o.m==="v"?"Stima delle ore dal volume d'ingombro (altezza × larghezza × profondità).":`Stima: ${o.h.join(", ")} ore a pezzo secondo la complessità.`)}
 const nrm=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const XW={fi:["fiera",1],bi:["biennale o rassegna",1],ri:["riconoscimento",1],te:["tecnica",0]};
+const XW={ex:["evento",.5],fi:["fiera",1],bi:["biennale o rassegna",1],ri:["riconoscimento",1],te:["tecnica",0]};
 function chips(box,id,groups){box.innerHTML="";let k=0;const cur=new Set(S.a[id]||[]);const xk=id+"_x";
 const sw=document.createElement("div");sw.className="srch";sw.innerHTML=`<div class="in"><span aria-hidden="true">🔎</span><input type="search" placeholder="Cerca ${XW[id][0]}…" aria-label="Cerca ${XW[id][0]}"></div><p class="hint srm" aria-live="polite"></p>`;box.append(sw);
 const q=sw.querySelector("input"),msg=sw.querySelector(".srm");
@@ -391,14 +400,14 @@ else if(a.t==="s")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o
 else{b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,CB.map((x,i)=>`${x} · ${a.p[i]} pt`)));
 if(a.x){const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox"${S.a[a.x.id]?" checked":""}> ${a.l}: ${a.x.l} (+${a.x.v} pt)</label>`;w.querySelector("input").onchange=e=>{S.a[a.x.id]=e.target.checked;calc()};b.append(w)}}});
 const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="met"${S.a.met?" checked":""}> Successo improvviso legato a una moda (rischio meteora, −8 pt)</label>`;w.querySelector("input").onchange=e=>{S.a.met=e.target.checked;calc()};b.append(w);
-chips($("fFi"),"fi",FIERE);chips($("fBi"),"bi",[["",BIEN]]);chips($("fRi"),"ri",[["",RICO]]);chips($("fTe"),"te",[["",TECN.map(x=>[x,0])]])}
+chips($("fFi"),"fi",FIERE);chips($("fBi"),"bi",[["",BIEN]]);chips($("fEx"),"ex",[["",EXTRA]]);chips($("fRi"),"ri",[["",RICO]]);chips($("fTe"),"te",[["",TECN.map(x=>[x,0])]])}
 function renderQ(){const b=$("fQ");b.innerHTML="";Q.forEach(q=>b.append(fld("q_"+q.id,q.l,S.q[q.id]??q.d,"",v=>S.q[q.id]=+v,q.o.map(x=>`${x[0]} · ×${String(x[1]).replace(".",",")}`))))}
 function renderExt(){const b=$("fExt");b.innerHTML="";
 b.append(fld("rif","Prezzo di opere comparabili vendute (se noto)",S.rif||"","€",v=>S.rif=n(v)),
 fld("extra","Cornice, basamento, certificato, trasporto",S.extra||"","€",v=>S.extra=n(v)),
 fld("cman","Coefficiente concordato (se diverso dal calcolato)",S.cman||"","",v=>S.cman=n(v)));
 const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="iva"${S.iva?" checked":""}> Mostra IVA inclusa</label>`;w.querySelector("input").onchange=e=>{S.iva=e.target.checked;calc()};b.append(w)}
-function renderParams(){const t=$("tGen");t.innerHTML="";for(const k in PL){const r=document.createElement("tr");r.innerHTML=`<td>${PL[k][0]}</td><td class="r"><div class="in"><input inputmode="decimal" value="${S.P[k]}"><span>${PL[k][1]}</span></div></td>`;r.querySelector("input").oninput=e=>{S.P[k]=n(e.target.value);renderCat();calc()};t.append(r)}
+function renderParams(){const ta=$("rdiList");if(document.activeElement!==ta)ta.value=S.P.rdi||"";ta.oninput=()=>{S.P.rdi=ta.value;buildFiere();chips($("fFi"),"fi",FIERE);calc()};const t=$("tGen");t.innerHTML="";for(const k in PL){const r=document.createElement("tr");r.innerHTML=`<td>${PL[k][0]}</td><td class="r"><div class="in"><input inputmode="decimal" value="${S.P[k]}"><span>${PL[k][1]}</span></div></td>`;r.querySelector("input").oninput=e=>{S.P[k]=n(e.target.value);renderCat();calc()};t.append(r)}
 $("tPts").innerHTML=ART.map(a=>`<tr><td>${a.l}</td><td class="r num">${itemMax(a)}</td><td>${a.why}</td></tr>`).join("")+`<tr><td><b>Totale</b></td><td class="r num"><b>${RAWMAX}</b></td><td>Riportato in centesimi: punteggio = punti ÷ ${RAWMAX} × 100. Rischio meteora: −8 punti.</td></tr>`;
 $("tBand").innerHTML=BANDS.map((b,i)=>`<tr><td>${b[1]}</td><td class="num">${b[0]}–${BANDS[i+1]?BANDS[i+1][0]-1:100}</td><td class="num">${b[3]?eur(b[2])+" – "+eur(b[3]):"oltre "+eur(b[2])} <small>(${b[4]})</small></td></tr>`).join("")}
 let last={};
@@ -443,7 +452,7 @@ function txt(){const L=last,t=$("aT").value,a=$("aA").value;
 return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}${$("aC").value?"Cliente: "+$("aC").value+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nCoefficiente d'artista: ${L.C.toLocaleString("it-IT")} · ${L.band}, ${L.pts}/100 punti\nPrezzo: ${L.fs}\nForbice: ${eur(L.lo)} – ${eur(L.hi)}\nVerifica sul costo: valore ${eur(L.val2)}, costo di realizzazione ${eur(L.cost)}\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
 $("copy").onclick=()=>{const s=txt();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>$("msg").textContent="Valutazione copiata.",()=>{prompt("Copia il testo:",s)})};
 $("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;S.cman=0;renderAll();$("msg").textContent="Esempio ripristinato."};
-$("resetP").onclick=()=>{S.P={...P0};renderAll()};
+$("resetP").onclick=()=>{S.P={...P0,rdi:S.P.rdi||""};renderAll()};
 const getA=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return[]}};
 const putA=x=>{try{localStorage.setItem(AKEY,JSON.stringify(x))}catch(e){}};
 function renderArch(){const A=getA(),b=$("arch");if(!A.length){b.innerHTML=`<p class="note">Nessuna valutazione salvata. Compila titolo, artista e cliente, poi "Salva in archivio".</p>`;return}
@@ -452,7 +461,7 @@ const [o,del]=r.querySelectorAll("button");o.onclick=()=>{S=JSON.parse(JSON.stri
 del.onclick=()=>{const B=getA();B.splice(i,1);putA(B);renderArch()};b.append(r)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("save").onclick=()=>{const A=getA();A.unshift({t:$("aT").value,a:$("aA").value,c:$("aC").value,n:$("aN").value,f:last.f,v:last.val,dt:new Date().toLocaleDateString("it-IT"),s:JSON.parse(JSON.stringify(S))});putA(A);renderArch();$("msg").textContent="Salvata in archivio."};
-function renderAll(){renderCats();renderCat();renderArt();renderQ();renderExt();renderParams();calc()}
+function renderAll(){buildFiere();renderCats();renderCat();renderArt();renderQ();renderExt();renderParams();calc()}
 renderAll();renderArch();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
