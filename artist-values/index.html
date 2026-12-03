@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re d'Italia Artist Values</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#6e0d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Artist Values">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0ea,#120d0e);--paper:light-dark(#fffdfa,#1d1617);--ink:light-dark(#191514,#efe8e2);--mute:light-dark(#62574f,#b9aca6);--red:light-dark(#6e0d18,#d98a86);--band:#6e0d18;--gold:#a9802c;--hair:light-dark(#dcd2c8,#3d3233);--fld:light-dark(#ffffff,#161011)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(22px,3.2vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#f6e7c7;border-bottom:3px double var(--gold)}
+h1{font:600 clamp(32px,4.6vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:#f2dfc0}
+h2{font:600 clamp(26px,2.8vw,34px)/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px;color:var(--red)}
+h3{font:600 19px/1.25 "Cormorant SC",serif;letter-spacing:.04em;color:var(--red);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--gold)}
+.nav{background:var(--paper);border-bottom:1px solid var(--hair);padding:12px max(5vw,16px)}
+.groups{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 22px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grp b{font:600 15px/1 "Cormorant SC",serif;letter-spacing:.05em;color:var(--gold);margin-right:2px}
+.grp button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--fld);color:var(--ink);cursor:pointer}
+.grp button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#f6e7c7}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+fieldset{border:1px solid var(--hair);border-radius:8px;padding:12px 16px 16px;margin:0 0 16px;background:var(--paper)}
+legend{font:600 19px/1 "Cormorant SC",serif;letter-spacing:.04em;color:var(--red);padding:0 6px}
+.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px 14px}
+label{display:block;font-size:15px;font-weight:500;color:var(--mute);margin-bottom:3px}
+.in{display:flex;align-items:center;border:1px solid var(--hair);border-radius:6px;background:var(--fld);min-height:44px}
+.in input,.in select{flex:1;font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);padding:9px 10px;min-height:42px;width:100%}
+.in span{padding-right:10px;color:var(--mute);font-size:15px;white-space:nowrap}
+.hint{font-size:15px;color:var(--mute);margin:8px 0 0;font-style:italic}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-weight:400}
+.chk input{width:20px;height:20px;accent-color:var(--band)}
+.res{position:sticky;top:12px;background:var(--paper);border:1px solid var(--gold);padding:clamp(18px,2.4vw,28px);outline:1px solid var(--gold);outline-offset:-6px}
+.k{font:600 16px/1.2 "Cormorant SC",serif;letter-spacing:.06em;color:var(--red)}
+.big{font:700 clamp(42px,6vw,70px)/1 "Cormorant Garamond",serif;white-space:nowrap;margin:6px 0 4px;font-variant-numeric:lining-nums}
+.sub{margin:0;font-size:17px}
+.sub b,.num{white-space:nowrap;font-variant-numeric:lining-nums}
+.stack{display:flex;height:28px;margin:16px 0 12px;background:var(--hair);border:1px solid var(--gold)}
+.stack i{display:block;height:100%;transition:width .35s ease}
+.leg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px 10px;font-size:16px;align-items:center}
+.leg .sw{width:12px;height:12px}
+.leg .v{text-align:right;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.leg .p{text-align:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.facts{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--gold);display:grid;gap:4px;font-size:16px}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--hair);padding-bottom:2px}
+.facts dt{color:var(--mute);font-style:italic}
+.facts dd{margin:0;text-align:right;white-space:nowrap;font-weight:500}
+.facts .pos dd{color:var(--gold)}.facts .neg dd{color:var(--red)}
+.alert{margin-top:12px;padding:10px 12px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);font-size:15px}
+.dish{margin-top:12px;padding:10px 12px;background:var(--band);color:#f6e7c7;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--hair);background:var(--fld);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--band);color:#f6e7c7;border-color:var(--band)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.mbar{display:none}
+.sec{border-top:1px solid var(--hair);background:var(--paper)}.view>.sec:first-child{border-top:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:clamp(18px,3vw,40px)}
+.formula{font-size:18px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);padding:12px 4px;margin:12px 0;overflow-x:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--hair);vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-style:italic}
+td.r,th.r{text-align:right}
+td .in{min-height:40px;max-width:8.5em;margin-left:auto}
+td .in input{min-height:38px;padding:6px 8px;text-align:right}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+a{color:var(--red)}
+footer{font-size:16px}
+
+.hd{background:var(--band);color:#f6e7c7;border-bottom:3px double var(--gold);padding:10px max(5vw,16px)}
+.brand{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand svg{width:38px;height:38px;flex:none}
+.wm{font:600 clamp(22px,3vw,30px)/1.05 "Cormorant Garamond",Georgia,serif;flex:1}
+.wm small{display:block;font:italic 400 14px/1.3 "EB Garamond",serif;color:#e9d3ad;margin-top:2px}
+.ibtn{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:#f6e7c7;cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-size:13px;min-height:60px;border:0;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+.tabs button[aria-current=page]{color:var(--red);font-weight:600}
+body{padding-bottom:84px}
+.view{display:none}.view.on{display:block}
+.lead{max-width:72ch;margin:0 0 12px;color:var(--mute)}
+.arcbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.arcbar .in{flex:1;min-width:14em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20em),1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--hair);border-top:3px solid var(--gold);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.card h3{margin:0;border:0;padding:0;font:600 21px/1.2 "Cormorant Garamond",serif;color:var(--ink);letter-spacing:0}
+.card .amt{font:700 28px/1.1 "Cormorant Garamond",serif;color:var(--red);font-variant-numeric:lining-nums}
+.card .meta{font-size:15px;color:var(--mute)}
+.card .acts{margin-top:8px}
+.btn.dng{border-color:var(--red);color:var(--red)}
+.empty{padding:22px;border:1px dashed var(--hair);text-align:center;color:var(--mute);background:var(--paper)}
+.edit{font-size:15px;color:var(--gold);margin:6px 0 0}
+@media(min-width:760px){.tabs{position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:6px;padding:8px 16px;border-top:0;border-bottom:1px solid var(--hair)}.tabs button{flex-direction:row;min-height:44px;padding:0 18px;border-radius:999px;font-size:16px;gap:8px}.tabs button[aria-current=page]{background:var(--band);color:#f6e7c7}body{padding-bottom:0}}
+@media(min-width:760px) and (max-width:900px){.mbar{top:61px!important}}
+
+.dlg{border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;background:var(--paper);color:var(--ink);padding:clamp(22px,4vw,40px);max-width:min(640px,92vw);max-height:88vh;overflow:auto}
+.dlg::backdrop{background:rgb(18 13 14/.72)}
+.dlg h2{margin-bottom:10px}
+.dlg p{margin:0 0 12px;font-size:18px}
+.dlg .ex{border-left:3px solid var(--gold);padding:8px 14px;background:color-mix(in srgb,var(--gold) 9%,transparent);font-style:italic}
+.dlg .btn{margin-top:6px}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:#e9d3ad;text-decoration:underline;cursor:pointer;padding:0;margin-top:2px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}.mbar{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;background:var(--band);color:#f6e7c7;padding:8px max(5vw,16px);border-bottom:1px solid var(--gold)}.mbar b{font:700 24px/1 "Cormorant Garamond",serif;white-space:nowrap}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:5px 4px}.grp b{width:100%}}
+@media(prefers-reduced-motion:reduce){.stack i{transition:none}}
+
+.score{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 2.6em;gap:4px 10px;font-size:15px;align-items:center;margin-top:10px}
+.score .t{height:10px;background:var(--hair);position:relative}
+.score .t i{position:absolute;inset:0 auto 0 0;background:var(--gold)}
+.score .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.kbox{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding:8px 0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.kbox b{font:700 30px/1 "Cormorant Garamond",serif;color:var(--red)}
+.arch{display:grid;gap:8px;margin-top:10px}
+.arch div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px dotted var(--hair);padding:6px 0}
+.formsel{display:none}
+@media(max-width:700px){.groups{display:none}.formsel{display:block}}
+.arch small{color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Re d'Italia Artist Values</h1>
+<p>Il valore di un'opera nasce da due cose: quanto costa farla oggi (ore dell'artista, materiali, lavorazioni) e quanto il Sistema dell'Arte riconosce chi l'ha fatta. Qui il costo di realizzazione si moltiplica per il coefficiente d'artista, costruito sui criteri della guida "Comprare arte" di Nicola Maggi.</p>
+</div></header>
+<nav class="nav" aria-label="Forma d'arte"><div class="groups" id="cats"></div><div class="formsel"><label for="fsel">Forma d'arte</label><div class="in"><select id="fsel"></select></div></div></nav>
+<div class="mbar" aria-live="polite"><span>Valore stimato</span><b id="mTot">–</b></div>
+
+<main class="band"><div class="wrap grid">
+<section aria-label="Dati">
+<fieldset><legend id="catLeg">Opera</legend><div class="flds" id="fCat"></div><p class="hint" id="catHint"></p></fieldset>
+<fieldset><legend>Curriculum dell'artista · coefficiente</legend>
+<div class="flds" id="fArt"></div>
+<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, mostre personali e collettive, chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto.</p></fieldset>
+<fieldset><legend>Le 7 qualità dell'opera</legend><div class="flds" id="fQ"></div>
+<p class="hint">Datazione, rappresentatività, tecnica e supporto, rarità, provenienza, mostre e pubblicazioni, conservazione.</p></fieldset>
+<fieldset><legend>Riferimenti ed extra</legend><div class="flds" id="fExt"></div></fieldset>
+</section>
+
+<aside class="res" aria-live="polite">
+<div class="k">Valore stimato dell'opera</div>
+<div class="big" id="tot">–</div>
+<p class="sub">Forbice: <b id="lo">–</b> – <b id="hi">–</b> · <span id="ivaLbl">IVA esclusa</span></p>
+<p class="sub" id="baseLine"></p>
+<div class="kbox"><span><span class="k">Coefficiente d'artista</span><br><span id="cls"></span></span><b id="kv">–</b></div>
+<div class="score" id="score"></div>
+<dl class="facts" id="facts"></dl>
+<div class="alert" id="alert" hidden></div>
+<div class="dish" id="dish"></div>
+<div class="acts"><button class="btn pri" id="copy" type="button">Copia la valutazione</button><button class="btn" id="save" type="button">Salva in archivio</button><button class="btn" id="reset" type="button">Ripristina esempio</button></div>
+<p class="note" id="msg">Esempio precaricato. I dati restano salvati in questo browser.</p>
+</aside>
+</div></main>
+
+<section class="band sec"><div class="wrap">
+<h2>Archivio</h2>
+<div class="flds" style="max-width:900px">
+<div><label for="aT">Titolo dell'opera</label><div class="in"><input id="aT"></div></div>
+<div><label for="aA">Artista</label><div class="in"><input id="aA"></div></div>
+<div><label for="aN">Note</label><div class="in"><input id="aN"></div></div>
+</div>
+<div class="arch" id="arch"></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>Come lavora Artist Values</h2>
+<div class="cols">
+<div>
+<div class="formula">Valore = Costo di realizzazione × [1 + (Coefficiente d'artista − 1) × peso della tecnica] × Qualità dell'opera</div>
+<p><b>Costo di realizzazione.</b> Ore dell'artista stimate da misure e complessità (o scritte a mano), per la tariffa oraria, più materiali e lavorazioni esterne, più spese di studio. Nelle tirature (grafica, fotografia, bronzi, video) le ore di ideazione si dividono tra gli esemplari.</p>
+<p><b>Coefficiente d'artista.</b> Il curriculum vale fino a 100 punti. Il coefficiente cresce in modo esponenziale, come le quotazioni: 0 punti ×0,5 (sotto costo, come gran parte del mercato non riconosciuto), 25 punti ×1,6, 50 punti ×5, 75 punti ×16, 100 punti ×50.</p>
+<p><b>Peso della tecnica.</b> Come scrive Maggi, la pittura è sempre la più cara; grafica, fotografia e libri d'artista sono più accessibili anche per un grande nome. Per questo il premio dell'artista pesa al 100% sulla pittura e meno sulle tecniche multiple o più accessibili.</p>
+<p><b>Qualità dell'opera.</b> Le 7 qualità moltiplicano il risultato, con un limite tra ×0,4 e ×3.</p>
+</div>
+<div>
+<h3>Punti del curriculum</h3>
+<div class="scroll"><table><thead><tr><th>Voce</th><th class="r">Max</th><th>Perché conta (Maggi)</th></tr></thead><tbody id="tPts"></tbody></table></div>
+<h3>Fasce di prezzo</h3>
+<div class="scroll"><table><thead><tr><th>Profilo</th><th>Punti</th><th>Fascia indicativa</th></tr></thead><tbody id="tBand"></tbody></table></div>
+<p class="note">Fascia degli emergenti da Maggi: 3.000–15.000 €, in Italia ottimi lavori anche da poco più di 1.000 €; l'80% delle transazioni avviene sotto i 5.000 €. Le altre fasce sono ipotesi da tarare sui venduti reali.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>Parametri modificabili</h2>
+<div class="cols"><div>
+<div class="scroll"><table><tbody id="tGen"></tbody></table></div>
+</div><div>
+<p>Tariffe e percentuali di partenza a dicembre 2026, salvate in questo browser. Le ore per m² o per dm³ di ogni forma d'arte sono stime di bottega: se conosci le ore vere, scrivile in "Ore note".</p>
+<div class="acts"><button class="btn" id="resetP" type="button">Ripristina parametri</button></div>
+</div></div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">
+<h2>Fonti</h2>
+<ul>
+<li>Nicola Maggi, <i>Comprare arte. Guida pratica al primo acquisto</i>, con-fine edizioni, 3ª ed. 2022, prefazione di Gerardo Giurin: carriera dell'artista, lettura del curriculum, le 7 qualità dell'opera, fasce di prezzo degli emergenti.</li>
+<li>Re d'Italia Art Values: costo di rifacimento e tariffe orarie per livello.</li>
+</ul>
+<p>Re d'Italia Artist Values fornisce una stima indicativa per orientare artisti e dealer. Non è una perizia né una quotazione ufficiale: il prezzo vero lo fanno le vendite documentate.</p>
+</div></footer>
+
+<script>
+{
+const KEY="rdi-artist-1",AKEY="rdi-artist-arch";
+const P0={r1:22,r2:35,r3:50,r4:75,r5:110,sg:15,iva:22,lav:12.5};
+const PL={r1:["Tariffa artista esordiente","€/h"],r2:["Tariffa artista con formazione","€/h"],r3:["Tariffa artista professionista","€/h"],r4:["Tariffa maestro affermato","€/h"],r5:["Tariffa maestro d'eccellenza","€/h"],sg:["Spese di studio e attrezzature","%"],iva:["Aliquota IVA","%"],lav:["Paga oraria lavoro non qualificato","€/h"]};
+const CX=["Semplice","Media","Elevata","Virtuosa"];
+/* m: a=area m², v=volume dm³, p=a pezzo. h=ore per unità per complessità, mt=materiali per unità (per esemplare), mf=peso della tecnica, t=tiratura di default */
+const F=[
+["Pittura","olio","Olio",{m:"a",h:[10,30,70,140],mt:60,mf:1}],
+["Pittura","acr","Acrilico",{m:"a",h:[8,24,56,112],mt:45,mf:.9}],
+["Pittura","acq","Acquerello",{m:"a",h:[6,18,42,84],mt:45,mf:.6}],
+["Pittura","tem","Tempera e tempera all'uovo",{m:"a",h:[15,45,105,210],mt:120,mf:1}],
+["Pittura","aff","Affresco e pittura murale",{m:"a",h:[16,48,112,224],mt:150,mf:1}],
+["Pittura","pas","Pastello",{m:"a",h:[7,21,49,98],mt:45,mf:.7}],
+["Pittura","mix","Tecnica mista e collage",{m:"a",h:[11,33,77,154],mt:70,mf:.85}],
+["Pittura","ico","Icona e fondo oro",{m:"a",h:[19,57,133,266],mt:400,mf:1}],
+["Pittura","pdg","Pittura digitale (stampa unica)",{m:"a",h:[8,24,56,112],mt:80,mf:.5}],
+["Disegno","dis","Disegno (matita, carboncino, china)",{m:"a",h:[5,15,35,70],mt:30,mf:.6}],
+["Disegno","ill","Illustrazione e tavola di fumetto",{m:"a",h:[6,18,42,84],mt:30,mf:.55}],
+["Disegno","cal","Calligrafia e miniatura",{m:"a",h:[20,60,140,280],mt:200,mf:.6}],
+["Scultura","brz","Bronzo",{m:"v",h:[5,10,18,30],mt:120,mf:1,hint:"Comprende fonderia, cesello e patina. In una tiratura la modellazione si divide tra gli esemplari."}],
+["Scultura","mar","Marmo e pietra",{m:"v",h:[8,16,28,48],mt:12,mf:1,hint:"Il blocco grezzo è più grande dell'opera: i materiali ne tengono conto."}],
+["Scultura","leg","Legno",{m:"v",h:[6,12,22,36],mt:4,mf:.9}],
+["Scultura","cer","Ceramica e terracotta",{m:"v",h:[4,8,14,24],mt:6,mf:.8,hint:"Comprende argilla, smalti e cotture, con una quota di pezzi persi in forno."}],
+["Scultura","met","Metallo saldato o forgiato",{m:"v",h:[4,8,14,24],mt:15,mf:.85}],
+["Scultura","res","Resina, materiali sintetici, stampa 3D",{m:"v",h:[3,6,12,20],mt:25,mf:.7}],
+["Scultura","pov","Cartapesta e materiali poveri",{m:"v",h:[2.5,5,9,16],mt:2,mf:.6}],
+["Arti applicate","mos","Mosaico",{m:"a",h:[40,90,180,320],mt:220,mf:.9}],
+["Arti applicate","vet","Vetro artistico",{m:"v",h:[6,12,24,40],mt:30,mf:.8,hint:"Il vetro di fornace lavora a squadra: le ore includono i serventi e il forno."}],
+["Arti applicate","vtr","Vetrata",{m:"a",h:[30,60,120,200],mt:250,mf:.8}],
+["Arti applicate","tes","Arte tessile, arazzo, fiber art",{m:"a",h:[30,80,180,360],mt:120,mf:.7}],
+["Arti applicate","ore","Oreficeria d'artista",{m:"p",h:[10,30,70,150],mt:500,mf:.8,hint:"Scrivi in Materiali noti il valore reale di metallo e pietre."}],
+["Arti applicate","des","Design d'autore e arredo",{m:"p",h:[20,60,140,300],mt:800,mf:.7}],
+["Grafica d'artista","ser","Serigrafia",{m:"a",h:[10,25,50,90],mt:40,mf:.5,t:50,hint:"Ore di ideazione e matrici divise per la tiratura; i materiali sono la stampa del singolo foglio."}],
+["Grafica d'artista","lit","Litografia",{m:"a",h:[12,30,60,110],mt:60,mf:.5,t:50}],
+["Grafica d'artista","inc","Incisione (acquaforte, puntasecca, bulino)",{m:"a",h:[15,40,80,150],mt:70,mf:.55,t:30}],
+["Grafica d'artista","xil","Xilografia e linoleum",{m:"a",h:[12,30,65,120],mt:45,mf:.5,t:30}],
+["Grafica d'artista","gic","Giclée e stampa digitale fine art",{m:"a",h:[4,10,20,40],mt:35,mf:.35,t:50}],
+["Fotografia","fot","Fotografia d'autore (stampa fine art)",{m:"a",h:[8,20,50,120],mt:120,mf:.6,t:5}],
+["Fotografia","fan","Fotografia analogica ai sali d'argento",{m:"a",h:[10,25,60,140],mt:180,mf:.65,t:5}],
+["Fotografia","fan2","Tecniche antiche (platino, cianotipia, dagherrotipo)",{m:"a",h:[15,35,80,160],mt:300,mf:.7,t:3}],
+["Nuovi media","dig","Arte digitale e NFT",{m:"p",h:[20,60,150,300],mt:50,mf:.4}],
+["Nuovi media","vid","Videoarte",{m:"p",h:[40,120,300,700],mt:500,mf:.6,t:5}],
+["Nuovi media","ins","Installazione",{m:"p",h:[60,150,400,900],mt:2000,mf:.8}],
+["Nuovi media","lux","Light art e neon",{m:"p",h:[20,50,120,250],mt:600,mf:.75}],
+["Nuovi media","snd","Sound art",{m:"p",h:[30,80,200,450],mt:400,mf:.5}],
+["Nuovi media","prf","Performance (documentazione e reliquie)",{m:"p",h:[20,50,120,300],mt:200,mf:.5}],
+["Nuovi media","con","Arte concettuale (progetto e certificato)",{m:"p",h:[20,50,120,250],mt:100,mf:.8}],
+["Altre forme","lib","Libro d'artista",{m:"p",h:[20,60,150,300],mt:150,mf:.55}],
+["Altre forme","str","Street art e muralismo",{m:"a",h:[3,8,18,35],mt:25,mf:.6,hint:"Ore al m² su parete grande. Per tele di street artist usa Pittura."}],
+["Altre forme","lnd","Land art e arte ambientale",{m:"p",h:[80,200,500,1200],mt:1500,mf:.6}]
+];
+const FM=Object.fromEntries(F.map(x=>[x[1],x]));
+const ART=[
+{id:"for",l:"Formazione",why:"Scuole e accademie frequentate.",o:[["Autodidatta",0],["Corsi e botteghe",2],["Liceo o istituto d'arte",4],["Accademia di Belle Arti",6],["Accademia e specializzazione o residenze all'estero",8]]},
+{id:"per",l:"Mostre personali",why:"Nei musei garantiscono la qualità, nelle gallerie private il posizionamento di mercato, negli spazi no profit il valore culturale.",o:[["Nessuna",0],["Spazi no profit o pubblici locali",4],["Gallerie private in Italia",8],["Gallerie private all'estero",11],["Musei o istituzioni pubbliche",16]]},
+{id:"col",l:"Mostre collettive",why:"Stessi criteri delle personali, con attenzione al nome del curatore.",o:[["Nessuna",0],["Collettive locali",2],["Gallerie o rassegne nazionali",5],["Collettive internazionali",8],["Con curatore di fama o biennali",10]]},
+{id:"chi",l:"Chi ha comprato le sue opere",why:"Opere in collezioni private e pubbliche sono garanzia del prestigio riconosciuto.",o:[["Nessuna collezione nota",0],["Collezioni private",4],["Collezionisti noti o fondazioni",8],["Collezioni pubbliche o aziendali",11],["Musei",14]]},
+{id:"gal",l:"Galleria di appartenenza",why:"Per il collezionista è una sorta di garanzia economica.",o:[["Nessuna, vende in proprio",0],["Galleria locale",4],["Galleria nazionale attiva da 5–10 anni",8],["Galleria presente alle fiere maggiori",11],["Galleria internazionale di primo piano",14]]},
+{id:"cri",l:"Chi ha scritto di lui",why:"Critici, curatori ed esperti che ne hanno parlato.",o:[["Nessuno",0],["Stampa locale e blog",2],["Riviste di settore",5],["Critici e curatori riconosciuti",9],["Monografia o catalogo ragionato",12]]},
+{id:"pre",l:"Premi",why:"Criteri soggettivi, ma influenzano molto il valore di un artista.",o:[["Nessuno",0],["Selezionato a premi",2],["Finalista a premi nazionali",4],["Vincitore di premio nazionale",6],["Premio internazionale",8]]},
+{id:"mer",l:"Mercato",why:"Dal mercato primario (prima vendita) al secondario (aste, rivendite).",o:[["Vendite occasionali",0],["Mercato primario regolare",3],["Presente alle fiere d'arte",6],["Passaggi in asta",9],["Quotazioni d'asta consolidate",12]]},
+{id:"car",l:"Continuità della carriera",why:"Il riconoscimento va rafforzato nel tempo, pena la perdita di valore.",o:[["Meno di 3 anni",0],["3–10 anni",2],["10–20 anni con continuità",4],["Oltre 20 anni, riconoscimento costante",6]]}
+];
+const ART0={for:3,per:1,col:2,chi:1,gal:1,cri:1,pre:1,mer:1,car:1};
+const Q=[
+{id:"dat",l:"1. Datazione",o:[["Fase ripetitiva della carriera",.85],["Periodo ordinario",1],["Apice creativo",1.3]],d:1},
+{id:"rap",l:"2. Rappresentatività",o:[["Poco riconoscibile",.8],["Riconoscibile",1],["Opera iconica del suo segno",1.3]],d:1},
+{id:"tec",l:"3. Tecnica e supporto",o:[["Supporto inusuale o opera secondaria",.85],["Tecnica abituale",1],["La tecnica per cui è noto",1.1]],d:1},
+{id:"rar",l:"4. Rarità",o:[["Comune sul mercato",1],["Poco reperibile",1.15],["Rara (quasi tutto nei musei, o torna dopo anni)",1.35]],d:0},
+{id:"pro",l:"5. Provenienza",o:[["Direttamente dall'artista",1],["Dalla galleria di riferimento",1.05],["Da collezione prestigiosa",1.25]],d:0},
+{id:"pub",l:"6. Mostre e pubblicazioni",o:[["Nessuna",1],["Esposta in mostra",1.1],["Pubblicata in catalogo",1.2],["Nel catalogo ragionato",1.35]],d:0},
+{id:"cons",l:"7. Conservazione",o:[["Ottima",1],["Buona",.92],["Discreta",.8],["Restaurata",.85],["Danneggiata",.55]],d:0}
+];
+const BANDS=[[0,"Esordiente",300,1500,"ipotesi"],[15,"Emergente",1000,15000,"Maggi"],[35,"Affermato (mid-career)",10000,50000,"ipotesi"],[55,"Consolidato",30000,250000,"ipotesi"],[75,"Storicizzato o internazionale",100000,null,"ipotesi"]];
+const $=id=>document.getElementById(id);
+const eur=v=>isFinite(v)?new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Math.round(v)):"–";
+const n=v=>{v=parseFloat(String(v).replace(",","."));return isFinite(v)?v:0};
+const ex=c=>{const f=FM[c][3];return{w:100,h:80,l:30,p:25,cx:f.m==="a"?2:1,liv:2,ore:0,mat:0,tir:f.t||1}};
+const ex3=c=>FM[c][3].m==="v"?{h:60,l:30,p:25}:{};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.c)S={c:"olio",d:{},a:{...ART0},q:{},P:{...P0},iva:0,rif:0,extra:0};
+S.P={...P0,...S.P};
+const D=()=>{if(!S.d[S.c])S.d[S.c]={...ex(S.c),...ex3(S.c)};return S.d[S.c]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function fld(id,l,val,u,on,opts){const w=document.createElement("div");const lab=`<label for="f_${id}">${l}</label>`;
+if(opts){w.innerHTML=lab+`<div class="in"><select id="f_${id}">${opts.map((o,i)=>`<option value="${i}"${i==val?" selected":""}>${o}</option>`).join("")}</select></div>`;}
+else w.innerHTML=lab+`<div class="in"><input id="f_${id}" inputmode="decimal" value="${val}">${u?`<span>${u}</span>`:""}</div>`;
+w.querySelector("input,select").addEventListener("input",e=>{on(e.target.value);calc()});return w}
+function renderCats(){const g={};F.forEach(x=>(g[x[0]]=g[x[0]]||[]).push(x));$("cats").innerHTML="";
+$("fsel").innerHTML=Object.keys(g).map(k=>`<optgroup label="${k}">${g[k].map(x=>`<option value="${x[1]}"${x[1]===S.c?" selected":""}>${x[2]}</option>`).join("")}</optgroup>`).join("");
+$("fsel").onchange=e=>{S.c=e.target.value;renderAll()};
+for(const k in g){const d=document.createElement("div");d.className="grp";d.innerHTML=`<b>${k}</b>`;
+g[k].forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x[2];b.setAttribute("aria-pressed",x[1]===S.c);b.onclick=()=>{S.c=x[1];renderAll()};d.append(b)});$("cats").append(d)}}
+function renderCat(){const f=FM[S.c],o=f[3],d=D(),box=$("fCat");box.innerHTML="";$("catLeg").textContent=f[2];
+if(o.m==="a"){box.append(fld("w","Base",d.w,"cm",v=>d.w=n(v)),fld("h","Altezza",d.h,"cm",v=>d.h=n(v)))}
+if(o.m==="v"){box.append(fld("h","Altezza",d.h,"cm",v=>d.h=n(v)),fld("l","Larghezza",d.l,"cm",v=>d.l=n(v)),fld("p","Profondità",d.p,"cm",v=>d.p=n(v)))}
+box.append(fld("cx","Complessità",d.cx,"",v=>d.cx=+v,CX),
+fld("liv","Livello dell'artista (tariffa)",d.liv,"",v=>d.liv=+v,["Esordiente","Con formazione","Professionista","Maestro affermato","Maestro d'eccellenza"].map((x,i)=>`${x} · ${S.P["r"+(i+1)]} €/h`)),
+fld("ore","Ore note (prevalgono sulla stima)",d.ore||"","h",v=>d.ore=n(v)),
+fld("mat","Materiali e lavorazioni noti",d.mat||"","€",v=>d.mat=n(v)),
+fld("tir","Tiratura (1 = pezzo unico)",d.tir,"es.",v=>d.tir=Math.max(1,Math.round(n(v))||1)));
+$("catHint").textContent=(o.hint?o.hint+" ":"")+(o.m==="a"?`Stima: ${o.h.join(", ")} ore al m² secondo la complessità.`:o.m==="v"?"Stima delle ore dal volume d'ingombro (altezza × larghezza × profondità).":`Stima: ${o.h.join(", ")} ore a pezzo secondo la complessità.`)}
+function renderArt(){const b=$("fArt");b.innerHTML="";ART.forEach(a=>b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`))));
+const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="met"${S.a.met?" checked":""}> Successo improvviso legato a una moda (rischio meteora, −5 pt)</label>`;w.querySelector("input").onchange=e=>{S.a.met=e.target.checked;calc()};b.append(w)}
+function renderQ(){const b=$("fQ");b.innerHTML="";Q.forEach(q=>b.append(fld("q_"+q.id,q.l,S.q[q.id]??q.d,"",v=>S.q[q.id]=+v,q.o.map(x=>`${x[0]} · ×${String(x[1]).replace(".",",")}`))))}
+function renderExt(){const b=$("fExt");b.innerHTML="";
+b.append(fld("rif","Prezzo di opere comparabili vendute (se noto)",S.rif||"","€",v=>S.rif=n(v)),
+fld("extra","Cornice, basamento, certificato, trasporto",S.extra||"","€",v=>S.extra=n(v)));
+const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="iva"${S.iva?" checked":""}> Mostra IVA inclusa</label>`;w.querySelector("input").onchange=e=>{S.iva=e.target.checked;calc()};b.append(w)}
+function renderParams(){const t=$("tGen");t.innerHTML="";for(const k in PL){const r=document.createElement("tr");r.innerHTML=`<td>${PL[k][0]}</td><td class="r"><div class="in"><input inputmode="decimal" value="${S.P[k]}"><span>${PL[k][1]}</span></div></td>`;r.querySelector("input").oninput=e=>{S.P[k]=n(e.target.value);renderCat();calc()};t.append(r)}
+$("tPts").innerHTML=ART.map(a=>`<tr><td>${a.l}</td><td class="r num">${Math.max(...a.o.map(x=>x[1]))}</td><td>${a.why}</td></tr>`).join("");
+$("tBand").innerHTML=BANDS.map((b,i)=>`<tr><td>${b[1]}</td><td class="num">${b[0]}–${BANDS[i+1]?BANDS[i+1][0]-1:100}</td><td class="num">${b[3]?eur(b[2])+" – "+eur(b[3]):"oltre "+eur(b[2])} <small>(${b[4]})</small></td></tr>`).join("")}
+let last={};
+function calc(){const f=FM[S.c],o=f[3],d=D(),P=S.P;
+let u=1;if(o.m==="a")u=Math.max(.01,d.w*d.h/1e4);if(o.m==="v")u=Math.max(.05,d.h*d.l*d.p/1e3);
+let hEst=o.m==="a"?Math.max(3,o.h[d.cx]*u):o.m==="v"?Math.max(5,o.h[d.cx]*Math.pow(u,.6)*(1+u/400)):o.h[d.cx];
+const hrs=d.ore>0?d.ore:hEst,rate=P["r"+(d.liv+1)],tir=d.tir||1;
+const mat=d.mat>0?d.mat:o.mt*u;
+const lab=hrs*rate/tir;const cost=(lab+mat)*(1+P.sg/100);
+let pts=ART.reduce((s,a)=>s+(a.o[S.a[a.id]??0]||a.o[0])[1],0)-(S.a.met?5:0);pts=Math.max(0,Math.min(100,pts));
+const K=.5*Math.pow(10,2*pts/100);
+const fac=1+(K-1)*o.mf;
+let q=Q.reduce((s,x)=>s*x.o[S.q[x.id]??x.d][1],1);q=Math.min(3,Math.max(.4,q));
+let val=cost*fac*q+(S.extra||0);
+const ivaM=S.iva?1+P.iva/100:1;val*=ivaM;
+const spread=.2+(pts>50?.1:0);
+const band=[...BANDS].reverse().find(b=>pts>=b[0]);
+$("tot").textContent=eur(val);$("mTot").textContent=eur(val);$("lo").textContent=eur(val*(1-spread));$("hi").textContent=eur(val*(1+spread));
+$("ivaLbl").textContent=S.iva?`IVA ${P.iva}% inclusa`:"IVA esclusa";
+$("baseLine").innerHTML=`Costo di realizzazione: <b>${eur(cost*ivaM)}</b>${tir>1?` per esemplare (tiratura ${tir})`:""}`;
+$("kv").textContent="×"+K.toFixed(2).replace(".",",");$("cls").textContent=`${band[1]} · ${pts} punti su 100`;
+$("score").innerHTML=ART.map(a=>{const v=(a.o[S.a[a.id]??0]||a.o[0])[1],m=Math.max(...a.o.map(x=>x[1]));return`<span>${a.l}</span><span class="t"><i style="width:${v/m*100}%"></i></span><span class="n">${v}/${m}</span>`}).join("");
+const F2=[["Ore dell'artista",`${Math.round(hrs)} h${d.ore>0?" (note)":" (stima)"}${tir>1?" ÷ "+tir:""}`],["Tariffa oraria",rate+" €/h"],["Lavoro",eur(lab)],["Materiali e lavorazioni",eur(mat)],["Spese di studio",`+${P.sg}%`],["Peso della tecnica",`${Math.round(o.mf*100)}%`],["Premio d'artista applicato",`×${fac.toFixed(2).replace(".",",")}`],["Qualità dell'opera",`×${q.toFixed(2).replace(".",",")}`]];
+if(S.extra)F2.push(["Extra",eur(S.extra)]);
+$("facts").innerHTML=F2.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
+const al=[];const net=val/ivaM;
+if(band[3]&&net>band[3]*1.1)al.push(`Il valore supera la fascia tipica di un artista ${band[1].toLowerCase()} (fino a ${eur(band[3])}). Come ricorda Maggi: un artista emergente deve avere un prezzo da emergente.`);
+if(net<band[2]*.7&&pts>=15)al.push(`Il valore è sotto la fascia tipica del profilo (da ${eur(band[2])}): opera piccola o tecnica accessibile, oppure margine di crescita.`);
+if(S.rif>0){const r=net/S.rif;al.push(`Confronto con il venduto comparabile (${eur(S.rif)}): la stima è ${r>1?"più alta":"più bassa"} del ${Math.abs(Math.round((r-1)*100))}%. ${Math.abs(r-1)>.3?"Rivedi i livelli del curriculum o le qualità dell'opera.":"Stima coerente con il mercato."}`)}
+if(S.a.met)al.push("Rischio meteora: il successo legato a una moda può sparire in fretta. Meglio prezzi prudenti.");
+$("alert").hidden=!al.length;$("alert").innerHTML=al.join("<br>");
+$("dish").textContent=`Per confronto: ${Math.round(val/P.lav).toLocaleString("it-IT")} ore di lavoro non qualificato a ${P.lav.toLocaleString("it-IT")} €/h.`;
+last={f:f[2],val,lo:val*(1-spread),hi:val*(1+spread),cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
+save()}
+function txt(){const L=last,t=$("aT").value,a=$("aA").value;
+return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nValore stimato: ${eur(L.val)} (forbice ${eur(L.lo)} – ${eur(L.hi)})\nCosto di realizzazione: ${eur(L.cost)}\nCoefficiente d'artista: ×${L.K.toFixed(2).replace(".",",")} · ${L.band}, ${L.pts}/100 punti\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
+$("copy").onclick=()=>{const s=txt();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>$("msg").textContent="Valutazione copiata.",()=>{prompt("Copia il testo:",s)})};
+$("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;renderAll();$("msg").textContent="Esempio ripristinato."};
+$("resetP").onclick=()=>{S.P={...P0};renderAll()};
+const getA=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return[]}};
+const putA=x=>{try{localStorage.setItem(AKEY,JSON.stringify(x))}catch(e){}};
+function renderArch(){const A=getA(),b=$("arch");if(!A.length){b.innerHTML=`<p class="note">Nessuna valutazione salvata. Compila titolo e artista, poi "Salva in archivio".</p>`;return}
+b.innerHTML="";A.forEach((x,i)=>{const r=document.createElement("div");r.innerHTML=`<span><b>${esc(x.t||"Senza titolo")}</b>${x.a?" · "+esc(x.a):""} · ${esc(x.f)} · <b class="num">${eur(x.v)}</b><br><small>${x.dt}${x.n?" · "+esc(x.n):""}</small></span><span><button class="btn" type="button">Apri</button> <button class="btn" type="button">Elimina</button></span>`;
+const [o,del]=r.querySelectorAll("button");o.onclick=()=>{S=JSON.parse(JSON.stringify(x.s));S.P={...P0,...S.P};$("aT").value=x.t;$("aA").value=x.a;$("aN").value=x.n||"";renderAll();scrollTo({top:0,behavior:"smooth"})};
+del.onclick=()=>{const B=getA();B.splice(i,1);putA(B);renderArch()};b.append(r)})}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("save").onclick=()=>{const A=getA();A.unshift({t:$("aT").value,a:$("aA").value,n:$("aN").value,f:last.f,v:last.val,dt:new Date().toLocaleDateString("it-IT"),s:JSON.parse(JSON.stringify(S))});putA(A);renderArch();$("msg").textContent="Salvata in archivio."};
+function renderAll(){renderCats();renderCat();renderArt();renderQ();renderExt();renderParams();calc()}
+renderAll();renderArch();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
