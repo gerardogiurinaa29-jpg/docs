@@ -125,6 +125,12 @@ body{padding-bottom:84px}
 .kbox b{font:700 30px/1 "Cormorant Garamond",serif;color:var(--red)}
 .arch{display:grid;gap:8px;margin-top:10px}
 .arch div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px dotted var(--hair);padding:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ck{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid var(--hair);border-radius:999px;background:var(--fld);color:var(--ink);font-size:15px;cursor:pointer}
+.ck:has(input:checked){background:var(--band);border-color:var(--band);color:#f6e7c7}
+.ck input{accent-color:var(--gold)}
+.ck small{opacity:.7}
+.gh{font:600 15px/1 "Cormorant SC",serif;letter-spacing:.05em;color:var(--gold);margin:12px 0 6px}
 .formsel{display:none}
 @media(max-width:700px){.groups{display:none}.formsel{display:block}}
 .arch small{color:var(--mute)}
@@ -143,7 +149,11 @@ body{padding-bottom:84px}
 <fieldset><legend id="catLeg">Opera</legend><div class="flds" id="fCat"></div><p class="hint" id="catHint"></p></fieldset>
 <fieldset><legend>Curriculum dell'artista · coefficiente</legend>
 <div class="flds" id="fArt"></div>
-<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, mostre personali e collettive, chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
+<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, residenze, mostre personali e collettive (numero e livello), chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
+<fieldset><legend>Fiere d'arte a cui ha partecipato</legend><div id="fFi"></div><p class="hint">Spunta le fiere in cui l'artista è stato esposto. Il numero accanto è il peso in punti; il totale delle fiere vale al massimo 14 punti.</p></fieldset>
+<fieldset><legend>Biennali e grandi rassegne</legend><div id="fBi"></div><p class="hint">Partecipazioni alla mostra principale o a un padiglione nazionale. Massimo 12 punti.</p></fieldset>
+<fieldset><legend>Riconoscimenti e ranking</legend><div id="fRi"></div><p class="hint">Gli strumenti che usano case d'asta e collezionisti per verificare un nome. Massimo 12 punti.</p></fieldset>
+<fieldset><legend>Tecniche padroneggiate</legend><div id="fTe"></div><p class="hint">Spunta le tecniche in cui l'artista è competente: 1 tecnica 2 punti, 2–3 tecniche 4, 4–6 tecniche 6, 7 o più 8.</p></fieldset>
 <fieldset><legend>Le 7 qualità dell'opera</legend><div class="flds" id="fQ"></div>
 <p class="hint">Datazione, rappresentatività, tecnica e supporto, rarità, provenienza, mostre e pubblicazioni, conservazione.</p></fieldset>
 <fieldset><legend>Riferimenti ed extra</legend><div class="flds" id="fExt"></div></fieldset>
@@ -181,7 +191,7 @@ body{padding-bottom:84px}
 <div>
 <div class="formula">Valore = Costo di realizzazione × [1 + (Coefficiente d'artista − 1) × peso della tecnica] × Qualità dell'opera</div>
 <p><b>Costo di realizzazione.</b> Ore dell'artista stimate da misure e complessità (o scritte a mano), per la tariffa oraria, più materiali e lavorazioni esterne, più spese di studio. Nelle tirature (grafica, fotografia, bronzi, video) le ore di ideazione si dividono tra gli esemplari.</p>
-<p><b>Coefficiente d'artista.</b> Il curriculum vale fino a 100 punti. Il coefficiente cresce in modo esponenziale, come le quotazioni: 0 punti ×0,5 (sotto costo, come gran parte del mercato non riconosciuto), 25 punti ×1,6, 50 punti ×5, 75 punti ×16, 100 punti ×50.</p>
+<p><b>Coefficiente d'artista.</b> Il curriculum (incluse fiere, biennali, residenze, riconoscimenti e tecniche) è riportato in centesimi. Il coefficiente cresce in modo esponenziale, come le quotazioni: 0 punti ×0,5 (sotto costo, come gran parte del mercato non riconosciuto), 25 punti ×1,6, 50 punti ×5, 75 punti ×16, 100 punti ×50.</p>
 <p><b>Peso della tecnica.</b> Come scrive Maggi, la pittura è sempre la più cara; grafica, fotografia e libri d'artista sono più accessibili anche per un grande nome. Per questo il premio dell'artista pesa al 100% sulla pittura e meno sulle tecniche multiple o più accessibili.</p>
 <p><b>Qualità dell'opera.</b> Le 7 qualità moltiplicano il risultato, con un limite tra ×0,4 e ×3.</p>
 </div>
@@ -210,6 +220,9 @@ body{padding-bottom:84px}
 <ul>
 <li>Nicola Maggi, <i>Comprare arte. Guida pratica al primo acquisto</i>, con-fine edizioni, 3ª ed. 2022, prefazione di Gerardo Giurin: carriera dell'artista, lettura del curriculum, le 7 qualità dell'opera, fasce di prezzo degli emergenti.</li>
 <li>Re d'Italia Art Values: costo di rifacimento e tariffe orarie per livello.</li>
+<li><a href="https://www.we-wealth.com/news/bussola-arte-misurare-valore-opera">We Wealth sul Kunstkompass</a> e <a href="https://speakart.it/en/?p=9316">SpeakART</a>: musei, grandi mostre, recensioni e acquisizioni pubbliche come criteri di classifica degli artisti.</li>
+<li><a href="https://Www.wikipedia.org/wiki/ArtFacts.Net">Artfacts</a>: classifica degli artisti basata su mostre, istituzioni e fiere.</li>
+<li>Fiere d'arte italiane e internazionali: siti ufficiali e calendari <a href="https://www.ntradeshows.com/contemporary-art/italy/">nTradeshows</a> e <a href="https://www.arte.it/calendario-arte/2026/12">Arte.it</a>. Pesi delle fiere: ipotesi Re d'Italia, da tarare.</li>
 </ul>
 <p>Re d'Italia Artist Values è uno strumento di lavoro riservato agli Art Dealer: fornisce una stima indicativa per trattare con artisti e collezionisti. Non è una perizia né una quotazione ufficiale: il prezzo vero lo fanno le vendite documentate.</p>
 </div></footer>
@@ -267,18 +280,40 @@ const F=[
 ["Altre forme","lnd","Land art e arte ambientale",{m:"p",h:[80,200,500,1200],mt:1500,mf:.6}]
 ];
 const FM=Object.fromEntries(F.map(x=>[x[1],x]));
+const CB=["Nessuna","1","2","3–5","6–10","11–20","più di 20","più di 30"];
 const ART=[
-{id:"for",l:"Formazione",why:"Scuole e accademie frequentate.",o:[["Autodidatta",0],["Corsi e botteghe",2],["Liceo o istituto d'arte",4],["Accademia di Belle Arti",6],["Accademia e specializzazione o residenze all'estero",8]]},
-{id:"per",l:"Mostre personali",why:"Nei musei garantiscono la qualità, nelle gallerie private il posizionamento di mercato, negli spazi no profit il valore culturale.",o:[["Nessuna",0],["Spazi no profit o pubblici locali",4],["Gallerie private in Italia",8],["Gallerie private all'estero",11],["Musei o istituzioni pubbliche",16]]},
-{id:"col",l:"Mostre collettive",why:"Stessi criteri delle personali, con attenzione al nome del curatore.",o:[["Nessuna",0],["Collettive locali",2],["Gallerie o rassegne nazionali",5],["Collettive internazionali",8],["Con curatore di fama o biennali",10]]},
-{id:"chi",l:"Chi ha comprato le sue opere",why:"Opere in collezioni private e pubbliche sono garanzia del prestigio riconosciuto.",o:[["Nessuna collezione nota",0],["Collezioni private",4],["Collezionisti noti o fondazioni",8],["Collezioni pubbliche o aziendali",11],["Musei",14]]},
-{id:"gal",l:"Galleria di appartenenza",why:"Per il collezionista è una sorta di garanzia economica.",o:[["Nessuna, vende in proprio",0],["Galleria locale",4],["Galleria nazionale attiva da 5–10 anni",8],["Galleria presente alle fiere maggiori",11],["Galleria internazionale di primo piano",14]]},
-{id:"cri",l:"Chi ha scritto di lui",why:"Critici, curatori ed esperti che ne hanno parlato.",o:[["Nessuno",0],["Stampa locale e blog",2],["Riviste di settore",5],["Critici e curatori riconosciuti",9],["Monografia o catalogo ragionato",12]]},
-{id:"pre",l:"Premi",why:"Criteri soggettivi, ma influenzano molto il valore di un artista.",o:[["Nessuno",0],["Selezionato a premi",2],["Finalista a premi nazionali",4],["Vincitore di premio nazionale",6],["Premio internazionale",8]]},
-{id:"mer",l:"Mercato",why:"Dal mercato primario (prima vendita) al secondario (aste, rivendite).",o:[["Vendite occasionali",0],["Mercato primario regolare",3],["Presente alle fiere d'arte",6],["Passaggi in asta",9],["Quotazioni d'asta consolidate",12]]},
-{id:"car",l:"Continuità della carriera",why:"Il riconoscimento va rafforzato nel tempo, pena la perdita di valore.",o:[["Meno di 3 anni",0],["3–10 anni",2],["10–20 anni con continuità",4],["Oltre 20 anni, riconoscimento costante",6]]}
+{id:"for",t:"s",l:"Formazione",why:"Scuole e accademie frequentate (Maggi).",o:[["Autodidatta",0],["Corsi e botteghe",2],["Liceo o istituto d'arte",4],["Accademia di Belle Arti",6],["Accademia e specializzazione o master",8]]},
+{id:"res",t:"c",l:"Residenze d'artista",why:"Selezione da parte di istituzioni e curatori; contano anche quelle all'estero.",p:[0,2,3,4,5,6,7,8],x:{id:"resx",l:"almeno una all'estero",v:2}},
+{id:"pern",t:"c",l:"Mostre personali, numero",why:"Il curriculum espositivo è il primo segnale di riconoscimento (Maggi).",p:[0,1,2,4,6,8,9,10]},
+{id:"per",t:"s",l:"Mostre personali, sede più importante",why:"Nei musei garantiscono la qualità, nelle gallerie private il posizionamento di mercato, negli spazi no profit il valore culturale (Maggi).",o:[["Nessuna",0],["Spazi no profit o pubblici locali",3],["Gallerie private in Italia",6],["Gallerie private all'estero",9],["Musei o istituzioni pubbliche",12]]},
+{id:"coln",t:"c",l:"Mostre collettive, numero",why:"Stessi criteri delle personali (Maggi).",p:[0,1,1,2,3,4,5,6]},
+{id:"col",t:"s",l:"Mostre collettive, livello più alto",why:"Attenzione al nome del curatore (Maggi).",o:[["Nessuna",0],["Collettive locali",1],["Gallerie o rassegne nazionali",3],["Collettive internazionali",6],["Con curatore di fama o in museo",10]]},
+{id:"fi",t:"k",l:"Fiere d'arte",why:"Le fiere mettono l'artista davanti a collezionisti e gallerie di tutto il mondo (Maggi). Pesano di più le fiere maggiori.",cap:14},
+{id:"bi",t:"k",l:"Biennali e grandi rassegne",why:"Prima voce del Kunstkompass e di Artfacts: le grandi mostre internazionali.",cap:12},
+{id:"chi",t:"s",l:"Chi ha comprato le sue opere",why:"Opere in collezioni private e pubbliche sono garanzia del prestigio riconosciuto (Maggi).",o:[["Nessuna collezione nota",0],["Collezioni private",4],["Collezionisti noti o fondazioni",8],["Collezioni pubbliche o aziendali",11],["Musei",14]]},
+{id:"gal",t:"s",l:"Galleria di appartenenza",why:"Per il collezionista è una sorta di garanzia economica (Maggi).",o:[["Nessuna, vende in proprio",0],["Galleria locale",4],["Galleria nazionale attiva da 5–10 anni",8],["Galleria presente alle fiere maggiori",11],["Galleria internazionale di primo piano",14]]},
+{id:"cri",t:"s",l:"Chi ha scritto di lui",why:"Critici, curatori ed esperti che ne hanno parlato (Maggi).",o:[["Nessuno",0],["Stampa locale e blog",2],["Riviste di settore",5],["Critici e curatori riconosciuti",9],["Monografia o catalogo ragionato",12]]},
+{id:"pre",t:"s",l:"Premi",why:"Criteri soggettivi, ma influenzano molto il valore (Maggi).",o:[["Nessuno",0],["Selezionato a premi",2],["Finalista a premi nazionali",4],["Vincitore di premio nazionale",6],["Premio internazionale",8]]},
+{id:"mer",t:"s",l:"Mercato",why:"Dal mercato primario (prima vendita) al secondario (aste, rivendite) (Maggi).",o:[["Vendite occasionali",0],["Mercato primario regolare",3],["Presente alle fiere d'arte",6],["Passaggi in asta",9],["Quotazioni d'asta consolidate",12]]},
+{id:"ri",t:"k",l:"Riconoscimenti e ranking",why:"Cataloghi, archivi, classifiche e banche dati usati da case d'asta e collezionisti.",cap:12},
+{id:"te",t:"k",l:"Tecniche padroneggiate",why:"Gli artisti lavorano su più medium, in fasce di prezzo diverse (Maggi). La versatilità conta, ma meno della carriera.",cap:8},
+{id:"car",t:"s",l:"Continuità della carriera",why:"Il riconoscimento va rafforzato nel tempo, pena la perdita di valore (Maggi).",o:[["Meno di 3 anni",0],["3–10 anni",2],["10–20 anni con continuità",4],["Oltre 20 anni, riconoscimento costante",6]]}
 ];
-const ART0={for:3,per:1,col:2,chi:1,gal:1,cri:1,pre:1,mer:1,car:1};
+const FIERE=[
+["Fiere italiane",[["Artissima, Torino",4],["miart, Milano",4],["Arte Fiera, Bologna",4],["ArtVerona, Verona",2.5],["Roma Arte in Nuvola, Roma",2.5],["Flashback, Torino",2],["MIA Photo Fair, Milano",2],["Arte Padova, Padova",1.5],["BAF Bergamo Arte Fiera",1.5],["Grandart, Milano",1.5],["Paratissima, Torino",1],["Affordable Art Fair, Milano",1],["ArteGenova, Genova",1],["Art Parma Fair, Parma",1],["Arte Cremona, Cremona",1],["Mercanteinfiera, Parma",1],["Setup Contemporary Art Fair, Bologna",1],["Expo Arte Italiana e altre fiere locali",.5]]],
+["Fiere internazionali di primo piano",[["Art Basel, Basilea",7],["Art Basel Miami Beach",6],["Art Basel Hong Kong",6],["Art Basel Paris",6],["Frieze London e Frieze Masters",6],["Frieze New York",5],["Frieze Los Angeles",5],["Frieze Seoul",5],["TEFAF Maastricht",6],["TEFAF New York",5]]],
+["Altre fiere internazionali",[["The Armory Show, New York",4],["ARCOmadrid",4],["Art Brussels",3.5],["Art Cologne",3.5],["Paris Photo",4],["Liste Art Fair Basel",4],["NADA, New York e Miami",3],["Untitled Art, Miami",3],["EXPO Chicago",3],["Zona Maco, Città del Messico",3],["SP-Arte, San Paolo",3],["Art Dubai",3],["Tokyo Gendai",3],["ART SG, Singapore",3],["Kiaf Seoul",3],["India Art Fair, Nuova Delhi",2.5],["1-54 Contemporary African Art Fair",3],["viennacontemporary, Vienna",2.5],["Art Paris",3],["Art Düsseldorf",2.5],["Volta, Basilea e New York",2],["Scope, Miami",2],["Positions Berlin",2],["Affordable Art Fair all'estero",1],["Altre fiere estere",1]]]
+];
+const BIEN=[["Biennale di Venezia (mostra centrale o padiglione)",10],["documenta, Kassel",10],["Manifesta",6],["Quadriennale d'arte di Roma",6],["Bienal de São Paulo",6],["Whitney Biennial, New York",6],["Berlin Biennale",5],["Biennale de Lyon",5],["Biennale di Istanbul",5],["Biennale di Sydney",5],["Gwangju Biennale",5],["Shanghai Biennale",4],["Bienal de La Habana",4],["Biennale del Mediterraneo e biennali nazionali",2],["Biennali regionali o locali",1]];
+const RICO=[["Presente nel Catalogo dell'Arte Moderna (Mondadori)",3],["Archivio, fondazione o catalogo generale dedicati",4],["Nel Kunstkompass (classifica dei 100 artisti)",6],["Classificato su Artfacts",2],["Quotazioni su Artprice o Artnet",2],["Recensito su Flash Art, Artforum, Frieze, Exibart",2],["Opere in spazi pubblici o committenze pubbliche",2],["Docente in Accademia o università",1]];
+const TECN=["Olio su tela","Olio su tavola","Acrilico","Acquerello","Tempera","Affresco","Encausto","Pastello","Tecnica mista","Collage","Fondo oro e doratura","Disegno a matita e carboncino","China e inchiostro","Illustrazione","Calligrafia e miniatura","Acquaforte","Acquatinta","Puntasecca","Bulino","Maniera nera","Litografia","Serigrafia","Xilografia","Linoleografia","Monotipo","Giclée e stampa digitale","Scultura in bronzo","Scultura in marmo e pietra","Scultura in legno","Ceramica e terracotta","Porcellana","Modellazione in creta e gesso","Metallo saldato o forgiato","Resina e materiali sintetici","Stampa 3D","Cartapesta","Mosaico","Vetro soffiato","Vetrata","Arte tessile e arazzo","Oreficeria","Design d'arredo","Fotografia digitale","Fotografia analogica","Tecniche fotografiche antiche","Pittura digitale","Arte digitale e NFT","Videoarte","Installazione","Light art e neon","Sound art","Performance","Street art e murales","Land art","Libro d'artista"];
+const LISTS={fi:FIERE.flatMap(g=>g[1]),bi:BIEN,ri:RICO,te:TECN.map(x=>[x,0])};
+const tePts=n=>n<1?0:n<2?2:n<4?4:n<7?6:8;
+const itemPts=a=>{const v=S.a[a.id];if(a.t==="s")return(a.o[v??0]||a.o[0])[1];if(a.t==="c")return a.p[v??0]+(a.x&&S.a[a.x.id]?a.x.v:0);
+const sel=(v||[]).filter(i=>LISTS[a.id][i]);if(a.id==="te")return tePts(sel.length);return Math.min(a.cap,sel.reduce((s,i)=>s+LISTS[a.id][i][1],0))};
+const itemMax=a=>a.t==="s"?Math.max(...a.o.map(x=>x[1])):a.t==="c"?Math.max(...a.p)+(a.x?a.x.v:0):a.cap;
+const RAWMAX=ART.reduce((s,a)=>s+itemMax(a),0);
+const ART0={for:3,res:0,pern:3,per:1,coln:3,col:2,fi:[],bi:[],chi:1,gal:1,cri:1,pre:1,mer:1,ri:[],te:[0,2,3],car:1};
 const Q=[
 {id:"dat",l:"1. Datazione",o:[["Fase ripetitiva della carriera",.85],["Periodo ordinario",1],["Apice creativo",1.3]],d:1},
 {id:"rap",l:"2. Rappresentatività",o:[["Poco riconoscibile",.8],["Riconoscibile",1],["Opera iconica del suo segno",1.3]],d:1},
@@ -318,15 +353,23 @@ fld("ore","Ore note (prevalgono sulla stima)",d.ore||"","h",v=>d.ore=n(v)),
 fld("mat","Materiali e lavorazioni noti",d.mat||"","€",v=>d.mat=n(v)),
 fld("tir","Tiratura (1 = pezzo unico)",d.tir,"es.",v=>d.tir=Math.max(1,Math.round(n(v))||1)));
 $("catHint").textContent=(o.hint?o.hint+" ":"")+(o.m==="a"?`Stima: ${o.h.join(", ")} ore al m² secondo la complessità.`:o.m==="v"?"Stima delle ore dal volume d'ingombro (altezza × larghezza × profondità).":`Stima: ${o.h.join(", ")} ore a pezzo secondo la complessità.`)}
-function renderArt(){const b=$("fArt");b.innerHTML="";ART.forEach(a=>b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`))));
-const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="met"${S.a.met?" checked":""}> Successo improvviso legato a una moda (rischio meteora, −5 pt)</label>`;w.querySelector("input").onchange=e=>{S.a.met=e.target.checked;calc()};b.append(w)}
+function chips(box,id,groups){box.innerHTML="";let k=0;const cur=new Set(S.a[id]||[]);
+groups.forEach(g=>{if(g[0]){const h=document.createElement("p");h.className="gh";h.textContent=g[0];box.append(h)}const d=document.createElement("div");d.className="chips";
+g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
+l.querySelector("input").onchange=e=>{const s2=new Set(S.a[id]||[]);e.target.checked?s2.add(i):s2.delete(i);S.a[id]=[...s2];calc()};d.append(l)});box.append(d)})}
+function renderArt(){const b=$("fArt");b.innerHTML="";ART.filter(a=>a.t!=="k").forEach(a=>{
+if(a.t==="s")b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,a.o.map(x=>`${x[0]} · ${x[1]} pt`)));
+else{b.append(fld("a_"+a.id,a.l,S.a[a.id]??0,"",v=>S.a[a.id]=+v,CB.map((x,i)=>`${x} · ${a.p[i]} pt`)));
+if(a.x){const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox"${S.a[a.x.id]?" checked":""}> ${a.l}: ${a.x.l} (+${a.x.v} pt)</label>`;w.querySelector("input").onchange=e=>{S.a[a.x.id]=e.target.checked;calc()};b.append(w)}}});
+const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="met"${S.a.met?" checked":""}> Successo improvviso legato a una moda (rischio meteora, −8 pt)</label>`;w.querySelector("input").onchange=e=>{S.a.met=e.target.checked;calc()};b.append(w);
+chips($("fFi"),"fi",FIERE);chips($("fBi"),"bi",[["",BIEN]]);chips($("fRi"),"ri",[["",RICO]]);chips($("fTe"),"te",[["",TECN.map(x=>[x,0])]])}
 function renderQ(){const b=$("fQ");b.innerHTML="";Q.forEach(q=>b.append(fld("q_"+q.id,q.l,S.q[q.id]??q.d,"",v=>S.q[q.id]=+v,q.o.map(x=>`${x[0]} · ×${String(x[1]).replace(".",",")}`))))}
 function renderExt(){const b=$("fExt");b.innerHTML="";
 b.append(fld("rif","Prezzo di opere comparabili vendute (se noto)",S.rif||"","€",v=>S.rif=n(v)),
 fld("extra","Cornice, basamento, certificato, trasporto",S.extra||"","€",v=>S.extra=n(v)));
 const w=document.createElement("div");w.innerHTML=`<label class="chk"><input type="checkbox" id="iva"${S.iva?" checked":""}> Mostra IVA inclusa</label>`;w.querySelector("input").onchange=e=>{S.iva=e.target.checked;calc()};b.append(w)}
 function renderParams(){const t=$("tGen");t.innerHTML="";for(const k in PL){const r=document.createElement("tr");r.innerHTML=`<td>${PL[k][0]}</td><td class="r"><div class="in"><input inputmode="decimal" value="${S.P[k]}"><span>${PL[k][1]}</span></div></td>`;r.querySelector("input").oninput=e=>{S.P[k]=n(e.target.value);renderCat();calc()};t.append(r)}
-$("tPts").innerHTML=ART.map(a=>`<tr><td>${a.l}</td><td class="r num">${Math.max(...a.o.map(x=>x[1]))}</td><td>${a.why}</td></tr>`).join("");
+$("tPts").innerHTML=ART.map(a=>`<tr><td>${a.l}</td><td class="r num">${itemMax(a)}</td><td>${a.why}</td></tr>`).join("")+`<tr><td><b>Totale</b></td><td class="r num"><b>${RAWMAX}</b></td><td>Riportato in centesimi: punteggio = punti ÷ ${RAWMAX} × 100. Rischio meteora: −8 punti.</td></tr>`;
 $("tBand").innerHTML=BANDS.map((b,i)=>`<tr><td>${b[1]}</td><td class="num">${b[0]}–${BANDS[i+1]?BANDS[i+1][0]-1:100}</td><td class="num">${b[3]?eur(b[2])+" – "+eur(b[3]):"oltre "+eur(b[2])} <small>(${b[4]})</small></td></tr>`).join("")}
 let last={};
 function calc(){const f=FM[S.c],o=f[3],d=D(),P=S.P;
@@ -335,7 +378,7 @@ let hEst=o.m==="a"?Math.max(3,o.h[d.cx]*u):o.m==="v"?Math.max(5,o.h[d.cx]*Math.p
 const hrs=d.ore>0?d.ore:hEst,rate=P["r"+(d.liv+1)],tir=d.tir||1;
 const mat=d.mat>0?d.mat:o.mt*u;
 const lab=hrs*rate/tir;const cost=(lab+mat)*(1+P.sg/100);
-let pts=ART.reduce((s,a)=>s+(a.o[S.a[a.id]??0]||a.o[0])[1],0)-(S.a.met?5:0);pts=Math.max(0,Math.min(100,pts));
+const raw=ART.reduce((s,a)=>s+itemPts(a),0)-(S.a.met?8:0);let pts=Math.round(Math.max(0,Math.min(100,raw/RAWMAX*100)));
 const K=.5*Math.pow(10,2*pts/100);
 const fac=1+(K-1)*o.mf;
 let q=Q.reduce((s,x)=>s*x.o[S.q[x.id]??x.d][1],1);q=Math.min(3,Math.max(.4,q));
@@ -347,7 +390,7 @@ $("tot").textContent=eur(val);$("mTot").textContent=eur(val);$("lo").textContent
 $("ivaLbl").textContent=S.iva?`IVA ${P.iva}% inclusa`:"IVA esclusa";
 $("baseLine").innerHTML=`Costo di realizzazione: <b>${eur(cost*ivaM)}</b>${tir>1?` per esemplare (tiratura ${tir})`:""}`;
 $("kv").textContent="×"+K.toFixed(2).replace(".",",");$("cls").textContent=`${band[1]} · ${pts} punti su 100`;
-$("score").innerHTML=ART.map(a=>{const v=(a.o[S.a[a.id]??0]||a.o[0])[1],m=Math.max(...a.o.map(x=>x[1]));return`<span>${a.l}</span><span class="t"><i style="width:${v/m*100}%"></i></span><span class="n">${v}/${m}</span>`}).join("");
+$("score").innerHTML=ART.map(a=>{const v=itemPts(a),m=itemMax(a);return`<span>${a.l}</span><span class="t"><i style="width:${Math.min(100,v/m*100)}%"></i></span><span class="n">${String(Math.round(v*10)/10).replace(".",",")}/${m}</span>`}).join("");
 const F2=[["Ore dell'artista",`${Math.round(hrs)} h${d.ore>0?" (note)":" (stima)"}${tir>1?" ÷ "+tir:""}`],["Tariffa oraria",rate+" €/h"],["Lavoro",eur(lab)],["Materiali e lavorazioni",eur(mat)],["Spese di studio",`+${P.sg}%`],["Peso della tecnica",`${Math.round(o.mf*100)}%`],["Premio d'artista applicato",`×${fac.toFixed(2).replace(".",",")}`],["Qualità dell'opera",`×${q.toFixed(2).replace(".",",")}`]];
 if(S.extra)F2.push(["Extra",eur(S.extra)]);
 $("facts").innerHTML=F2.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
