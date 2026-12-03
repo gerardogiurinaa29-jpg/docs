@@ -442,5 +442,43 @@ renderAll();renderArch();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
+<!-- installazione su computer -->
+<style>
+.pcb{position:fixed;right:18px;bottom:18px;z-index:50;font:500 16px/1 "EB Garamond",Georgia,serif;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #a9802c;background:#6e0d18;color:#f6e7c7;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.pcd{max-width:min(560px,92vw);border:1px solid #a9802c;outline:1px solid #a9802c;outline-offset:-6px;padding:24px 26px;background:light-dark(#fffdfa,#1d1617);color:light-dark(#191514,#efe8e2);font:17px/1.5 "EB Garamond",Georgia,serif}
+.pcd::backdrop{background:rgba(20,10,12,.55)}
+.pcd h2{font:600 28px/1.1 "Cormorant Garamond",Georgia,serif;color:light-dark(#6e0d18,#d98a86);margin:0 0 10px}
+.pcd h3{font:600 17px/1.2 "Cormorant SC",serif;letter-spacing:.04em;color:#a9802c;margin:14px 0 4px}
+.pcd ol{margin:0;padding-left:1.3em}.pcd .now{background:color-mix(in srgb,#a9802c 14%,transparent);padding:6px 10px;border-left:3px solid #a9802c}
+.pcd button{font:inherit;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #6e0d18;background:#6e0d18;color:#f6e7c7;cursor:pointer;margin-top:14px}
+@media(max-width:700px){.pcb{display:none}}
+@media(display-mode:standalone){.pcb{display:none}}
+</style>
+<button class="pcb" id="pcBtn" type="button">💻 Installa sul computer</button>
+<dialog class="pcd" id="pcDlg" aria-labelledby="pcT">
+<h2 id="pcT">Installa l'app sul computer</h2>
+<p>L'app si apre in una finestra sua, con l'icona RdI sulla barra delle applicazioni (Windows) o nel Dock (Mac), e funziona anche senza connessione.</p>
+<div id="pcNow"></div>
+<h3>Google Chrome · Windows e Mac</h3>
+<ol><li>Clicca l'icona di installazione a destra nella barra degli indirizzi (schermo con freccia), oppure</li><li>menu ⋮ → Trasmetti, salva e condividi → Installa pagina come app → Installa.</li></ol>
+<h3>Microsoft Edge · Windows</h3>
+<ol><li>Menu ⋯ → App → Installa questo sito come app → Installa.</li><li>Puoi aggiungerla alla barra delle applicazioni e al menu Start.</li></ol>
+<h3>Safari · Mac (macOS Sonoma o successivo)</h3>
+<ol><li>Menu File → Aggiungi al Dock → Aggiungi.</li></ol>
+<p>Firefox non installa app web: usa Chrome o Edge.</p>
+<button type="button" id="pcClose">Chiudi</button>
+</dialog>
+<script>
+{
+let ev=null;const b=document.getElementById("pcBtn"),d=document.getElementById("pcDlg"),now=document.getElementById("pcNow");
+const inApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(inApp)b.remove();
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+window.addEventListener("appinstalled",()=>{b.remove()});
+const ua=navigator.userAgent,isEdge=/Edg\//.test(ua),isSafari=/Safari/.test(ua)&&!/Chrome|Chromium|Edg/.test(ua),isMac=/Mac/.test(ua);
+b.onclick=async()=>{if(ev){ev.prompt();const r=await ev.userChoice;ev=null;if(r.outcome==="accepted"){b.remove();return}}
+now.innerHTML=`<p class="now">Stai usando <b>${isEdge?"Microsoft Edge":isSafari?"Safari":/Firefox/.test(ua)?"Firefox":"Google Chrome"}</b>${isMac?" su Mac":""}: segui le istruzioni qui sotto.</p>`;d.showModal()};
+document.getElementById("pcClose").onclick=()=>d.close();
+}
+</script>
 </body>
 </html>
