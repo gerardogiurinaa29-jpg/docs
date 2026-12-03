@@ -181,7 +181,7 @@ body{padding-bottom:84px}
 <dl class="facts" id="facts"></dl>
 <div class="alert" id="alert" hidden></div>
 <div class="dish" id="dish"></div>
-<div class="acts"><button class="btn pri" id="copy" type="button">Copia la valutazione</button><button class="btn" id="save" type="button">Salva in archivio</button><button class="btn" id="reset" type="button">Ripristina esempio</button></div>
+<div class="acts"><button class="btn pri" id="docB" type="button">📄 Documento di valutazione</button><button class="btn" id="copy" type="button">Copia la valutazione</button><button class="btn" id="save" type="button">Salva in archivio</button><button class="btn" id="reset" type="button">Ripristina esempio</button></div>
 <p class="note" id="msg">Esempio precaricato. I dati restano salvati in questo browser.</p>
 </aside>
 </div></main>
@@ -446,10 +446,24 @@ if(S.rif>0){const r=net/S.rif;al.push(`Confronto con il venduto comparabile (${e
 if(S.a.met)al.push("Rischio meteora: il successo legato a una moda può sparire in fretta. Meglio prezzi prudenti.");
 $("alert").hidden=!al.length;$("alert").innerHTML=al.join("<br>");
 $("dish").textContent=`Per confronto: ${Math.round(price/P.lav).toLocaleString("it-IT")} ore di lavoro non qualificato a ${P.lav.toLocaleString("it-IT")} €/h.`;
-last={f:f[2],val:price,lo:price*(1-ps),hi:price*(1+ps),val2:val,C,fs,cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
+last={m:o.m,f:f[2],val:price,lo:price*(1-ps),hi:price*(1+ps),val2:val,C,fs,cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
 save()}
 function txt(){const L=last,t=$("aT").value,a=$("aA").value;
 return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}${$("aC").value?"Cliente: "+$("aC").value+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nCoefficiente d'artista: ${L.C.toLocaleString("it-IT")} · ${L.band}, ${L.pts}/100 punti\nPrezzo: ${L.fs}\nForbice: ${eur(L.lo)} – ${eur(L.hi)}\nVerifica sul costo: valore ${eur(L.val2)}, costo di realizzazione ${eur(L.cost)}\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
+const DISC_A="Il presente documento riporta una stima indicativa, elaborata con il metodo del coefficiente d'artista sulla base di più fattori: curriculum dell'artista, caratteristiche e misure dell'opera, costi di realizzazione e parametri di mercato. Ha finalità esclusivamente orientative e informative: non costituisce perizia giurata, certificato di autenticità, quotazione ufficiale né attestazione di valore, e non ha valore legale. I dati del curriculum sono quelli forniti o verificati alla data del documento. Il prezzo effettivo dell'opera resta determinato dal libero accordo tra le parti.";
+function artTxt(a){const v=S.a[a.id];if(a.t==="s")return(a.o[v??0]||a.o[0])[0];if(a.t==="n")return(+v||0)+" anni";if(a.t==="c")return CB[v??0]+(a.x&&S.a[a.x.id]?", "+a.x.l:"");
+const names=(v||[]).filter(i=>LISTS[a.id][i]).map(i=>LISTS[a.id][i][0]).concat(S.a[a.id+"_x"]||[]);return names.length?names.join("; "):"Nessuna"}
+function docData(){const L=last,d=L.d,fm=x=>(+x).toLocaleString("it-IT");const mis=L.m==="v"?`${fm(d.h)} × ${fm(d.l)} × ${fm(d.p)} cm`:`${fm(d.w)} × ${fm(d.h)} cm`;
+const t=$("aT").value,a=$("aA").value,c=$("aC").value;
+return{app:"Re d'Italia Artist Values",file:"Valutazione "+(a||"artista")+" "+(t||""),title:t||"Opera senza titolo",subtitle:[a&&"Artista: "+a,c&&"Cliente: "+c].filter(Boolean).join("  ·  "),
+headline:[["Profilo dell'artista",L.band,L.pts+" punti su 100"],["Coefficiente d'artista",L.C.toLocaleString("it-IT"),S.cman>0?"concordato":"dal curriculum"],["Prezzo stimato",eur(L.val),"forbice "+eur(L.lo)+" – "+eur(L.hi)]],
+sections:[["L'opera",[["Forma d'arte",L.f],["Misure",mis],["Tiratura",L.tir>1?L.tir+" esemplari":"Pezzo unico"]].concat($("aN").value?[["Note",$("aN").value]]:[])],
+["Calcolo del prezzo",[["Metodo","(base + altezza in cm) × coefficiente d'artista"],["Calcolo",L.fs],["Forbice di trattativa",eur(L.lo)+" – "+eur(L.hi)],["IVA",S.iva?"Inclusa":"Esclusa"]]],
+["Curriculum dell'artista",ART.map(x=>[x.l,artTxt(x)])],
+["Le 7 qualità dell'opera",Q.map(x=>[x.l.replace(/^\d\.\s*/,""),x.o[S.q[x.id]??x.d][0]])],
+["Verifica sul costo di realizzazione",[["Costo di realizzazione",eur(L.cost)],["Valore col metodo del costo",eur(L.val2)]]]],
+disclaimer:DISC_A,summary:txt().replace(/\n[^\n]*stima indicativa, non perizia\.$/,""),short:"Stima indicativa a fini orientativi: non è perizia, certificato o attestazione ufficiale di valore e non ha valore legale. Il prezzo effettivo resta determinato dal libero accordo tra le parti."}}
+$("docB").onclick=()=>RdiDoc.open(docData);
 $("copy").onclick=()=>{const s=txt();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>$("msg").textContent="Valutazione copiata.",()=>{prompt("Copia il testo:",s)})};
 $("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;S.cman=0;renderAll();$("msg").textContent="Esempio ripristinato."};
 $("resetP").onclick=()=>{S.P={...P0,rdi:S.P.rdi||""};renderAll()};
@@ -504,5 +518,6 @@ now.innerHTML=`<p class="now">Stai usando <b>${isEdge?"Microsoft Edge":isSafari?
 document.getElementById("pcClose").onclick=()=>d.close();
 }
 </script>
+<script src="rdi-doc.js"></script>
 </body>
 </html>
