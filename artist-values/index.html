@@ -133,7 +133,7 @@ body{padding-bottom:84px}
 <body>
 <header class="band"><div class="wrap">
 <h1>Re d'Italia Artist Values</h1>
-<p>Il valore di un'opera nasce da due cose: quanto costa farla oggi (ore dell'artista, materiali, lavorazioni) e quanto il Sistema dell'Arte riconosce chi l'ha fatta. Qui il costo di realizzazione si moltiplica per il coefficiente d'artista, costruito sui criteri della guida "Comprare arte" di Nicola Maggi.</p>
+<p><b>Strumento riservato agli Art Dealer Re d'Italia.</b> Il valore di un'opera nasce da due cose: quanto costa farla oggi (ore dell'artista, materiali, lavorazioni) e quanto il Sistema dell'Arte riconosce chi l'ha fatta. Qui il costo di realizzazione si moltiplica per il coefficiente d'artista, costruito sui criteri della guida "Comprare arte" di Nicola Maggi.</p>
 </div></header>
 <nav class="nav" aria-label="Forma d'arte"><div class="groups" id="cats"></div><div class="formsel"><label for="fsel">Forma d'arte</label><div class="in"><select id="fsel"></select></div></div></nav>
 <div class="mbar" aria-live="polite"><span>Valore stimato</span><b id="mTot">–</b></div>
@@ -143,7 +143,7 @@ body{padding-bottom:84px}
 <fieldset><legend id="catLeg">Opera</legend><div class="flds" id="fCat"></div><p class="hint" id="catHint"></p></fieldset>
 <fieldset><legend>Curriculum dell'artista · coefficiente</legend>
 <div class="flds" id="fArt"></div>
-<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, mostre personali e collettive, chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto.</p></fieldset>
+<p class="hint">Sono i passaggi di legittimazione descritti da Maggi: formazione, mostre personali e collettive, chi ha comprato, galleria, chi ha scritto, premi, mercato, continuità. Scegli per ogni voce il livello più alto raggiunto dall'artista: chiedi il curriculum all'artista o alla sua galleria e verificalo.</p></fieldset>
 <fieldset><legend>Le 7 qualità dell'opera</legend><div class="flds" id="fQ"></div>
 <p class="hint">Datazione, rappresentatività, tecnica e supporto, rarità, provenienza, mostre e pubblicazioni, conservazione.</p></fieldset>
 <fieldset><legend>Riferimenti ed extra</legend><div class="flds" id="fExt"></div></fieldset>
@@ -169,6 +169,7 @@ body{padding-bottom:84px}
 <div class="flds" style="max-width:900px">
 <div><label for="aT">Titolo dell'opera</label><div class="in"><input id="aT"></div></div>
 <div><label for="aA">Artista</label><div class="in"><input id="aA"></div></div>
+<div><label for="aC">Cliente</label><div class="in"><input id="aC"></div></div>
 <div><label for="aN">Note</label><div class="in"><input id="aN"></div></div>
 </div>
 <div class="arch" id="arch"></div>
@@ -210,7 +211,7 @@ body{padding-bottom:84px}
 <li>Nicola Maggi, <i>Comprare arte. Guida pratica al primo acquisto</i>, con-fine edizioni, 3ª ed. 2022, prefazione di Gerardo Giurin: carriera dell'artista, lettura del curriculum, le 7 qualità dell'opera, fasce di prezzo degli emergenti.</li>
 <li>Re d'Italia Art Values: costo di rifacimento e tariffe orarie per livello.</li>
 </ul>
-<p>Re d'Italia Artist Values fornisce una stima indicativa per orientare artisti e dealer. Non è una perizia né una quotazione ufficiale: il prezzo vero lo fanno le vendite documentate.</p>
+<p>Re d'Italia Artist Values è uno strumento di lavoro riservato agli Art Dealer: fornisce una stima indicativa per trattare con artisti e collezionisti. Non è una perizia né una quotazione ufficiale: il prezzo vero lo fanno le vendite documentate.</p>
 </div></footer>
 
 <script>
@@ -360,18 +361,18 @@ $("dish").textContent=`Per confronto: ${Math.round(val/P.lav).toLocaleString("it
 last={f:f[2],val,lo:val*(1-spread),hi:val*(1+spread),cost:cost*ivaM,K,pts,band:band[1],q,fac,tir,hrs,d};
 save()}
 function txt(){const L=last,t=$("aT").value,a=$("aA").value;
-return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nValore stimato: ${eur(L.val)} (forbice ${eur(L.lo)} – ${eur(L.hi)})\nCosto di realizzazione: ${eur(L.cost)}\nCoefficiente d'artista: ×${L.K.toFixed(2).replace(".",",")} · ${L.band}, ${L.pts}/100 punti\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
+return`👑 Re d'Italia Artist Values\n${t?"Opera: "+t+"\n":""}${a?"Artista: "+a+"\n":""}${$("aC").value?"Cliente: "+$("aC").value+"\n":""}Forma d'arte: ${L.f}${L.tir>1?" · tiratura "+L.tir:""}\nValore stimato: ${eur(L.val)} (forbice ${eur(L.lo)} – ${eur(L.hi)})\nCosto di realizzazione: ${eur(L.cost)}\nCoefficiente d'artista: ×${L.K.toFixed(2).replace(".",",")} · ${L.band}, ${L.pts}/100 punti\nQualità dell'opera: ×${L.q.toFixed(2).replace(".",",")}\n${S.iva?"IVA inclusa":"IVA esclusa"} · stima indicativa, non perizia.`}
 $("copy").onclick=()=>{const s=txt();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>$("msg").textContent="Valutazione copiata.",()=>{prompt("Copia il testo:",s)})};
 $("reset").onclick=()=>{delete S.d[S.c];S.a={...ART0};S.q={};S.rif=0;S.extra=0;renderAll();$("msg").textContent="Esempio ripristinato."};
 $("resetP").onclick=()=>{S.P={...P0};renderAll()};
 const getA=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return[]}};
 const putA=x=>{try{localStorage.setItem(AKEY,JSON.stringify(x))}catch(e){}};
-function renderArch(){const A=getA(),b=$("arch");if(!A.length){b.innerHTML=`<p class="note">Nessuna valutazione salvata. Compila titolo e artista, poi "Salva in archivio".</p>`;return}
-b.innerHTML="";A.forEach((x,i)=>{const r=document.createElement("div");r.innerHTML=`<span><b>${esc(x.t||"Senza titolo")}</b>${x.a?" · "+esc(x.a):""} · ${esc(x.f)} · <b class="num">${eur(x.v)}</b><br><small>${x.dt}${x.n?" · "+esc(x.n):""}</small></span><span><button class="btn" type="button">Apri</button> <button class="btn" type="button">Elimina</button></span>`;
-const [o,del]=r.querySelectorAll("button");o.onclick=()=>{S=JSON.parse(JSON.stringify(x.s));S.P={...P0,...S.P};$("aT").value=x.t;$("aA").value=x.a;$("aN").value=x.n||"";renderAll();scrollTo({top:0,behavior:"smooth"})};
+function renderArch(){const A=getA(),b=$("arch");if(!A.length){b.innerHTML=`<p class="note">Nessuna valutazione salvata. Compila titolo, artista e cliente, poi "Salva in archivio".</p>`;return}
+b.innerHTML="";A.forEach((x,i)=>{const r=document.createElement("div");r.innerHTML=`<span><b>${esc(x.t||"Senza titolo")}</b>${x.a?" · "+esc(x.a):""}${x.c?" · cliente "+esc(x.c):""} · ${esc(x.f)} · <b class="num">${eur(x.v)}</b><br><small>${x.dt}${x.n?" · "+esc(x.n):""}</small></span><span><button class="btn" type="button">Apri</button> <button class="btn" type="button">Elimina</button></span>`;
+const [o,del]=r.querySelectorAll("button");o.onclick=()=>{S=JSON.parse(JSON.stringify(x.s));S.P={...P0,...S.P};$("aT").value=x.t;$("aA").value=x.a;$("aC").value=x.c||"";$("aN").value=x.n||"";renderAll();scrollTo({top:0,behavior:"smooth"})};
 del.onclick=()=>{const B=getA();B.splice(i,1);putA(B);renderArch()};b.append(r)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-$("save").onclick=()=>{const A=getA();A.unshift({t:$("aT").value,a:$("aA").value,n:$("aN").value,f:last.f,v:last.val,dt:new Date().toLocaleDateString("it-IT"),s:JSON.parse(JSON.stringify(S))});putA(A);renderArch();$("msg").textContent="Salvata in archivio."};
+$("save").onclick=()=>{const A=getA();A.unshift({t:$("aT").value,a:$("aA").value,c:$("aC").value,n:$("aN").value,f:last.f,v:last.val,dt:new Date().toLocaleDateString("it-IT"),s:JSON.parse(JSON.stringify(S))});putA(A);renderArch();$("msg").textContent="Salvata in archivio."};
 function renderAll(){renderCats();renderCat();renderArt();renderQ();renderExt();renderParams();calc()}
 renderAll();renderArch();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
