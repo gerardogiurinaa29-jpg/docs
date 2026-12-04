@@ -13,7 +13,7 @@ const W=210,H=297,M=18;let y=0;const no=docNo();
 const header=()=>{doc.setFillColor(...RED);doc.rect(0,0,W,34,"F");doc.setDrawColor(...GOLD);doc.setLineWidth(.6);doc.line(0,34,W,34);doc.line(0,35.2,W,35.2);
 doc.setTextColor(...GOLD);doc.setFont("times","bold");doc.setFontSize(9);doc.text("M&M  RE D'ITALIA ART",M,11,{charSpace:1.2});doc.setFont("times","italic");doc.setFontSize(9);doc.setTextColor(...CREAM);doc.text("l'arte di comunicare l'arte",M,29);
 doc.setTextColor(...CREAM);doc.setFont("times","normal");doc.setFontSize(21);doc.text(clean(D.app),M,22);
-doc.setFontSize(10.5);doc.setFont("times","italic");doc.text("Documento di valutazione",W-M,14,{align:"right"});
+doc.setFontSize(10.5);doc.setFont("times","italic");doc.text("Documento di simulazione · non è una perizia",W-M,14,{align:"right"});
 doc.setFont("times","normal");doc.setFontSize(9);doc.text("N. "+no+"  ·  "+today(),W-M,21,{align:"right"});y=46};
 const need=h=>{if(y+h>H-22){doc.addPage();header()}};
 header();
@@ -38,10 +38,10 @@ doc.setDrawColor(220,210,200);doc.setLineWidth(.15);doc.line(M,y+h-3.4,W-M,y+h-3
 need(22);y+=2;doc.setFont("times","normal");doc.setFontSize(10);doc.setTextColor(...INK);
 doc.text("Redatto da: "+(clean(dealer)||"______________________________"),M,y);doc.text("Firma: ______________________",W-M,y,{align:"right"});y+=10;
 /* nota */
-doc.setFontSize(9);const dl=doc.splitTextToSize(clean(D.disclaimer),W-2*M-10);const dh=dl.length*4+11;need(dh);
+doc.setFontSize(8.6);doc.setFont("times","italic");const dl=clean(D.disclaimer).split(/ (?=\d\) )/).flatMap(par=>doc.splitTextToSize(par,W-2*M-12));const dh=dl.length*3.5+13;need(dh);
 doc.setDrawColor(...GOLD);doc.setLineWidth(.4);doc.setFillColor(250,245,236);doc.rect(M,y,W-2*M,dh,"FD");
-doc.setFont("times","bold");doc.setTextColor(...RED);doc.setFontSize(9);doc.text("NOTA SULLA VALUTAZIONE",M+5,y+6,{charSpace:.5});
-doc.setFont("times","italic");doc.setTextColor(...INK);doc.text(dl,M+5,y+11);
+doc.setFont("times","bold");doc.setTextColor(...RED);doc.setFontSize(9);doc.text("AVVERTENZA LEGALE",M+5,y+6,{charSpace:.5});
+doc.setFont("times","italic");doc.setFontSize(8.6);doc.setTextColor(...INK);doc.text(dl,M+5,y+11,{lineHeightFactor:1.15});
 const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont("times","normal");doc.setFontSize(8);doc.setTextColor(...MUTE);
 doc.setDrawColor(...GOLD);doc.setLineWidth(.2);doc.line(M,H-14,W-M,H-14);
 doc.text("Re d'Italia Art · l'arte di comunicare l'arte  ·  "+clean(D.app)+"  ·  Documento n. "+no,M,H-9);doc.text("Pagina "+i+" di "+pages,W-M,H-9,{align:"right"})}
@@ -58,7 +58,7 @@ dlg=document.createElement("dialog");dlg.className="rdd";dlg.innerHTML=`<h2>Docu
 <label for="rddD">Redatto da (Art Dealer)</label><input id="rddD" autocomplete="name">
 <div class="g"><button class="p" data-a="pdf" type="button">⬇ Scarica PDF</button><button data-a="share" type="button">📤 Condividi PDF</button><button data-a="wa" type="button">💬 WhatsApp</button><button data-a="mail" type="button">✉️ Email</button></div>
 <button data-a="open" type="button" class="x">🖨 Apri e stampa</button><p class="m" id="rddM" aria-live="polite"></p>
-<p class="nt">Il documento riporta una stima indicativa e include la nota sulla valutazione: non è una perizia né un certificato. L'Art Dealer lo redige come professionista della comunicazione, non come perito.</p>
+<p class="nt">Il documento è una simulazione informativa e riporta in fondo l'avvertenza legale: non è stima di vendita, valore di mercato né perizia. L'Art Dealer lo redige come professionista della comunicazione, non come perito.</p>
 <button data-a="close" type="button" class="x">Chiudi</button>`;document.body.append(dlg);
 const dd=dlg.querySelector("#rddD");try{dd.value=localStorage.getItem("rdi-dealer")||""}catch(e){}dd.oninput=()=>{try{localStorage.setItem("rdi-dealer",dd.value)}catch(e){}};
 return dlg}
@@ -79,7 +79,7 @@ function printFallback(D,dealer){const w=window.open("","_blank");if(!w)return;c
 w.document.write(`<!DOCTYPE html><html lang="it"><meta charset="utf-8"><title>Documento di valutazione</title><style>body{font:15px/1.5 Georgia,serif;margin:0;color:#191514}header{background:#6e0d18;color:#f6e7c7;padding:18px 28px;border-bottom:3px double #a9802c}header small{color:#a9802c;letter-spacing:.15em}h1{margin:4px 0 0;font-size:26px}main{padding:20px 28px}.h{display:flex;gap:10px;margin:12px 0}.h div{flex:1;border:1px solid #a9802c;padding:8px 12px}.h b{display:block;font-size:24px;color:#6e0d18}h3{color:#6e0d18;border-bottom:1px solid #a9802c;margin:16px 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid #e5dcd2}td:last-child{text-align:right}.n{border:1px solid #a9802c;background:#faf5ec;padding:10px 14px;font-style:italic;font-size:13px;margin-top:18px}</style>
 <header><small>M&amp;M RE D'ITALIA ART</small><h1>${e(D.app)}</h1>Documento di valutazione · ${today()}</header><main><h2>${e(D.title||"")}</h2><p>${e(D.subtitle||"")}</p><div class="h">${(D.headline||[]).map(h=>`<div>${e(h[0])}<b>${e(h[1])}</b>${e(h[2]||"")}</div>`).join("")}</div>
 ${(D.sections||[]).map(s=>`<h3>${e(s[0])}</h3><table>${s[1].map(r=>`<tr><td><i>${e(r[0])}</i></td><td>${e(r[1])}</td></tr>`).join("")}</table>`).join("")}
-<p>Redatto da: ${e(dealer||"____________________")} &nbsp;&nbsp; Firma: ____________________</p><div class="n"><b>Nota sulla valutazione.</b> ${e(D.disclaimer)}</div></main><script>print()<\/script></html>`);w.document.close()}
+<p>Redatto da: ${e(dealer||"____________________")} &nbsp;&nbsp; Firma: ____________________</p><div class="n"><b>Avvertenza legale.</b> ${e(D.disclaimer)}</div></main><script>print()<\/script></html>`);w.document.close()}
 window.RdiDoc={open(getData){cur=getData;ui();const D=getData();dlg.querySelector("#rddS").textContent=(D.title?D.title+" · ":"")+D.headline.map(h=>h[0]+": "+h[1]).join(" · ");dlg.querySelector("#rddM").textContent="";
 dlg.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));dlg.showModal();loadLib().catch(()=>{})},build};
 })();
