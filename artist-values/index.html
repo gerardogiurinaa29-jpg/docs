@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="rdi-i18n.js"></script>
 <title>Re d'Italia Artist Values</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -385,7 +386,7 @@ const sw=document.createElement("div");sw.className="srch";sw.innerHTML=`<div cl
 const q=sw.querySelector("input"),msg=sw.querySelector(".srm");
 const blocks=[];
 groups.forEach(g=>{let h=null;if(g[0]){h=document.createElement("p");h.className="gh";h.textContent=g[0];box.append(h)}const d=document.createElement("div");d.className="chips";
-g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.dataset.n=nrm(x[0]);l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
+g[1].forEach(x=>{const i=k++;const l=document.createElement("label");l.className="ck";l.dataset.n=nrm(x[0]+(window.RDI_LANG==="es"?" "+RDI_T(x[0]):""));l.innerHTML=`<input type="checkbox"${cur.has(i)?" checked":""}> ${x[0]}${x[1]?` <small>${String(x[1]).replace(".",",")}</small>`:""}`;
 l.querySelector("input").onchange=e=>{const s2=new Set(S.a[id]||[]);e.target.checked?s2.add(i):s2.delete(i);S.a[id]=[...s2];calc()};d.append(l)});box.append(d);blocks.push([h,d])});
 const cx=document.createElement("div");cx.className="chips";(S.a[xk]||[]).forEach((t,j)=>{const l=document.createElement("label");l.className="ck";l.dataset.n=nrm(t);l.innerHTML=`<input type="checkbox" checked> ${esc(t)} <small>aggiunta${XW[id][1]?" · "+XW[id][1]:""}</small>`;l.querySelector("input").onchange=()=>{S.a[xk].splice(j,1);chips(box,id,groups);calc()};cx.append(l)});
 if(cx.children.length){const h=document.createElement("p");h.className="gh";h.textContent="Aggiunte da te";box.append(h,cx);blocks.push([h,cx])}
@@ -471,7 +472,7 @@ $("resetP").onclick=()=>{S.P={...P0,rdi:S.P.rdi||""};renderAll()};
 const getA=()=>{try{return JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){return[]}};
 const putA=x=>{try{localStorage.setItem(AKEY,JSON.stringify(x))}catch(e){}};
 function renderArch(){const A=getA(),b=$("arch");if(!A.length){b.innerHTML=`<p class="note">Nessuna valutazione salvata. Compila titolo, artista e cliente, poi "Salva in archivio".</p>`;return}
-b.innerHTML="";A.forEach((x,i)=>{const r=document.createElement("div");r.innerHTML=`<span><b>${esc(x.t||"Senza titolo")}</b>${x.a?" · "+esc(x.a):""}${x.c?" · cliente "+esc(x.c):""} · ${esc(x.f)} · <b class="num">${eur(x.v)}</b><br><small>${x.dt}${x.n?" · "+esc(x.n):""}</small></span><span><button class="btn" type="button">Apri</button> <button class="btn" type="button">Elimina</button></span>`;
+b.innerHTML="";A.forEach((x,i)=>{const r=document.createElement("div");r.innerHTML=`<span><b${x.t?' translate="no"':""}>${esc(x.t||"Senza titolo")}</b>${x.a?' · <span translate="no">'+esc(x.a)+"</span>":""}${x.c?' · cliente <span translate="no">'+esc(x.c)+"</span>":""} · ${esc(x.f)} · <b class="num">${eur(x.v)}</b><br><small>${x.dt}${x.n?' · <span translate="no">'+esc(x.n)+"</span>":""}</small></span><span><button class="btn" type="button">Apri</button> <button class="btn" type="button">Elimina</button></span>`;
 const [o,del]=r.querySelectorAll("button");o.onclick=()=>{S=JSON.parse(JSON.stringify(x.s));S.P={...P0,...S.P};$("aT").value=x.t;$("aA").value=x.a;$("aC").value=x.c||"";$("aN").value=x.n||"";renderAll();scrollTo({top:0,behavior:"smooth"})};
 del.onclick=()=>{const B=getA();B.splice(i,1);putA(B);renderArch()};b.append(r)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
