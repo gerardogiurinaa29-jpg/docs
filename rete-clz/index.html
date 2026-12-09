@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RDI Rete CLZ</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06142A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RDI Rete CLZ">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: la cartella di lavoro del consulente, pronta da aprire davanti al cliente.
+   IDEA: un raccoglitore con quattro scomparti: schede, dépliant, video, museo.
+   PICTURE: le copertine delle schede, del dépliant e dei video come oggetti da toccare.
+   COLOUR and TYPE: blu notte, oro e crema del dépliant; Source Serif 4 e Source Sans 3.
+   LAYOUT: intestazione compatta, poi quattro sezioni in colonna, griglie che si adattano al telefono. */
+:root{color-scheme:dark;--navy:#06142A;--navy2:#0E2142;--gold:#C9A24A;--gold2:#D9B45F;--cream:#F7DCCB;--mute:#8FA6C4;--line:rgba(201,162,74,.35)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#163061 0%,#0a1a36 40%,#040c1b 100%) fixed,var(--navy);color:var(--cream);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1000px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 56px max(16px,env(safe-area-inset-right))}
+.top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--gold)}
+.top img{width:64px;height:64px;border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+h1{font:700 clamp(28px,6vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0;color:var(--gold2)}
+.by{font:italic 400 17px/1.3 "Source Serif 4",Georgia,serif;color:var(--mute);margin:2px 0 0}
+h2{font:700 24px/1.15 "Source Serif 4",Georgia,serif;margin:34px 0 4px;color:var(--cream)}
+.sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.k{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold2);text-transform:uppercase}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <img src="icon-192.png" alt="">
+ <div><h1>RDI Rete CLZ</h1><p class="by">La cartella del consulente M&amp;M Re d'Italia Art</p></div>
+</header>
+
+<style>
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.doc{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(6,20,42,.6);text-decoration:none}
+.doc img{width:110px;height:155px;object-fit:cover;object-position:top;border-radius:4px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.doc b{display:block;font:700 19px/1.2 "Source Serif 4",Georgia,serif;margin:4px 0 6px}
+.doc span{display:block;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--gold);color:var(--navy);font-weight:700;font-size:13px;letter-spacing:.06em}
+.doc .pill{display:inline-block;width:auto;color:var(--navy);font-size:13px}
+.doc:hover,.doc:focus-visible{border-color:var(--gold)}
+.doc:focus-visible,.vcard:focus-visible,.big:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+@media(max-width:640px){.docs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2>Le schede M&amp;M Re d'Italia Art</h2>
+<p class="sub">Le versioni definitive, da mostrare e far firmare.</p>
+<div class="docs">
+ <a class="doc" href="schede/scheda-corso.pdf" target="_blank" rel="noopener"><img src="img/th-corso-1.jpg" alt="Anteprima della scheda del corso"><div><span class="k">Formazione</span><b>Scheda corso «L'Arte di comunicare l'Arte»</b><span>Iscrizione al corso online, consulenza e consulenti di vendita.</span><span class="pill">Apri il PDF</span></div></a>
+ <a class="doc" href="schede/scheda-ipiero-museo.pdf" target="_blank" rel="noopener"><img src="img/th-museo-1.jpg" alt="Anteprima della scheda I-Piero e museo"><div><span class="k">Spazio espositivo e museo</span><b>Scheda inserimento I-Piero e Re d'ItalIA Art Virtual Museum</b><span>Spazio virtuale in proprietà su I-Piero e spazio espositivo nel museo.</span><span class="pill">Apri il PDF</span></div></a>
+</div>
+
+<style>
+.big{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center;padding:14px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,rgba(201,162,74,.16),rgba(201,162,74,.03));text-decoration:none}
+.big img{width:200px;height:283px;object-fit:cover;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.big b{display:block;font:700 26px/1.15 "Source Serif 4",Georgia,serif;margin:6px 0}
+.big span{color:#E9D3C4}.big .pill{color:var(--navy)}
+@media(max-width:560px){.big{grid-template-columns:120px minmax(0,1fr)}.big img{width:120px;height:170px}.big b{font-size:21px}}
+</style>
+<h2>Il dépliant</h2>
+<p class="sub">Tre direttrici, una consulenza: da sfogliare con il cliente, con i video dentro.</p>
+<a class="big" href="depliant/" target="_blank" rel="noopener"><img src="img/cover.jpg" alt="Copertina del dépliant L'Arte di comunicare l'Arte"><div><span class="k">14 pagine · video inclusi</span><b>L'Arte di comunicare l'Arte</b><span>Formazione, spazio espositivo su I-Piero, musealizzazione, la moneta virtuale Piero e la squadra Re d'Italia Art.</span><br><span class="pill">Sfoglia il dépliant</span></div></a>
+
+<style>
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vcard{appearance:none;border:1px solid var(--line);border-radius:14px;background:rgba(6,20,42,.6);color:var(--cream);text-align:left;padding:0;overflow:hidden;cursor:pointer;font:inherit;display:flex;flex-direction:column}
+.vcard .th{position:relative;aspect-ratio:16/9;background:#000}
+.vcard .th img{width:100%;height:100%;object-fit:cover;display:block}
+.vcard .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.vcard .pl:after{content:"";border-left:15px solid var(--navy);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.vcard .tx{padding:10px 12px 12px}
+.vcard b{display:block;font:700 17px/1.2 "Source Serif 4",Georgia,serif}
+.vcard span{font-size:13px;color:var(--mute)}
+.vcard:hover{border-color:var(--gold)}
+</style>
+<h2>I video</h2>
+<p class="sub">Tocca un video per guardarlo a schermo intero.</p>
+<div class="vids" id="vids"></div>
+
+<style>
+.museo{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:700;text-decoration:none;font-size:16px;min-height:48px}
+.btn.o{background:transparent;color:var(--cream);border:1px solid var(--gold)}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+</style>
+<h2>Re d'ItalIA Art Virtual Museum</h2>
+<p class="sub">Entra nel museo con il cliente: si visita con l'avatar, da computer, tablet e telefono.</p>
+<div class="museo">
+ <a class="btn" href="https://claude.ai/artifact/1DzuYPP8xgDfGjnDFxHGmD" target="_blank" rel="noopener">Entra nel museo →</a>
+ <a class="btn o" href="https://claude.ai/artifact/1DzuYPP8xgDfGjnDFxHGmD#aa29" target="_blank" rel="noopener">Sala aA29</a>
+ <a class="btn o" href="https://claude.ai/artifact/1DzuYPP8xgDfGjnDFxHGmD#daphne" target="_blank" rel="noopener">Daphne Museum</a>
+</div>
+<p class="foot">M&amp;M Re d'Italia Art · Via San Leonardo, Tr. Migliaro, c/o San Leonardo Palace · 84131 Salerno · Tel. 089 301397 · P. IVA 06191200655</p>
+</div>
+
+<style>
+.vid{position:fixed;inset:0;z-index:30;background:rgba(3,10,22,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.vid[hidden]{display:none}
+.vid .vt{width:min(100%,1100px);display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.vid .vt span{font:700 18px/1.2 "Source Serif 4",Georgia,serif}
+.vid button{appearance:none;border:1px solid var(--gold);background:transparent;color:var(--cream);font:700 13px "Source Sans 3",sans-serif;letter-spacing:.1em;padding:10px 14px;border-radius:4px;cursor:pointer;min-height:44px}
+.vid video{max-width:100%;max-height:calc(100vh - 110px);width:auto;background:#000;border-top:3px solid var(--gold)}
+</style>
+<div class="vid" id="vid" hidden role="dialog" aria-label="Video">
+ <div class="vt"><span id="vid-t"></span><button id="vid-x">CHIUDI ✕</button></div>
+ <video id="vid-v" controls playsinline webkit-playsinline preload="metadata"></video>
+</div>
+
+<script>
+{
+const V=[
+ ["v/ipiero-investitori.mp4","img/p_inv.jpg","I-Piero, la città dell'arte","8:13 · il progetto completo"],
+ ["depliant/v/museo.mp4","img/p_museo.jpg","Re d'ItalIA Art Virtual Museum","5:51 · la visita al museo"],
+ ["depliant/v/marco.mp4","img/p_marco.jpg","Marco Giordano racconta Re d'Italia Art","0:54 · il presidente"],
+ ["depliant/v/corso.mp4","img/p_corso.jpg","Il corso «L'Arte di comunicare l'Arte»","1:26 · formazione e consulenti"],
+ ["depliant/v/market.mp4","img/p_market.jpg","Il Market di I-Piero","2:41 · vendere online"],
+ ["depliant/v/circuito.mp4","img/p_circuito.jpg","Museo e Market: un solo ecosistema","2:35 · il circuito virtuoso"],
+ ["v/ipiero-reel60.mp4","img/p_reel.jpg","I-Piero in 60 secondi","1:01 · reel"],
+ ["v/ipiero-senecio.mp4","img/p_sen.jpg","Senecio racconta I-Piero","0:29 · spot"]
+];
+const g=document.getElementById('vids');
+g.innerHTML=V.map((v,i)=>`<button class="vcard" data-i="${i}"><span class="th"><img src="${v[1]}" alt=""><span class="pl"></span></span><span class="tx"><b>${v[2]}</b><span>${v[3]}</span></span></button>`).join('');
+const W=document.getElementById('vid'),VV=document.getElementById('vid-v');
+g.addEventListener('click',e=>{const b=e.target.closest('.vcard');if(!b)return;const v=V[+b.dataset.i];
+ document.getElementById('vid-t').textContent=v[2];W.hidden=false;VV.src=v[0];const p=VV.play();if(p&&p.catch)p.catch(()=>{});});
+const close=()=>{VV.pause();W.hidden=true;};
+document.getElementById('vid-x').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.hidden)close();});
+}
+</script>
+</body>
+</html>
