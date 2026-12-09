@@ -127,8 +127,7 @@ const V=[
  ["depliant/v/marco.mp4","img/p_marco.jpg","Marco Giordano racconta Re d'Italia Art","0:54 · il presidente"],
  ["depliant/v/corso.mp4","img/p_corso.jpg","Il corso «L'Arte di comunicare l'Arte»","1:26 · formazione e consulenti"],
  ["depliant/v/market.mp4","img/p_market.jpg","Il Market di I-Piero","2:41 · vendere online"],
- ["depliant/v/circuito.mp4","img/p_circuito.jpg","Museo e Market: un solo ecosistema","2:35 · il circuito virtuoso"],
- ["v/ipiero-reel60.mp4","img/p_reel.jpg","I-Piero in 60 secondi","1:01 · reel"]
+ ["depliant/v/circuito.mp4","img/p_circuito.jpg","Museo e Market: un solo ecosistema","2:35 · il circuito virtuoso"]
 ];
 const g=document.getElementById('vids');
 g.innerHTML=V.map((v,i)=>`<button class="vcard" data-i="${i}"><span class="th"><img src="${v[1]}" alt=""><span class="pl"></span></span><span class="tx"><b>${v[2]}</b><span>${v[3]}</span></span></button>`).join('');
