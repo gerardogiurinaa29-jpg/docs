@@ -427,7 +427,6 @@ async function build(){
 
  buildBenches();
  buildLift();buildRoof();buildVip();buildRoofBar();
- if(XMAS){const t=xmasTree(4.6);t.position.set(Math.cos(1.9)*4.6,0,Math.sin(1.9)*4.6);scene.add(t)}
  // avatar e visitatori
  avatar=makeFigure(S.color,true);scene.add(avatar);setAvatarName();dress(avatar,S.worn);
  for(let i=0;i<140;i++){const g=makeFigure(['#e2462c','#2747a8','#c98c0b','#5e554a','#1d7a3e','#7b3fb8','#1c1915','#8c1c13','#f7f1e6','#2b5a3c'][i%10],false,i<VIS.length?VIS[i][0]:false);dress(g,[['beret'],['glasses'],['scarf'],[],['bag'],['beret','scarf'],['pin'],['glasses','bag'],['brush'],[]][i%10]);g.userData.vi=i;g.userData.th=.4+R()*(maxTh-.4);g.userData.v=(R()<.5?-1:1)*(.08+R()*.12);g.userData.off=R()*1.6-.4;g.userData.pause=0;scene.add(g);others.push(g);if(i<VIS.length)tag(g,{visitor:i})}
