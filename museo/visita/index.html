@@ -748,6 +748,7 @@ function speakText(txt){if(TTS){stopSpeak();TTS.speak(txt.slice(0,2000),{languag
  const ss=speechSynthesis,l=LCODE[LANG]||'it-IT';
  const go=()=>{const u=new SpeechSynthesisUtterance(String(txt).slice(0,3000));u.lang=l;const v=pickVoice(l);if(v)u.voice=v;u.rate=1;u.volume=1;ss.speak(u);try{ss.resume()}catch(e){}};
  if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,250)}else go()}
+function stopSpeak(){try{if(TTS)TTS.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
 function guideText(a,wi){const w=a.works[wi]||a.works[0],R=a.real||{},bio=(LANG==='it'?R.it:(R.en||R.it))||'';const s=bio.match(/[^.!?]+[.!?]+/g)||[];
  return [a.name+'.',T('{0}, {1}.',T(FLOORS[a.f].st),T(FLOORS[a.f].n)),T('Opera: «{0}»',w.t)+(w.tech?', '+w.tech:'')+(w.sz?', '+w.sz:'')+'.',s.slice(0,6).join(' ')].join(' ')}
 /* zoom sull'opera */
@@ -817,7 +818,7 @@ function enterAtrium(){const th=Math.max(.2,Math.min(theta,.6)),r=rIn(th)+1.55+l
 function leaveAtrium(){if(!atr)return;atr=null;lastFloor=-1;$('near').style.display='none'}
 function atrTick(dt,T2){const R=atr;const h=R.h+yawOff*1.6,fx=Math.sin(h),fz=Math.cos(h);
  if(padX||padY){let vx=fx*padY-fz*padX,vz=fz*padY+fx*padX;const l=Math.hypot(vx,vz),sp=2.6*Math.min(1,l);vx/=l;vz/=l;let nx=R.x+vx*dt*sp,nz=R.z+vz*dt*sp;const rr=Math.hypot(nx,nz);
-  const aN=(Math.atan2(nz,nx)+Math.PI*2)%(Math.PI*2),RM=(aN>2.95&&aN<4.9)?5.1:(aN<.9||aN>4.5)?9.4:5.9;if(rr>RM){nx*=RM/rr;nz*=RM/rr}const ok=rr>2.75&&ATRO.every(o=>Math.hypot(nx-o[0],nz-o[1])>o[2]+.3)&&Math.hypot(nx-ATRP.wheel[0],nz-ATRP.wheel[1])>1.1&&(!XMAS||Math.hypot(nx-ATRP.tree[0],nz-ATRP.tree[1])>1.7);if(ok){R.x=nx;R.z=nz}avatar.rotation.y=Math.atan2(vx,vz);
+  const aN=(Math.atan2(nz,nx)+Math.PI*2)%(Math.PI*2),RM=(aN>2.95&&aN<4.9)?5.1:(aN<.9||aN>4.5)?9.4:5.9;if(rr>RM){nx*=RM/rr;nz*=RM/rr}const ok=rr>2.6&&ATRO.every(o=>Math.hypot(nx-o[0],nz-o[1])>o[2]*.55+.1)&&Math.hypot(nx-ATRP.wheel[0],nz-ATRP.wheel[1])>1.1;if(ok){R.x=nx;R.z=nz}avatar.rotation.y=Math.atan2(vx,vz);
   const a=Math.atan2(R.z,R.x),r=Math.hypot(R.x,R.z);if(a>.25&&a<.7&&r>6.4&&padY>.3&&Math.abs(((Math.atan2(vx,vz)-(-a)+Math.PI*3)%(Math.PI*2))-Math.PI)<1.2){theta=a;latOff=Math.max(-1.1,Math.min(2.2,r-(rIn(a)+1.55)));leaveAtrium();toast(T('Sali la rampa: piano 1'));return}}
  avatar.position.set(R.x,0,R.z);const walk=(padX||padY)?Math.abs(Math.sin(T2*9))*.07:0;avatar.userData.body.position.y=walk;avatar.userData.head.position.y=1.28+walk;avLight.position.set(R.x,2.6,R.z);
  if(focus){dPos.copy(focus.pos);dLook.copy(focus.look)}else{let cx=R.x-fx*5,cz=R.z-fz*5;const cr=Math.hypot(cx,cz);if(cr>8.8){cx*=8.8/cr;cz*=8.8/cr}dPos.set(cx,2.8,cz);dLook.set(R.x+fx*4,1.5,R.z+fz*4)}
