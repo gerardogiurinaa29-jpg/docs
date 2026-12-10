@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Re d'ItalIA Art Virtual Museum</title>
+<meta name="description" content="Entra con il tuo avatar: 18 piani, 92 artisti del catalogo Re d'Italia, ascensore panoramico, terrazza delle sculture e galleria aA29.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Re d'ItalIA Art">
+<meta property="og:title" content="Re d'ItalIA Art Virtual Museum">
+<meta property="og:description" content="Entra con il tuo avatar: 18 piani, 92 artisti del catalogo, ascensore panoramico e terrazza delle sculture.">
+<meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a101e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="RdI Museum">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--navy:#0a101e;--gold:#d9b45a;--cream:#f7f1e6}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#1a2742 0%,var(--navy) 60%);color:var(--cream);font-family:-apple-system,"Helvetica Neue",Figtree,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+.wrap{width:100%;max-width:520px;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
+.icon{width:76px;height:76px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.k{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:700}
+h1{font-family:"Didot","Bodoni 72","Bodoni MT",Georgia,serif;font-weight:400;font-size:clamp(40px,11vw,58px);line-height:1.02}
+h1 b{font-weight:400;color:var(--gold)}
+.sub{letter-spacing:.42em;font-size:13px;margin-top:8px;opacity:.9}
+.line{height:2px;width:120px;background:var(--gold)}
+.strip{display:flex;gap:10px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:10px;animation:roll 38s linear infinite}
+.track img{width:120px;height:150px;object-fit:cover;border:4px solid var(--gold);border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.45);flex:none}
+@keyframes roll{to{transform:translateX(-50%)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid rgba(217,180,90,.45);border-radius:999px;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.04)}
+.cta{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#e6c46e,#c9a24a);color:#16130f;font-weight:800;font-size:19px;padding:18px;border-radius:18px;box-shadow:0 12px 30px rgba(201,162,74,.35);letter-spacing:.02em}
+.cta:active{transform:scale(.98)}
+.row{display:flex;gap:10px}.row a{flex:1;text-align:center;text-decoration:none;color:var(--cream);border:1px solid rgba(247,241,230,.25);border-radius:14px;padding:13px 8px;font-weight:700;font-size:14px;background:rgba(255,255,255,.05)}
+.home{font-size:13px;line-height:1.5;opacity:.85;border-top:1px solid rgba(247,241,230,.12);padding-top:16px}
+.oli{position:fixed;right:-40px;bottom:-10px;height:46vh;opacity:.13;pointer-events:none;z-index:-1}
+footer{font-size:11px;opacity:.55;text-align:center}
+</style>
+</head>
+<body>
+<img class="oli" src="art/oli.png" alt="">
+<main class="wrap">
+ <img class="icon" src="icon-192.png" alt="Re d'ItalIA Art Museum">
+ <div>
+  <div class="k">I-PIERO PRESENTA</div>
+  <h1 style="margin-top:10px">Re d'Ital<b>IA</b> Art</h1>
+  <div class="sub">VIRTUAL MUSEUM</div>
+ </div>
+ <div class="line"></div>
+ <div class="strip"><div class="track" id="tr"></div></div>
+ <div class="chips"><span>18 piani per stile</span><span>92 artisti del catalogo</span><span>Ascensore panoramico</span><span>Terrazza delle sculture</span><span>Galleria aA29</span><span>Audioguida</span></div>
+ <a class="cta" href="https://claude.ai/artifact/1DzuYPP8xgDfGjnDFxHGmD">Entra nel museo &nbsp;→</a>
+ <div class="row"><a href="https://claude.ai/artifact/1DzuYPP8xgDfGjnDFxHGmD#aa29">Galleria aA29</a><a id="share" href="#">Condividi</a></div>
+ <p class="home"><b>Tienilo come un'app:</b> su iPhone tocca <b>Condividi</b> ⬆︎ in Safari e poi <b>«Aggiungi alla schermata Home»</b>. Su Android, menu ⋮ e <b>«Installa app»</b>.</p>
+ <footer>M&amp;M Re d'Italia Art · Salerno · www.reditaliaart.com</footer>
+</main>
+<script>
+const A=['m04','m03','m05','m18','m12','m37','m90','m72','m00','m13'];const tr=document.getElementById('tr');
+tr.innerHTML=[...A,...A].map(i=>`<img src="art/${i}.jpg" alt="" loading="lazy">`).join('');
+document.getElementById('share').onclick=e=>{e.preventDefault();const u=location.href.split('#')[0],t="Re d'ItalIA Art Virtual Museum: entra con il tuo avatar e visita 92 artisti su 18 piani.";
+ if(navigator.share)navigator.share({title:"Re d'ItalIA Art Virtual Museum",text:t,url:u}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t+' '+u)};
+</script>
+</body>
+</html>
