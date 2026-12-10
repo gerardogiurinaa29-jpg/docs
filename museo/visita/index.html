@@ -742,9 +742,13 @@ const PAL={"m00-0":[[159,151,147,0.73],[66,64,63,0.06],[102,98,95,0.11],[11,12,1
 /* ---------- audioguida, zoom, dentro l'opera, cerca per colore, Natale, visitatori dal vivo ---------- */
 let TTS=null;try{claude.use('tts').then(t=>{TTS=t}).catch(()=>{})}catch(e){}
 const LCODE={it:'it-IT',en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR'};
-function speakText(txt){stopSpeak();if(TTS){TTS.speak(txt.slice(0,2000),{language:(LCODE[LANG]||'it-IT').slice(0,2)}).catch(()=>{});return}
- if(window.speechSynthesis){const parts=txt.match(/[^.!?]+[.!?]*/g)||[txt];parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang=LCODE[LANG]||'it-IT';u.rate=1;speechSynthesis.speak(u)})}else toast(T('La voce non è disponibile su questo dispositivo'))}
-function stopSpeak(){try{if(TTS)TTS.stop()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function pickVoice(l){try{const v=speechSynthesis.getVoices()||[];return v.find(x=>x.lang&&x.lang.replace('_','-').toLowerCase()===l.toLowerCase())||v.find(x=>x.lang&&x.lang.toLowerCase().startsWith(l.slice(0,2)))||null}catch(e){return null}}
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
+function speakText(txt){if(TTS){stopSpeak();TTS.speak(txt.slice(0,2000),{language:(LCODE[LANG]||'it-IT').slice(0,2)}).catch(()=>{});return}
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){toast(T('La voce non è disponibile su questo dispositivo'));return}
+ const ss=speechSynthesis,l=LCODE[LANG]||'it-IT';
+ const go=()=>{const u=new SpeechSynthesisUtterance(String(txt).slice(0,3000));u.lang=l;const v=pickVoice(l);if(v)u.voice=v;u.rate=1;u.volume=1;ss.speak(u);try{ss.resume()}catch(e){}};
+ if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,250)}else go()}
 function guideText(a,wi){const w=a.works[wi]||a.works[0],R=a.real||{},bio=(LANG==='it'?R.it:(R.en||R.it))||'';const s=bio.match(/[^.!?]+[.!?]+/g)||[];
  return [a.name+'.',T('{0}, {1}.',T(FLOORS[a.f].st),T(FLOORS[a.f].n)),T('Opera: «{0}»',w.t)+(w.tech?', '+w.tech:'')+(w.sz?', '+w.sz:'')+'.',s.slice(0,6).join(' ')].join(' ')}
 /* zoom sull'opera */
