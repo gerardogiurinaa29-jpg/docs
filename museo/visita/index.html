@@ -94,6 +94,7 @@ input,textarea{font:16px Figtree,sans-serif;width:100%;padding:10px 12px;border-
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:Questrial;font-size:22px;color:var(--mut)}
 @media(max-width:600px){.top{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 10px;scrollbar-width:none}.top::-webkit-scrollbar,.ctrl::-webkit-scrollbar{display:none}.brand{flex:none;margin-right:6px}.brand b{font-size:15px}.top .pill,.wallet{flex:none;white-space:nowrap}.top .pill{padding:6px 12px}.where{top:70px;font-size:13px;padding:8px 12px}.where h2{font-size:18px}.brand small{display:none}.ctrl{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:10px}.floors{flex-wrap:nowrap}.ctrl>*{flex:none}.near{bottom:84px}}
 .ingal #floors,.inpz #floors,.inmw #floors{display:none}
+.pzq{display:none}.inpz .pzq{display:inline-flex}
 #dpad{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom));z-index:12;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px;touch-action:none;-webkit-user-select:none;user-select:none}
 #dpad button{width:48px;height:48px;min-width:0;padding:0;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,16,.62);color:#f7f1e6;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none}
 #dpad button:active,#dpad button.on{background:rgba(201,162,74,.9);color:#141210}
@@ -143,7 +144,7 @@ a.pill{display:inline-block;padding:7px 14px;border:1px solid var(--line);border
   <button id="back" aria-label="Scendi la rampa">◀</button>
   <button id="fwd" aria-label="Sali la rampa">▶</button>
   <div class="floors" id="floors"></div>
-  <button id="view" class="pill">Vista atrio</button>
+  <button id="view" class="pill">Vista atrio</button><button class="pill pzq" data-pq="auction">Casa d'aste</button><button class="pill pzq" data-pq="legal">Uffici legali arte</button><button class="pill pzq" data-pq="tax">Fiscalità arte</button><button class="pill pzq" data-pq="press">Riviste arte</button>
   <button class="pill" id="bGal" style="background:#1c1915;color:#f7f1e6;border-color:#1c1915;font-weight:800">Galleria Eventi</button>
   <button class="pill" id="bMW" style="background:#0f1a2b;color:#fff;border-color:#0f1a2b;font-weight:800">AA29 Art Project</button>
   <button class="pill" id="bAA" style="font-weight:800">Artisti</button>
@@ -1437,6 +1438,8 @@ function pzPlaces(G){
   for(let k=0;k<6;k++){const t=new THREE.Group();t.position.set(-5+(k%3)*5,0,3.4+Math.floor(k/3)*3.6);const tb=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,20),M('#f7f1e6'));tb.position.y=.75;t.add(tb);const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.75,8),dark);st.position.y=.37;t.add(st);
    const um=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,12,1,true),new THREE.MeshStandardMaterial({color:lin(k%2?'#f7f1e6':'#e2462c'),side:THREE.DoubleSide}));um.position.y=2.5;t.add(um);const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),dark);po.position.y=1.2;t.add(po);
    [0,Math.PI].forEach((r,q)=>{const g=makeFigure(['#2747a8','#8c1c13','#c98c0b','#7b3fb8','#1c1915','#e2462c'][(k+q)%6],false);dress(g,[['glasses'],['beret'],['scarf'],[]][(k+q)%4]);g.position.set(Math.sin(r)*.85,0,Math.cos(r)*.85);g.rotation.y=r+Math.PI;g.scale.setScalar(.95);t.add(g);pzCrowd.push({g,idle:1,talk:1,ph:k*2+q})});P.add(t);tagAll(t,'cafe')}}
+ /* viali lastricati verso gli edifici */
+ {const pm=new THREE.MeshStandardMaterial({color:lin('#a8936f'),roughness:.85});[[-1,-9,5],[-1,6,3.2],[-1,14,3.2],[1,-8,5],[1,10,5]].forEach(([sd,z,w])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(12,w),pm);m.rotation.x=-Math.PI/2;m.position.set(sd*19,.015,z);G.add(m)})}
  /* arredo: filari di alberi, lampioni, aiuole e lanterne */
  const trunk=M('#5a4330',.9),leaf=M(NIGHT?'#2f4a2a':'#4f7a3a',.85);
  for(const z of [-24,-20,0.5,19.5,23]){[-22,22].forEach(x=>{const t=new THREE.Group();t.position.set(x,0,z);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2.4,8),trunk);tr.position.y=1.2;t.add(tr);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),leaf);c.position.y=3;c.scale.y=1.1;t.add(c);const bed=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.3,16),M('#d8ccb5'));bed.position.y=.15;t.add(bed);G.add(t)});
@@ -1481,6 +1484,10 @@ function openAsta(){
   upd()};
  openModal(`<div class="label">RE D'ITALIA ART AUCTION · ${T('GIOCO')}</div><h2 style="font-size:28px;margin:6px 0">⚡ ${T('Asta Lampo')}</h2><p class="meta">${T("Hai 1000 crediti d'asta. Rilancia sulle opere che secondo te valgono di più: alla fine scopri il loro valore critico. Batti i collezionisti rivali senza spendere troppo.")}</p><div id="astaBox"></div><button data-close style="margin-top:12px">${T('Chiudi')}</button>`);
  show();clearInterval(window._astaH);G.h=window._astaH=setInterval(()=>{if(!$('astaBox')){clearInterval(G.h);return}tick()},400)}
+
+const PZQ={auction:[-21.5,-9],legal:[-21.5,14],tax:[-21.5,6],press:[21.5,-8],cafe:[21.5,10]};
+function goPlace(k){const go=()=>{if(!pz)return;const q=PZQ[k];pz.x=q[0];pz.z=q[1];pz.intro=0;focus=null;overview=false;camInit=false;setTimeout(()=>openPzPlace(k),500)};if(!pz){enterPz();setTimeout(go,600)}else go()}
+document.querySelectorAll('.pzq').forEach(b=>b.onclick=()=>goPlace(b.dataset.pq));
 function openPzPlace(k){const C=`<p class="meta">${T("Contatti: M&M Re d'Italia Art · tel. 089 301397 · info@reditaliaart.com")}</p>`;
  const ask=(lab,subj)=>`<a class="pill pri" style="display:inline-block;margin-top:10px;text-decoration:none" href="mailto:info@reditaliaart.com?subject=${encodeURIComponent(subj)}">${lab}</a>`;
  const P={
@@ -1620,7 +1627,7 @@ function pzBlocked(x,z){const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-
  if(Math.abs(Math.abs(x)-1.75)<.25&&z<-8.2&&z>-18.5)return true;
  if(Math.abs(Math.abs(x)-23)<6.7&&z>-26.7&&z<-11.3)return true;return false}
 function pzTick(dt,T2,t){
- {const ox=pz.x||0,oz=pz.z;let nz=hold?Math.max(-17.5,Math.min(16,oz-hold*dt*3)):oz,nx=padX?Math.max(-21,Math.min(21,ox+padX*dt*3.2)):ox;
+ {const ox=pz.x||0,oz=pz.z;let nz=hold?Math.max(Math.abs(ox)<15?-17.5:-23,Math.min(22,oz-hold*dt*3.4)):oz,nx=padX?Math.max(-23.2,Math.min(23.2,ox+padX*dt*3.6)):ox;
   if(pzBlocked(nx,nz)){if(!pzBlocked(ox,nz))nx=ox;else if(!pzBlocked(nx,oz))nz=oz;else{nx=ox;nz=oz}}pz.x=nx;pz.z=nz}avatar.position.set(pz.x||0,0,pz.z);avatar.rotation.y=hold<0?0:Math.PI;
  const walk=hold?Math.abs(Math.sin(T2*9))*.07:0;avatar.userData.body.position.y=walk;avatar.userData.head.position.y=1.28+walk;avatar.userData.gem.rotation.y+=dt*2;avatar.userData.gem.position.y=1.9+Math.sin(T2*2)*.05;
  pzLight.position.set(0,2.8,pz.z);
@@ -1639,7 +1646,7 @@ function pzTick(dt,T2,t){
   else if(u.stroll){u.a+=u.v*dt;g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);g.rotation.y=Math.atan2(-Math.sin(u.a)*u.rx*Math.sign(u.v),Math.cos(u.a)*u.rz*Math.sign(u.v));b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}
   else if(u.lane){u.z+=u.v*dt;if(u.z<-18.5){u.z=16;}if(u.z>16.5){u.z=-18}g.position.set(u.x,0,u.z);g.visible=u.z>-18.2;g.rotation.y=u.v>0?0:Math.PI;b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}});
  // vicino a cosa?
- let near=null;{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'legal':'tax';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
+ let near=null;{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'tax':'legal';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
  const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Caffè delle Arti')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
  pzSkyTick(dt,T2);renderer.render(scene3,camera)}
 /* suono della piazza: fontana, uccelli o grilli */
