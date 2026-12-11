@@ -25,6 +25,16 @@ dialog.rdi-sh::backdrop{background:rgba(0,0,0,.7)}
 .rdi-sh .rg input{width:84px;min-height:40px;border-radius:10px;border:1px solid rgba(232,191,98,.45);background:#0d0c0b;color:#f3ead8;font:16px Manrope,sans-serif;padding:0 8px}
 .rdi-sh .x{margin-top:12px;width:100%;min-height:42px;border-radius:12px;border:0;background:transparent;color:#cdb9a0;font:600 15px Manrope,sans-serif;cursor:pointer}
 .rdi-sh .bar{height:6px;border-radius:3px;background:#2a2620;overflow:hidden;margin:0 0 12px}.rdi-sh .bar i{display:block;height:100%;width:0;background:#e8bf62;transition:width .2s}
+.rdi-vw{position:fixed;inset:0;z-index:2147483000;background:#0d0c0b;display:flex;flex-direction:column;color:#f3ead8;font:15px Manrope,system-ui,sans-serif}
+.rdi-vw header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#141210;border-bottom:1px solid rgba(232,191,98,.35);flex-wrap:wrap}
+.rdi-vw header .t{flex:1 1 140px;min-width:0;font-weight:700;color:#f6dc98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdi-vw header button,.rdi-vw header a{min-height:40px;padding:0 13px;border-radius:999px;border:1px solid #e8bf62;background:transparent;color:#e8bf62;font:700 14px Manrope,sans-serif;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.rdi-vw header .bk{background:#e8bf62;color:#1f0a0e}
+.rdi-vw main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.rdi-vw main img{display:block;width:100%;max-width:1000px;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.rdi-vw .ld{color:#cdb9a0;padding:30px 0}
+.rdi-back{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2147482000;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #e8bf62;background:#141210ee;color:#e8bf62;font:700 15px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
+@media print{.rdi-vw,.rdi-back{display:none!important}}
 #rdiPrint{display:none}
 @media print{
  body>*:not(#rdiPrint){display:none!important}
@@ -119,6 +129,56 @@ function printRange(N,cur,urlOf,title){
   d.querySelector("[data-one]").onclick=()=>run(cur,cur);
 }
 
+
+/* ---------- VISUALIZZATORE INTERNO (si torna sempre indietro) ---------- */
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+let vw=null;
+function closeView(fromPop){if(!vw)return;vw.remove();vw=null;document.documentElement.style.overflow="";if(!fromPop&&history.state&&history.state.rdiView)history.back()}
+addEventListener("popstate",()=>{if(vw)closeView(true)});
+async function view(url,title){
+  title=title||decodeURIComponent(abs(url).split("/").pop());
+  if(vw)closeView(true);
+  vw=document.createElement("div");vw.className="rdi-vw";vw.setAttribute("role","dialog");vw.setAttribute("aria-label",title);
+  vw.innerHTML=`<header><button class="bk" type="button" data-x>← Indietro</button><span class="t">${esc(title)}</span><a download>⬇ Scarica</a><button type="button" data-p>🖨 Stampa</button><button type="button" data-s>📤 Invia</button></header><main><p class="ld">Apro il documento…</p></main>`;
+  const a=vw.querySelector("a[download]");a.href=url;a.setAttribute("download",decodeURIComponent(abs(url).split("/").pop()));
+  vw.querySelector("[data-x]").onclick=()=>closeView(false);
+  vw.querySelector("[data-p]").onclick=()=>print(url,title);
+  vw.querySelector("[data-s]").onclick=()=>send(url,title);
+  document.body.append(vw);document.documentElement.style.overflow="hidden";
+  try{history.pushState({rdiView:1},"")}catch(e){}
+  const m=vw.querySelector("main"),me=vw;
+  try{
+    if(!isPdf(url)){m.innerHTML="";const im=new Image();im.alt=title;im.src=abs(url);m.append(im);return}
+    const L=await lib();const doc=await L.getDocument(abs(url)).promise;if(vw!==me)return;
+    m.innerHTML="";const W=Math.min(1600,Math.round(Math.min(innerWidth,1000)*(devicePixelRatio||1)));
+    for(let i=1;i<=doc.numPages;i++){
+      if(vw!==me)return;
+      const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v.width});
+      const c=document.createElement("canvas");c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+      c.style.cssText="display:block;width:100%;max-width:1000px;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5)";
+      m.append(c);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    }
+  }catch(e){m.innerHTML='<p class="ld">Non riesco a mostrare il documento qui. Usa «Scarica» o «Invia».</p>'}
+}
+document.addEventListener("click",e=>{
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.closest(".rdi-vw"))return;
+  let u;try{u=new URL(a.getAttribute("href"),location.href)}catch(x){return}
+  if(u.origin!==location.origin||!/\.(pdf|jpe?g|png)$/i.test(u.pathname))return;
+  if(a.hasAttribute("download")){
+    if(navigator.standalone===true){e.preventDefault();send(u.href,a.dataset.title||decodeURIComponent(u.pathname.split("/").pop()))}
+    return;
+  }
+  e.preventDefault();view(u.href,a.dataset.title||titleOf(a));
+},true);
+/* tasto Indietro nelle pagine aperte dentro l'app installata */
+addEventListener("DOMContentLoaded",()=>{
+  try{const r=document.referrer&&new URL(document.referrer);
+    if(standalone()&&r&&r.origin===location.origin&&r.href.split("#")[0]!==location.href.split("#")[0]&&!document.querySelector("[data-no-back]")){
+      const b=document.createElement("button");b.className="rdi-back";b.type="button";b.textContent="← Indietro";
+      b.onclick=()=>{location.href=document.referrer};document.body.append(b)}}catch(x){}
+});
+
 /* ---------- TASTI AUTOMATICI ---------- */
 function bar(url,title){
   const w=document.createElement("div");w.className="rdi-acts";
@@ -137,5 +197,5 @@ function decorate(sel){
     a.replaceWith(w);w.append(a,bar(href,titleOf(a)));
   });
 }
-window.RdiAct={print,send,decorate,bar,printRange};
+window.RdiAct={print,send,decorate,bar,printRange,view};
 })();
