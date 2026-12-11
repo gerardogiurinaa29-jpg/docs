@@ -1387,6 +1387,15 @@ $('bGal').onclick=()=>gal?leaveGal():enterGal();$('bSfide').onclick=openSfide;$(
 /* ---------- La piazza: ingresso, biglietteria, fontana ---------- */
 let scene3=null,pz=null,pzPick=[],pzCrowd=[],pzLight=null,pzWater=null,pzAmb=null;
 const NIGHT=(()=>{const h=new Date().getHours();return h<7||h>=18})();
+/* candelabro parigino Belle Époque: ghisa verde scuro, dorature, 3 globi */
+function parisLamp(x,z,arms){const l=new THREE.Group();l.position.set(x,0,z);const iron=new THREE.MeshStandardMaterial({color:lin('#1f2e26'),roughness:.45,metalness:.6}),gold=new THREE.MeshStandardMaterial({color:lin('#c9a24a'),roughness:.3,metalness:.9});
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.32,.45,.7,12),iron);base.position.y=.35;l.add(base);const ring=new THREE.Mesh(new THREE.TorusGeometry(.33,.04,6,16),gold);ring.rotation.x=Math.PI/2;ring.position.y=.72;l.add(ring);
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.13,3.6,10),iron);sh.position.y=2.5;l.add(sh);[1.4,2.6,3.6].forEach(y=>{const c=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,12),gold);c.rotation.x=Math.PI/2;c.position.y=y;l.add(c)});
+ const gm=new THREE.MeshBasicMaterial({color:lin('#ffe6b0'),toneMapped:false});const n=arms||3;
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const arm=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,6,12,Math.PI*.9),iron);arm.position.set(Math.cos(a)*.38,4.1,Math.sin(a)*.38);arm.rotation.y=-a;l.add(arm);
+  const g=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),gm);g.scale.y=1.25;g.position.set(Math.cos(a)*.76,4.32,Math.sin(a)*.76);l.add(g);const cap=new THREE.Mesh(new THREE.ConeGeometry(.12,.16,8),iron);cap.position.set(Math.cos(a)*.76,4.6,Math.sin(a)*.76);l.add(cap)}
+ const top=new THREE.Mesh(new THREE.SphereGeometry(.24,14,12),gm);top.scale.y=1.3;top.position.y=4.75;l.add(top);const fin=new THREE.Mesh(new THREE.ConeGeometry(.1,.35,8),gold);fin.position.y=5.15;l.add(fin);
+ if(NIGHT){const pl=new THREE.PointLight(lin('#ffd9a0'),.35,9,1.8);pl.position.y=4.3;l.add(pl)}return l}
 /* ---------- piazza: casa d'aste, studio legale, fiscalità, edicola d'arte, caffè ---------- */
 function pzPlaces(G){
  const M=(c,r,m,e)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:r??.7,metalness:m??0,emissive:e?lin(e):undefined});
@@ -1430,25 +1439,73 @@ function pzPlaces(G){
   [-6.2,6.2].forEach((x,q)=>{const tt=ctex(400,800,(g,W2,H2)=>{g.fillStyle=q?'#c98c0b':'#e2462c';g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.textAlign='center';g.font='800 46px Figtree';g.fillText(q?'MODA':'ARTE',W2/2,90);g.font='400 30px Figtree';g.fillText(q?'& DESIGN':'& CULTURA',W2/2,135);g.font='800 150px Figtree';g.fillText('30%',W2/2,380);g.font='600 32px Figtree';['si paga','con i Piero','+ digitale','incluso'].forEach((l,i)=>g.fillText(l,W2/2,470+i*58))});plane(tt,1.1,2.2,x,1.3,1.2,0,P,'press');box(1.2,.08,.5,dark,x,.04,1.2,0,P)});
   for(let k=0;k<2;k++){const st=new THREE.Group();st.position.set(-2.2+k*4.4,0,-2.4);const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.8,6),M('#f7f1e6'));cyl.position.y=.9;st.add(cyl);for(let i=0;i<6;i++){const cv=new THREE.Mesh(new THREE.PlaneGeometry(.42,.56),M(['#e2462c','#2747a8','#f2b230','#1d7a3e','#7b3fb8','#c98c0b'][(i+k)%6],.6));const a=i*Math.PI/3;cv.position.set(Math.sin(a)*.42,1.2,Math.cos(a)*.42);cv.rotation.y=a;st.add(cv)}P.add(st);pzCrowd.push({crown:st})}
   const IL=new THREE.PointLight(lin('#ffe8c0'),.9,14,1.6);IL.position.set(0,H-1,-D/2);P.add(IL)}
- /* 4. Caffè delle Arti: dehors con ombrelloni a est */
- {const P=new THREE.Group();P.position.set(29,0,10);P.rotation.y=-Math.PI/2;G.add(P);const W=14,D=8,H=8;
-  box(W,H,D,M('#e8d9bf',.8),0,H/2,-D/2,0,P);plane(winTex(true),W-2,3,0,5.6,.02,0,P);
-  const aw=ctex(512,128,(g,W2,H2)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#f7f1e6':'#1d7a3e';g.fillRect(i*32,0,32,H2)}});const a=new THREE.Mesh(new THREE.PlaneGeometry(W,2.2),new THREE.MeshStandardMaterial({map:aw,side:THREE.DoubleSide}));a.position.set(0,3.4,1);a.rotation.x=-.5;P.add(a);
-  plane(sign('CAFFÈ DELLE ARTI','INCONTRI · CAFFÈ · APERITIVO','#1d7a3e','#f7f1e6','#f2b230',6,1),6,1,0,4.9,.05,0,P,'cafe');
-  for(let k=0;k<6;k++){const t=new THREE.Group();t.position.set(-5+(k%3)*5,0,3.4+Math.floor(k/3)*3.6);const tb=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,20),M('#f7f1e6'));tb.position.y=.75;t.add(tb);const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.75,8),dark);st.position.y=.37;t.add(st);
-   const um=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,12,1,true),new THREE.MeshStandardMaterial({color:lin(k%2?'#f7f1e6':'#e2462c'),side:THREE.DoubleSide}));um.position.y=2.5;t.add(um);const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),dark);po.position.y=1.2;t.add(po);
-   [0,Math.PI].forEach((r,q)=>{const g=makeFigure(['#2747a8','#8c1c13','#c98c0b','#7b3fb8','#1c1915','#e2462c'][(k+q)%6],false);dress(g,[['glasses'],['beret'],['scarf'],[]][(k+q)%4]);g.position.set(Math.sin(r)*.85,0,Math.cos(r)*.85);g.rotation.y=r+Math.PI;g.scale.setScalar(.95);t.add(g);pzCrowd.push({g,idle:1,talk:1,ph:k*2+q})});P.add(t);tagAll(t,'cafe')}}
+ /* 4. Gran Caffè Liberty: palazzina in stile liberty a est, con dehors */
+ {const P=new THREE.Group();P.position.set(29,0,10);P.rotation.y=-Math.PI/2;G.add(P);const W=17,D=9,H=10;
+  const cream=M('#f3ead8',.7),iron=M('#2f5d4a',.45,.5),brass=M('#c9a24a',.3,.9);
+  box(W,H,D,cream,0,H/2,-D/2,0,P);box(W+.8,.6,D+.8,M('#e6d8bd'),0,H+.3,-D/2,0,P);
+  // fregio floreale liberty
+  const frieze=ctex(1024,128,(g,W2,H2)=>{g.fillStyle='#e8dcc2';g.fillRect(0,0,W2,H2);g.strokeStyle='#2f5d4a';g.lineWidth=5;for(let x=0;x<W2;x+=128){g.beginPath();g.moveTo(x,H2/2);g.bezierCurveTo(x+30,0,x+60,H2,x+64,H2/2);g.bezierCurveTo(x+70,0,x+100,H2,x+128,H2/2);g.stroke();g.fillStyle='#c9a24a';g.beginPath();g.arc(x+64,H2/2,10,0,7);g.fill();g.fillStyle='#b4563f';[[x+32,30],[x+96,98]].forEach(([a,b])=>{g.beginPath();g.ellipse(a,b,12,7,.6,0,7);g.fill()})}});
+  plane(frieze,W,1.1,0,H-.8,.02,0,P);
+  // tre grandi vetrate ad arco in ferro battuto
+  [-5.5,0,5.5].forEach(x=>{const gw=new THREE.Mesh(new THREE.PlaneGeometry(4,5),new THREE.MeshStandardMaterial({color:lin(NIGHT?'#ffd98a':'#cfe3e8'),emissive:lin(NIGHT?'#b8862e':'#000000'),roughness:.15,metalness:.2}));gw.position.set(x,3.1,.02);P.add(gw);
+   const ar=new THREE.Mesh(new THREE.CircleGeometry(2,24,0,Math.PI),gw.material);ar.position.set(x,5.6,.02);P.add(ar);
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(2,.09,8,32,Math.PI),iron);rim.position.set(x,5.6,.06);P.add(rim);[-2,2].forEach(dx=>box(.16,5,.16,iron,x+dx,3.1,.06,0,P));
+   for(let k=1;k<4;k++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2,6),iron);sp.position.set(x,5.6,.08);sp.rotation.z=Math.PI/2-k*Math.PI/4;sp.translateY(1);P.add(sp)}
+   box(4.2,.12,.18,brass,x,.6,.08,0,P)});
+  // pensilina di vetro con mensole in ferro
+  const mq=new THREE.Mesh(new THREE.BoxGeometry(W-1,.08,3.2),new THREE.MeshStandardMaterial({color:lin('#bcd8d0'),roughness:.1,metalness:.3,transparent:true,opacity:.6}));mq.position.set(0,6.4,1.5);mq.rotation.x=.12;P.add(mq);
+  for(let x=-7.5;x<=7.5;x+=2.5){const br=new THREE.Mesh(new THREE.TorusGeometry(1.2,.05,6,16,Math.PI/2),iron);br.position.set(x,5.2,0);br.rotation.y=Math.PI/2;P.add(br)}
+  const lt=ctex(1024,220,(g,W2,H2)=>{g.fillStyle='#2f5d4a';g.fillRect(0,0,W2,H2);g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(14,14,W2-28,H2-28);g.fillStyle='#f2d28a';g.textAlign='center';g.font='italic 400 96px Georgia';g.fillText('Gran Caffè Liberty',W2/2,122);g.font='700 30px Figtree';g.fillText('CAFFETTERIA · PASTICCERIA · APERITIVO · DAL 1902',W2/2,182)});
+  plane(lt,8.5,1.8,0,7.6,.05,0,P,'cafe');
+  // lampioni liberty a pastorale
+  [-8,8].forEach(x=>{const l=new THREE.Group();l.position.set(x,0,4.5);const po=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,4.2,10),iron);po.position.y=2.1;l.add(po);const hk=new THREE.Mesh(new THREE.TorusGeometry(.45,.05,6,16,Math.PI),iron);hk.position.set(.45,4.2,0);l.add(hk);const gl=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),new THREE.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false}));gl.position.set(.9,3.85,0);l.add(gl);P.add(l)});
+  // dehors: tavolini in marmo e sedie bistrot
+  const marble=M('#f7f4ee',.25),chairM=M('#2b211a',.5);
+  for(let k=0;k<12;k++){const t=new THREE.Group();t.position.set(-6.6+(k%4)*4.4,0,3+Math.floor(k/4)*2.9);const tb=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.05,24),marble);tb.position.y=.75;t.add(tb);const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.12,.75,8),iron);st.position.y=.37;t.add(st);
+   const cup=new THREE.Mesh(new THREE.CylinderGeometry(.05,.04,.08,10),M('#ffffff',.3));cup.position.set(.15,.81,0);t.add(cup);
+   [0,Math.PI].forEach((r,q)=>{const ch=new THREE.Group();ch.position.set(Math.sin(r)*.8,0,Math.cos(r)*.8);ch.rotation.y=r;const se=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.04,14),chairM);se.position.y=.46;ch.add(se);const bk=new THREE.Mesh(new THREE.TorusGeometry(.2,.025,6,14,Math.PI),chairM);bk.position.set(0,.68,.2);ch.add(bk);t.add(ch);
+    if((k+q)%3!==2){const g=makeFigure(['#2747a8','#8c1c13','#c98c0b','#7b3fb8','#1c1915','#e2462c','#1d7a3e'][(k*2+q)%7],false);dress(g,[['glasses'],['beret'],['scarf'],[],['bag']][(k+q)%5]);g.position.set(Math.sin(r)*.78,0,Math.cos(r)*.78);g.rotation.y=r+Math.PI;g.scale.setScalar(.92);t.add(g);pzCrowd.push({g,idle:1,talk:1,ph:k*2+q})}});
+   P.add(t);tagAll(t,'cafe')}
+  // cameriere con il vassoio
+  {const w=makeFigure('#f7f1e6',false);dress(w,[]);w.position.set(-2,0,5.6);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.03,16),brass);tr.position.set(.35,1.5,.2);w.add(tr);P.add(w);pzCrowd.push({g:w,idle:1,ph:3})}}
+ /* persone con il cane al guinzaglio e qualcuno con il gatto in braccio */
+ const makeDog=(col,sz)=>{const d=new THREE.Group(),m=M(col,.8),k=sz||1;const b=new THREE.Mesh(new THREE.SphereGeometry(.2*k,12,10),m);b.scale.set(.85,.8,1.6);b.position.y=.42*k;d.add(b);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.15*k,12,10),m);h.position.set(0,.6*k,.36*k);d.add(h);const sn=new THREE.Mesh(new THREE.BoxGeometry(.1*k,.08*k,.14*k),m);sn.position.set(0,.56*k,.5*k);d.add(sn);
+  [-1,1].forEach(e=>{const ear=new THREE.Mesh(new THREE.BoxGeometry(.06*k,.14*k,.08*k),M('#3a2a1e',.8));ear.position.set(e*.1*k,.68*k,.32*k);ear.rotation.z=e*.4;d.add(ear)});
+  [[-.09,.2],[.09,.2],[-.09,-.2],[.09,-.2]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.035*k,.035*k,.32*k,6),m);l.position.set(x*k,.16*k,z*k);d.add(l)});
+  const tl=new THREE.Mesh(new THREE.CylinderGeometry(.02*k,.03*k,.25*k,6),m);tl.position.set(0,.55*k,-.38*k);tl.rotation.x=-.8;d.add(tl);d.userData.tail=tl;return d};
+ const makeCat=col=>{const c=new THREE.Group(),m=M(col,.8);const b=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),m);b.scale.set(1,.8,1.3);c.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),m);h.position.set(0,.1,.16);c.add(h);
+  [-1,1].forEach(e=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(.03,.06,4),m);ear.position.set(e*.05,.19,.16);c.add(ear)});const tl=new THREE.Mesh(new THREE.CylinderGeometry(.015,.02,.28,6),m);tl.position.set(.12,-.02,-.12);tl.rotation.z=1.1;c.add(tl);return c};
+ const walkers=[['#8c1c13','#c98c0b',1],['#2747a8','#1c1915',.8],['#1d7a3e','#f7f1e6',.7],['#7b3fb8','#a0703a',1.1],['#1c1915','#d9c3a0',.9],['#e2462c','#5a4330',.75]];
+ walkers.forEach(([pc,dc,ds],k)=>{const g=makeFigure(pc,false);dress(g,[['scarf'],['beret'],['glasses'],[],['bag'],['glasses','scarf']][k]);const dg=makeDog(dc,ds);dg.position.set(.55,0,.75);g.add(dg);
+  const ls=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.05,4),M('#c0392b',.6));ls.position.set(.42,.75,.4);ls.rotation.x=.95;ls.rotation.z=-.3;g.add(ls);G.add(g);
+  const u={g,stroll:1,a:k/walkers.length*Math.PI*2,rx:12+k%3*2.2,rz:5+k%2*1.5,v:(k%2?-1:1)*(.05+Math.random()*.02),ph:k*1.3,dog:dg};g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);pzCrowd.push(u)});
+ [[-8,15,'#f2b230'],[13,2,'#3a3a3a'],[-14,-4,'#f7f1e6']].forEach(([x,z,cc],k)=>{const g=makeFigure(['#7b3fb8','#2747a8','#e2462c'][k],false);dress(g,[['glasses'],['scarf'],['beret']][k]);const ct=makeCat(cc);ct.position.set(0,1.02,.26);g.add(ct);g.position.set(x,0,z);g.rotation.y=k*1.7;G.add(g);pzCrowd.push({g,idle:1,talk:1,ph:k+40})});
+ /* candelabri Belle Époque lungo la piazza */
+ [[-14,-8],[14,-8],[-14,4],[14,4],[-14,16],[14,16],[-6,20],[6,20]].forEach(([x,z])=>G.add(parisLamp(x,z,4)));
+ /* grande scultura contemporanea che ruota */
+ {const S2=new THREE.Group();S2.position.set(10,0,4);G.add(S2);
+  const pl=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.3,.6,40),new THREE.MeshStandardMaterial({color:lin('#1c1915'),roughness:.3,metalness:.4}));pl.position.y=.3;S2.add(pl);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(2.12,.05,8,64),new THREE.MeshStandardMaterial({color:lin('#c9a24a'),metalness:.9,roughness:.3}));rim.rotation.x=Math.PI/2;rim.position.y=.6;S2.add(rim);
+  const rot=new THREE.Group();rot.position.y=.6;S2.add(rot);const steel=new THREE.MeshStandardMaterial({color:lin('#dfe3e8'),metalness:1,roughness:.12,envMapIntensity:1.2});
+  const knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.25,.32,160,20,2,3),steel);knot.position.y=3.2;rot.add(knot);
+  [['#e2462c',1.9,.3],['#2747a8',2.3,1.1],['#f2b230',2.7,2.0]].forEach(([c,r,tl])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.07,10,80),new THREE.MeshStandardMaterial({color:lin(c),metalness:.6,roughness:.25}));t.position.y=3.2;t.rotation.set(tl,tl*.7,0);rot.add(t)});
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.6,10),steel);stem.position.y=.8;rot.add(stem);
+  const sp=new THREE.SpotLight(lin('#fff1dc'),NIGHT?1.4:.6,16,.5,.5,1.2);sp.position.set(10,9,9);sp.target=knot;G.add(sp);
+  const lab=ctex(768,128,(g,W,H)=>{g.fillStyle='#fffbf4';g.fillRect(0,0,W,H);g.fillStyle='#c9a24a';g.fillRect(0,0,W,8);g.fillStyle='#1c1915';g.font='400 52px Questrial';g.fillText('Orbite',24,72);g.fillStyle='#5e554a';g.font='600 26px Figtree';g.fillText(T('ACCIAIO E SMALTI · SCULTURA CINETICA'),24,112)});
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.24),new THREE.MeshBasicMaterial({map:lab}));lb.position.set(0,.45,2.33);S2.add(lb);
+  pzCrowd.push({crown:rot})}
  /* viali lastricati verso gli edifici */
  {const pm=new THREE.MeshStandardMaterial({color:lin('#a8936f'),roughness:.85});[[-1,-9,5],[-1,6,3.2],[-1,14,3.2],[1,-8,5],[1,10,5]].forEach(([sd,z,w])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(12,w),pm);m.rotation.x=-Math.PI/2;m.position.set(sd*19,.015,z);G.add(m)})}
  /* arredo: filari di alberi, lampioni, aiuole e lanterne */
  const trunk=M('#5a4330',.9),leaf=M(NIGHT?'#2f4a2a':'#4f7a3a',.85);
  for(const z of [-24,-20,0.5,19.5,23]){[-22,22].forEach(x=>{const t=new THREE.Group();t.position.set(x,0,z);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2.4,8),trunk);tr.position.y=1.2;t.add(tr);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),leaf);c.position.y=3;c.scale.y=1.1;t.add(c);const bed=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.3,16),M('#d8ccb5'));bed.position.y=.15;t.add(bed);G.add(t)});
-  [-20,20].forEach(x=>{const l=new THREE.Group();l.position.set(x,0,z);const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,4,8),dark);p.position.y=2;l.add(p);const b=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false}));b.position.y=4.1;l.add(b);G.add(l)})}
+  [-20,20].forEach(x=>G.add(parisLamp(x,z)))}
  // fili di lanterne sopra la piazza
- for(let z=-14;z<=14;z+=7){const n=24;for(let i=0;i<n;i++){const x=-20+i*40/(n-1),y=6.2-Math.sin(i/(n-1)*Math.PI)*1.2;const b=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:lin(['#ffd98a','#e2462c','#5ec8e5','#f2b230'][i%4]),toneMapped:false}));b.position.set(x,y,z);G.add(b)}}
+ for(let z=-14;z<=14;z+=7){const n=24;for(let i=0;i<n;i++){const x=-20+i*40/(n-1),y=8-Math.sin(i/(n-1)*Math.PI)*1.2;const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:lin(['#ffd98a','#e2462c','#5ec8e5','#f2b230'][i%4]),toneMapped:false}));b.position.set(x,y,z);G.add(b)}}
  // segnaletica al centro della piazza
  const sg=new THREE.Group();sg.position.set(-6,0,9);const po=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.2,8),dark);po.position.y=1.6;sg.add(po);
- [["← RE D'ITALIA ART AUCTION",-1,2.9],['← STUDIO LEGALE · FISCALITÀ',-1,2.45],['ART PRESS · CAFFÈ →',1,2.0]].forEach(([t,dir,y])=>{const tx=ctex(512,72,(g,W,H)=>{g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H);g.fillStyle='#f7f1e6';g.font='700 30px Figtree';g.textAlign='center';g.fillText(t,W/2,48)});const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.34),new THREE.MeshBasicMaterial({map:tx,toneMapped:false,side:THREE.DoubleSide}));m.position.set(dir*.6,y,0);sg.add(m)});G.add(sg);
+ [["← RE D'ITALIA ART AUCTION",-1,2.9],['← STUDIO LEGALE · FISCALITÀ',-1,2.45],['ART PRESS · GRAN CAFFÈ LIBERTY →',1,2.0]].forEach(([t,dir,y])=>{const tx=ctex(512,72,(g,W,H)=>{g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H);g.fillStyle='#f7f1e6';g.font='700 30px Figtree';g.textAlign='center';g.fillText(t,W/2,48)});const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.34),new THREE.MeshBasicMaterial({map:tx,toneMapped:false,side:THREE.DoubleSide}));m.position.set(dir*.6,y,0);sg.add(m)});G.add(sg);
 }
 /* ---------- Asta Lampo: il gioco della casa d'aste ---------- */
 function openGames(){openModal(`<div class="label">${T('GIOCHI DEL MUSEO')}</div><h2 style="font-size:30px;margin:6px 0">${T('Scegli il tuo gioco')}</h2>
@@ -1498,7 +1555,7 @@ function openPzPlace(k){const C=`<p class="meta">${T("Contatti: M&M Re d'Italia 
   press:[T('EDICOLA E LIBRERIA D\'ARTE'),'Art Press',T('Riviste, periodici e cataloghi d\'arte: sfogliali qui, comprali online e scaricali in digitale.'),[T('Paga con i Piero fino al 30% del prezzo della rivista cartacea'),T('Ogni numero acquistato si scarica subito anche in versione digitale'),T('Abbonamenti annuali con condizioni riservate ai visitatori del museo'),T('Cataloghi e monografie dei grandi editori d\'arte')],`<div class="sec"><h3>${T('Riviste: convenzioni in arrivo')}</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${[['Arte','arte'],['Art e Dossier','arte'],['Il Giornale dell\'Arte','arte'],['Flash Art','arte'],['Vogue Italia','moda'],['Elle Decor','moda e design'],['AD Architectural Digest','design'],['Focus','scienza'],['Archeo','archeologia'],['Internazionale','attualità']].map(([n,k])=>`<div style="background:var(--card);border-radius:10px;padding:8px 10px;border-left:4px solid ${k==='arte'?'#e2462c':k.startsWith('moda')?'#c98c0b':'#2747a8'}"><b>${n}</b><br><span class="meta">${T(k)}</span></div>`).join('')}</div></div>
  <div class="sec"><h3>${T('Cataloghi e libri d\'arte')}</h3><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${['Skira','Silvana Editoriale','Electa','Marsilio Arte','Taschen','Phaidon'].map(n=>`<div style="background:var(--card);border-radius:10px;padding:8px 10px;border-left:4px solid #1c1915"><b>${n}</b><br><span class="meta">${T('cataloghi di mostre e monografie')}</span></div>`).join('')}</div></div>
  <button class="pri" id="pzSub" style="margin-top:10px">${T('Avvisami quando partono gli abbonamenti')}</button>`,T('Le convenzioni con gli editori sono in via di definizione: titoli e condizioni saranno confermati alla firma degli accordi.')],
-  cafe:[T('CAFFÈ'),T('Caffè delle Arti'),T('Il punto d\'incontro della piazza: un caffè, due chiacchiere con gli artisti e gli altri visitatori.'),[T('Incontri con gli artisti ogni settimana'),T('Aperitivo prima dei vernissage'),T('Tavoli per gli appuntamenti con gli art dealer')],'','']};
+  cafe:[T('CAFFÈ STORICO'),'Gran Caffè Liberty',T('Il grande caffè in stile liberty della piazza: vetrate in ferro battuto, tavolini in marmo e il dehors per incontrare artisti, collezionisti e gli altri visitatori.'),[T('Incontri con gli artisti ogni settimana'),T('Aperitivo prima dei vernissage'),T('Tavoli per gli appuntamenti con gli art dealer')],'','']};
  const d=P[k];if(!d)return;openSheet(`<div class="label">${esc(d[0])}</div><h2 style="font-size:30px;margin:6px 0">${esc(d[1])}</h2><p>${esc(d[2])}</p><ul style="padding-left:18px">${d[3].map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>${d[4]}${d[5]?`<p class="demo">${esc(d[5])}</p>`:''}${k!=='cafe'?C:''}`);
  {const g=$('pzAsta');if(g)g.onclick=()=>openAsta()}const b=$('pzSub');if(b)b.onclick=()=>{S.subArte=1;store.set();toast(T('Fatto: ti avvisiamo quando l\'abbonamento è attivo'));if(S.reg&&!S.subArteP){S.subArteP=1;earn(1,T('interesse abbonamento'))}}}
 function buildPz(){
@@ -1622,7 +1679,7 @@ function buildPz(){
  for(let k=0;k<64;k++){const g=fig(k+30);const u={g,stroll:1,a:Math.random()*Math.PI*2,rx:18+Math.random()*3,rz:7+Math.random()*1.5,v:(Math.random()<.5?-1:1)*(.04+Math.random()*.04),ph:k};g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);pzCrowd.push(u)}
  for(let k=0;k<22;k++){const g=fig(k+100);pzCrowd.push({g,lane:1,x:(k%2?1:-1)*(.5+Math.random()*.9),z:-18+Math.random()*34,v:(k%3?-1:1)*(1+Math.random()*.6),ph:k})}
 }
-function pzBlocked(x,z){const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-2.65,-12.1,.35],[2.65,-12.1,.35],[-2.65,-14.7,.35],[2.65,-14.7,.35],[-2.65,-17.3,.35],[2.65,-17.3,.35],[-4.2,-11,.45],[4.2,-11,.45],[-4.6,-13.5,1],[4.6,-13.5,1],[-4.6,-18,1],[4.6,-18,1],[-11,-16,.4],[11,-16,.4],[-13.5,-16,.4],[13.5,-16,.4]];if(XMAS)C.push([4.4,2,2.7]);
+function pzBlocked(x,z){const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-2.65,-12.1,.35],[2.65,-12.1,.35],[-2.65,-14.7,.35],[2.65,-14.7,.35],[-2.65,-17.3,.35],[2.65,-17.3,.35],[-4.2,-11,.45],[4.2,-11,.45],[-4.6,-13.5,1],[4.6,-13.5,1],[-4.6,-18,1],[4.6,-18,1],[-11,-16,.4],[11,-16,.4],[-13.5,-16,.4],[13.5,-16,.4]];if(XMAS)C.push([4.4,2,2.7]);C.push([10,4,2.2],[-14,-8,.4],[14,-8,.4],[-14,4,.4],[14,4,.4],[-14,16,.4],[14,16,.4],[-6,20,.4],[6,20,.4]);
  if(C.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+.35))return true;
  {const dx=x-7,dz=z+11,c=Math.cos(-.5),s2=Math.sin(-.5),lx=dx*c-dz*s2,lz=dx*s2+dz*c;if(Math.abs(lx)<2.4&&Math.abs(lz)<1.5)return true}
  if(Math.abs(Math.abs(x)-1.75)<.25&&z<-8.2&&z>-18.5)return true;
@@ -1644,11 +1701,11 @@ function pzTick(dt,T2,t){
   if(u.clerk){u.clerk.rotation.y=Math.sin(T2*.6)*.4;return}
   const g=u.g,b=g.userData.body;
   if(u.idle){b.position.y=Math.max(0,Math.sin(T2*1.1+u.ph))*.015;if(u.talk)g.userData.head.rotation.y=Math.sin(T2*.9+u.ph)*.45}
-  else if(u.stroll){u.a+=u.v*dt;g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);g.rotation.y=Math.atan2(-Math.sin(u.a)*u.rx*Math.sign(u.v),Math.cos(u.a)*u.rz*Math.sign(u.v));b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}
+  else if(u.stroll){if(u.dog){u.dog.userData.tail.rotation.z=Math.sin(T2*10+u.ph)*.5;u.dog.position.y=Math.abs(Math.sin(T2*10+u.ph))*.03}u.a+=u.v*dt;g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);g.rotation.y=Math.atan2(-Math.sin(u.a)*u.rx*Math.sign(u.v),Math.cos(u.a)*u.rz*Math.sign(u.v));b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}
   else if(u.lane){u.z+=u.v*dt;if(u.z<-18.5){u.z=16;}if(u.z>16.5){u.z=-18}g.position.set(u.x,0,u.z);g.visible=u.z>-18.2;g.rotation.y=u.v>0?0:Math.PI;b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}});
  // vicino a cosa?
  let near=null;{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'tax':'legal';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
- const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Caffè delle Arti')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
+ const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Gran Caffè Liberty')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
  pzSkyTick(dt,T2);renderer.render(scene3,camera)}
 /* suono della piazza: fontana, uccelli o grilli */
 function pzMusic(){if(!pz||MU.style||S.musOff||pzMusic.done)return;pzMusic.done=1;MU.auto=true;muPlay('mediterraneo');muLabel();setTimeout(()=>toast(T('Musica di benvenuto: tocca «Musica» per cambiarla o spegnerla')),600)}
