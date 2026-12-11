@@ -158,7 +158,7 @@ body:has(#modal.open) #cmp{display:none}
   <button id="back" aria-label="Scendi la rampa">◀</button>
   <button id="fwd" aria-label="Sali la rampa">▶</button>
   <div class="floors" id="floors"></div>
-  <button id="view" class="pill">Vista atrio</button><button class="pill" id="bExitPz" style="background:#e2462c;color:#fff;border-color:#e2462c;font-weight:800">Esci in piazza</button><button class="pill pzq" data-pq="auction">Casa d'aste</button><button class="pill pzq" data-pq="legal">Uffici legali arte</button><button class="pill pzq" data-pq="tax">Fiscalità arte</button><button class="pill pzq" data-pq="press">Riviste arte</button>
+  <button id="view" class="pill">Vista atrio</button><button class="pill" id="bVid" style="background:#0f1a2b;color:#f2d28a;border-color:#c9a24a;font-weight:800">Video Re d'Italia Art</button><button class="pill" id="bExitPz" style="background:#e2462c;color:#fff;border-color:#e2462c;font-weight:800">Esci in piazza</button><button class="pill pzq" data-pq="auction">Casa d'aste</button><button class="pill pzq" data-pq="legal">Uffici legali arte</button><button class="pill pzq" data-pq="tax">Fiscalità arte</button><button class="pill pzq" data-pq="press">Riviste arte</button>
   <button class="pill" id="bGal" style="background:#1c1915;color:#f7f1e6;border-color:#1c1915;font-weight:800">Galleria Eventi</button>
   <button class="pill" id="bMW" style="background:#0f1a2b;color:#fff;border-color:#0f1a2b;font-weight:800">AA29 Art Project</button>
   <button class="pill" id="bAA" style="font-weight:800">Artisti</button>
@@ -1594,8 +1594,59 @@ function cmpUpd(){const n=$('cmpN');if(n)n.style.transform=`rotate(${-LOOKY}rad)
  P.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{P.setPointerCapture(pid)}catch(_){}sx=e.clientX;sy=e.clientY;y0=LOOKY;p0=LOOKP;P.classList.add('on');const t=performance.now();if(t-lastTap<320){LOOKY=0;LOOKP=0;cmpUpd();toast(T('Vista ripristinata'))}lastTap=t});
  P.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;LOOKY=y0-dx*.016;LOOKP=Math.max(-.35,Math.min(.9,p0-dy*.01));const l=Math.min(1,Math.hypot(dx,dy)/40);K.style.transform=`translate(${dx/Math.max(1,Math.hypot(dx,dy))*l*30}px,${dy/Math.max(1,Math.hypot(dx,dy))*l*30}px)`;cmpUpd()});
  const end=e=>{if(e.pointerId!==pid)return;pid=null;K.style.transform='';P.classList.remove('on')};['pointerup','pointercancel','lostpointercapture'].forEach(t=>P.addEventListener(t,end));P.addEventListener('contextmenu',e=>e.preventDefault())})();
+$('bVid').onclick=()=>openVideoRoom();
 $('bExitPz').onclick=()=>{try{if(lift&&typeof endLift==='function')endLift()}catch(e){}closeModal();if(sheetOpen)$('sx').click();const f=$('fade');f.classList.add('on');setTimeout(()=>{enterPz();setTimeout(()=>f.classList.remove('on'),300)},700)};
 document.querySelectorAll('.pzq').forEach(b=>b.onclick=()=>goPlace(b.dataset.pq));
+/* ---------- Sala Video Re d'Italia Art: padiglione circolare con 6 schermi ---------- */
+const VR={c:[0,29],R:5,list:[
+ {t:"Marco Giordano racconta Re d'Italia Art",d:'Il presidente · 0:54',u:'../../rete-clz/depliant/v/marco.mp4',p:'vid/marco.jpg'},
+ {t:"Donazione alla Nave Scuola Amerigo Vespucci",d:"Il presidente Marco Giordano consegna al Comandante Luigi Romagnoli l'opera «Santa Barbara» di Paola Ruggiero",fb:'https://www.facebook.com/reditaliaart/videos/643906583858592/'},
+ {t:"13 anni di Re d'Italia Art",d:'Il video istituzionale · 10 min',u:'vid/rdi13.mp4',p:'vid/rdi13.jpg'},
+ {t:"Gran Premio Re d'Italia Art",d:'Il video di lancio · 1:08',u:'vid/granpremio.mp4',p:'vid/granpremio.jpg'},
+ {t:"Re d'ItalIA Art Virtual Museum",d:'La visita al museo · 5:51',u:'../../rete-clz/depliant/v/museo.mp4',p:'vid/museo.jpg'},
+ {t:'I-Piero, la piattaforma',d:'Il progetto completo · 8 min',u:'../../rete-clz/v/ipiero-investitori.mp4',p:'vid/ipiero.jpg'}],scr:[],vid:null,cur:-1};
+function buildVideoRoom(G){
+ const [cx,cz]=VR.c,R=VR.R,H=4.6,P=new THREE.Group();P.position.set(cx,0,cz);G.add(P);
+ const door=Math.PI*.28,cream=new THREE.MeshStandardMaterial({color:lin('#f3ead8'),roughness:.8,side:THREE.DoubleSide}),gold=new THREE.MeshStandardMaterial({color:lin('#c9a24a'),metalness:.9,roughness:.3}),navy=new THREE.MeshStandardMaterial({color:lin('#0f1a2b'),roughness:.4});
+ // muro circolare con ingresso verso nord (-z)
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,64,1,true,Math.PI+door/2,Math.PI*2-door),cream);w.position.y=H/2;P.add(w);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(R,64),new THREE.MeshStandardMaterial({color:lin('#1c1915'),roughness:.6}));fl.rotation.x=-Math.PI/2;fl.position.y=.02;P.add(fl);
+ const rug=new THREE.Mesh(new THREE.RingGeometry(1.4,2.6,64),new THREE.MeshStandardMaterial({color:lin('#8c1c13'),roughness:.9}));rug.rotation.x=-Math.PI/2;rug.position.y=.03;P.add(rug);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(R+.15,48,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:lin('#0f1a2b'),roughness:.5,side:THREE.DoubleSide}));dome.scale.y=.45;dome.position.y=H;P.add(dome);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(R+.1,.12,8,80),gold);rim.rotation.x=Math.PI/2;rim.position.y=H;P.add(rim);
+ for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const st=new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:lin('#ffe6b0'),toneMapped:false}));st.position.set(Math.cos(a)*(1.5+(i%3)),H+.4+Math.random()*.9,Math.sin(a)*(1.5+(i%3)));P.add(st)}
+ // insegna sull'ingresso
+ const sg=ctex(1024,200,(g,W,H2)=>{g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H2);g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(10,10,W-20,H2-20);g.fillStyle='#f2d28a';g.textAlign='center';g.font='400 78px Questrial';g.fillText("VIDEO RE D'ITALIA ART",W/2,112);g.font='700 28px Figtree';g.fillText('SALA VIDEO · 6 SCHERMI',W/2,165)});
+ const sm=new THREE.Mesh(new THREE.PlaneGeometry(4.4,.86),new THREE.MeshBasicMaterial({map:sg,toneMapped:false,side:THREE.DoubleSide}));sm.position.set(0,H+.7,-R-.05);sm.rotation.y=Math.PI;sm.userData={pz:'vroom'};pzPick.push(sm);P.add(sm);
+ [-1,1].forEach(e=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,H,16),gold);const a=-Math.PI/2+e*door/2;c.position.set(Math.cos(a)*R,H/2,Math.sin(a)*R);P.add(c)});
+ // 6 schermi verso l'interno
+ for(let i=0;i<6;i++){const a=-Math.PI/2+door/2+(i+.5)*(Math.PI*2-door)/6;const x=Math.cos(a)*(R-.2),z=Math.sin(a)*(R-.2);
+  const v=VR.list[i];const tex=v.p?new THREE.TextureLoader().load(v.p):ctex(640,360,(g,W,H2)=>{g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H2);g.fillStyle='#c9a24a';g.fillRect(0,H2-10,W,10);g.fillStyle='#f2d28a';g.textAlign='center';g.font='400 40px Questrial';g.fillText('NAVE SCUOLA',W/2,120);g.fillText('AMERIGO VESPUCCI',W/2,170);g.fillStyle='#f7f1e6';g.font='600 22px Figtree';g.fillText("Marco Giordano consegna «Santa Barbara»",W/2,230);g.fillText('di Paola Ruggiero al Comandante',W/2,262);g.fillStyle='#5ec8e5';g.fillText('▶ tocca per guardare il video',W/2,316)});
+  if(tex.encoding!==undefined)tex.encoding=THREE.sRGBEncoding;
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.5,.08),navy);fr.position.set(x,2.1,z);fr.lookAt(0,2.1,0);P.add(fr);
+  const m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});const sc=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.3),m);sc.position.set(Math.cos(a)*(R-.26),2.1,Math.sin(a)*(R-.26));sc.lookAt(0,2.1,0);sc.userData={pz:'vid'+i};pzPick.push(sc);P.add(sc);
+  const lb=ctex(768,96,(g,W,H2)=>{g.fillStyle='#fffbf4';g.fillRect(0,0,W,H2);g.fillStyle='#c9a24a';g.fillRect(0,0,8,H2);g.fillStyle='#1c1915';g.font='700 34px Figtree';let t=v.t;while(g.measureText(t).width>W-40)t=t.slice(0,-2);g.fillText(t,24,60)});
+  const L=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.24),new THREE.MeshBasicMaterial({map:lb}));L.position.set(Math.cos(a)*(R-.28),1.12,Math.sin(a)*(R-.28));L.lookAt(0,1.12,0);P.add(L);
+  VR.scr.push({m,tex,a})}
+ // panca circolare centrale e luci
+ const bench=new THREE.Mesh(new THREE.TorusGeometry(1.0,.1,8,40),new THREE.MeshStandardMaterial({color:lin('#c9a24a'),roughness:.5}));bench.rotation.x=Math.PI/2;bench.position.y=.12;P.add(bench);
+ const L1=new THREE.PointLight(lin('#ffe6c0'),.8,10,1.6);L1.position.set(0,H-.6,0);P.add(L1);
+}
+function vrPlay(i){const v=VR.list[i];if(!v)return;
+ if(v.fb){openModal(`<div class="label">VIDEO RE D'ITALIA ART</div><h2 style="font-size:26px;margin:6px 0">${esc(v.t)}</h2><p>${esc(v.d)}</p><a class="pill pri" style="display:inline-block;text-decoration:none;margin-top:8px" href="${v.fb}" target="_blank" rel="noopener">▶ ${T('Guarda il video su Facebook')}</a><p class="meta">${T("Il video è pubblicato sulla pagina Facebook di Re d'Italia Art.")}</p><button data-close style="margin-top:12px">${T('Chiudi')}</button>`);return}
+ if(!VR.vid){VR.vid=document.createElement('video');VR.vid.playsInline=true;VR.vid.setAttribute('playsinline','');VR.vid.crossOrigin='anonymous';VR.vid.loop=true;VR.vt=new THREE.VideoTexture(VR.vid);VR.vt.encoding=THREE.sRGBEncoding}
+ VR.scr.forEach((s,k)=>{s.m.map=s.tex;s.m.needsUpdate=true});
+ if(VR.cur===i&&!VR.vid.paused){VR.vid.pause();VR.cur=-1;toast(T('Video in pausa'));return}
+ try{MU.style&&muPlay(null)}catch(e){}try{pzSound(false)}catch(e){}
+ VR.vid.src=v.u;VR.vid.muted=false;const pr=VR.vid.play();if(pr&&pr.catch)pr.catch(()=>{VR.vid.muted=true;VR.vid.play().catch(()=>{})});
+ VR.scr[i].m.map=VR.vt;VR.scr[i].m.needsUpdate=true;VR.cur=i;
+ if(pz&&Math.hypot(pz.x-VR.c[0],pz.z-VR.c[1])<VR.R+2){const sa=VR.scr[i].a,dx=Math.cos(sa),dz=Math.sin(sa);pz.x=VR.c[0]-dx*2;pz.z=VR.c[1]-dz*2;pz.h=Math.atan2(dx,dz);camInit=false}
+ toast('▶ '+v.t+' · '+T('tocca di nuovo lo schermo per mettere in pausa'))}
+function vrStop(){if(VR.vid){VR.vid.pause()}VR.cur=-1;VR.scr.forEach(s=>{s.m.map=s.tex;s.m.needsUpdate=true})}
+function openVideoRoom(){const go=()=>{pz.x=0;pz.z=VR.c[1]-3;pz.h=0;pz.intro=0;focus=null;overview=false;camInit=false;
+  setTimeout(()=>openModal(`<div class="label">SALA VIDEO</div><h2 style="font-size:28px;margin:6px 0">${T("Video Re d'Italia Art")}</h2><p class="meta">${T('Sei nella sala video circolare: tocca uno schermo per farlo partire, oppure scegli qui.')}</p>${VR.list.map((v,i)=>`<div class="item"><div><b>${esc(v.t)}</b><br><span class="meta">${esc(v.d)}</span></div><button class="pill pri" data-vr="${i}">▶</button></div>`).join('')}<button data-close style="margin-top:12px">${T('Chiudi')}</button>`),700)};
+ if(!pz){enterPz();setTimeout(go,700)}else go()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!b)return;closeModal();vrPlay(+b.dataset.vr)});
 function openPzPlace(k){const C=`<p class="meta">${T("Contatti: M&M Re d'Italia Art · tel. 089 301397 · info@reditaliaart.com")}</p>`;
  const ask=(lab,subj)=>`<a class="pill pri" style="display:inline-block;margin-top:10px;text-decoration:none" href="mailto:info@reditaliaart.com?subject=${encodeURIComponent(subj)}">${lab}</a>`;
  const P={
@@ -1723,28 +1774,28 @@ function buildPz(){
  [[-14,10],[12,12],[-6,14],[14,-2],[-15,-10],[6,6],[-11,4],[17,6],[-18,2],[9,-8],[-3,8],[19,13],[-20,14],[4,16]].forEach(([cx,cz],gi)=>{const n=3+gi%2;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,g=fig(gi*4+k);g.position.set(cx+Math.cos(a)*.9,0,cz+Math.sin(a)*.9);g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));pzCrowd.push({g,idle:1,talk:1,ph:gi+k})}});
  // persone attorno alla fontana
  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,g=fig(k+20);g.position.set(fx+Math.cos(a)*5,0,fz+Math.sin(a)*5);g.rotation.y=Math.atan2(fx-g.position.x,fz-g.position.z);pzCrowd.push({g,idle:1,ph:k*1.7})}
- pzDecor(G);pzPlaces(G);
+ pzDecor(G);pzPlaces(G);buildVideoRoom(G);
  if(XMAS){const t=xmasTree(7);t.position.set(4.4,0,2);G.add(t);}
  // passanti che entrano ed escono dal museo
  for(let k=0;k<64;k++){const g=fig(k+30);const u={g,stroll:1,a:Math.random()*Math.PI*2,rx:18+Math.random()*3,rz:7+Math.random()*1.5,v:(Math.random()<.5?-1:1)*(.04+Math.random()*.04),ph:k};g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);pzCrowd.push(u)}
  for(let k=0;k<22;k++){const g=fig(k+100);pzCrowd.push({g,lane:1,x:(k%2?1:-1)*(.5+Math.random()*.9),z:-18+Math.random()*34,v:(k%3?-1:1)*(1+Math.random()*.6),ph:k})}
 }
 let PZC=[];
-function pzBlocked(x,z){if(PZC.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+.3))return true;{const dx=(x-11)/4.6,dz=(z-18)/2.6;if(dx*dx+dz*dz<1&&Math.abs(z-18)>.7)return true}const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-2.65,-12.1,.35],[2.65,-12.1,.35],[-2.65,-14.7,.35],[2.65,-14.7,.35],[-2.65,-17.3,.35],[2.65,-17.3,.35],[-4.2,-11,.45],[4.2,-11,.45],[-4.6,-13.5,1],[4.6,-13.5,1],[-4.6,-18,1],[4.6,-18,1],[-11,-16,.4],[11,-16,.4],[-13.5,-16,.4],[13.5,-16,.4]];if(XMAS)C.push([4.4,2,2.7]);C.push([10,4,2.2],[-14,-8,.4],[14,-8,.4],[-14,4,.4],[14,4,.4],[-14,16,.4],[14,16,.4],[-6,20,.4],[6,20,.4]);
+function pzBlocked(x,z){{const dx=x-VR.c[0],dz=z-VR.c[1],r=Math.hypot(dx,dz);if(r>VR.R-.6&&r<VR.R+.5&&!(dz<0&&Math.abs(dx)<1.3))return true;if(r<1.6)return true}if(PZC.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+.3))return true;{const dx=(x-11)/4.6,dz=(z-18)/2.6;if(dx*dx+dz*dz<1&&Math.abs(z-18)>.7)return true}const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-2.65,-12.1,.35],[2.65,-12.1,.35],[-2.65,-14.7,.35],[2.65,-14.7,.35],[-2.65,-17.3,.35],[2.65,-17.3,.35],[-4.2,-11,.45],[4.2,-11,.45],[-4.6,-13.5,1],[4.6,-13.5,1],[-4.6,-18,1],[4.6,-18,1],[-11,-16,.4],[11,-16,.4],[-13.5,-16,.4],[13.5,-16,.4]];if(XMAS)C.push([4.4,2,2.7]);C.push([10,4,2.2],[-14,-8,.4],[14,-8,.4],[-14,4,.4],[14,4,.4],[-14,16,.4],[14,16,.4],[-6,20,.4],[6,20,.4]);
  if(C.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+.35))return true;
  {const dx=x-7,dz=z+11,c=Math.cos(-.5),s2=Math.sin(-.5),lx=dx*c-dz*s2,lz=dx*s2+dz*c;if(Math.abs(lx)<2.4&&Math.abs(lz)<1.5)return true}
  if(Math.abs(Math.abs(x)-1.75)<.25&&z<-8.2&&z>-18.5)return true;
  if(Math.abs(Math.abs(x)-23)<6.7&&z>-26.7&&z<-11.3)return true;return false}
 function pzTick(dt,T2,t){
  {if(pz.h==null)pz.h=Math.PI;const h=pz.h+yawOff*1.6,fx=Math.sin(h),fz=Math.cos(h);const ox=pz.x||0,oz=pz.z;let nx=ox,nz=oz,mv=false;
-  if(padX||padY){let vx=fx*padY-fz*padX,vz=fz*padY+fx*padX;const l=Math.hypot(vx,vz)||1,sp=3.4*Math.min(1,l);vx/=l;vz/=l;nx=Math.max(-23.2,Math.min(23.2,ox+vx*dt*sp));nz=Math.max(Math.abs(nx)<15?-17.5:-23,Math.min(22,oz+vz*dt*sp));mv=true;avatar.rotation.y=Math.atan2(vx,vz)}
+  if(padX||padY){let vx=fx*padY-fz*padX,vz=fz*padY+fx*padX;const l=Math.hypot(vx,vz)||1,sp=3.4*Math.min(1,l);vx/=l;vz/=l;nx=Math.max(-23.2,Math.min(23.2,ox+vx*dt*sp));nz=Math.max(Math.abs(nx)<15?-17.5:-23,Math.min(Math.abs(nx)<5?33:22,oz+vz*dt*sp));mv=true;avatar.rotation.y=Math.atan2(vx,vz)}
   if(mv&&pzBlocked(nx,nz)){if(!pzBlocked(ox,nz))nx=ox;else if(!pzBlocked(nx,oz))nz=oz;else{nx=ox;nz=oz}}pz.x=nx;pz.z=nz;{let by=0;if(Math.abs(pz.z-18)<.8&&Math.abs(pz.x-11)<4.6){const t=(pz.x-6.4)/9.2;by=.39+Math.sin(t*Math.PI)*1.0}avatar.position.set(pz.x,by,pz.z)}
   const walk=mv?Math.abs(Math.sin(T2*9))*.07:0;avatar.userData.body.position.y=walk;avatar.userData.head.position.y=1.28+walk;avatar.userData.gem.rotation.y+=dt*2;avatar.userData.gem.position.y=1.9+Math.sin(T2*2)*.05;
   pzLight.position.set(pz.x,2.8,pz.z);if(!mv&&!focus&&!overview)yawOff*=Math.exp(-dt*.6);
   if(focus){dPos.copy(focus.pos);dLook.copy(focus.look)}
   else if(overview){const a=T2*.05+yawOff;dPos.set(Math.cos(a)*96,58,-36+Math.sin(a)*96);dLook.set(0,34,-36)}
-  else{const intro=pz.intro>0?pz.intro:0;if(intro>0)pz.intro-=dt;dPos.set(pz.x-fx*(5.6+intro*4),3+intro*2.2,pz.z-fz*(5.6+intro*4));dLook.set(pz.x+fx*5,1.7+intro*3,pz.z+fz*5)}}
- if(!camInit){camPos.copy(dPos);camLook.copy(dLook);camInit=true}const k=1-Math.exp(-dt*(focus?2.2:2.8));camPos.lerp(dPos,k);camLook.lerp(dLook,k);camera.position.copy(camPos);camera.lookAt(camLook);avatar.userData.tag.visible=!focus;avatar.visible=!focus;
+  else{const intro=pz.intro>0?pz.intro:0;if(intro>0)pz.intro-=dt;const inV=Math.hypot(pz.x-VR.c[0],pz.z-VR.c[1])<VR.R+.3,cd=inV?2.3:5.6;dPos.set(pz.x-fx*(cd+intro*4),(inV?2.5:3)+intro*2.2,pz.z-fz*(cd+intro*4));dLook.set(pz.x+fx*5,(inV?2.1:1.7)+intro*3,pz.z+fz*5)}}
+ if(!camInit){camPos.copy(dPos);camLook.copy(dLook);camInit=true}const k=1-Math.exp(-dt*(focus?2.2:2.8));camPos.lerp(dPos,k);camLook.lerp(dLook,k);camera.position.copy(camPos);camera.lookAt(camLook);avatar.userData.tag.visible=!focus&&!(Math.hypot(pz.x-VR.c[0],pz.z-VR.c[1])<VR.R+.3);avatar.visible=!focus;
  pzCrowd.forEach(u=>{
   if(u.crown){u.crown.rotation.y+=dt*.2;return}
   if(u.spinSlow){u.spinSlow.rotation.y+=dt*.08;return}
@@ -1757,8 +1808,8 @@ function pzTick(dt,T2,t){
   else if(u.stroll){if(u.dog){u.dog.userData.tail.rotation.z=Math.sin(T2*10+u.ph)*.5;u.dog.position.y=Math.abs(Math.sin(T2*10+u.ph))*.03}u.a+=u.v*dt;g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);g.rotation.y=Math.atan2(-Math.sin(u.a)*u.rx*Math.sign(u.v),Math.cos(u.a)*u.rz*Math.sign(u.v));b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}
   else if(u.lane){u.z+=u.v*dt;if(u.z<-18.5){u.z=16;}if(u.z>16.5){u.z=-18}g.position.set(u.x,0,u.z);g.visible=u.z>-18.2;g.rotation.y=u.v>0?0:Math.PI;b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}});
  // vicino a cosa?
- let near=null;{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'tax':'legal';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
- const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Gran Caffè Liberty')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
+ let near=null;if(Math.hypot((pz.x||0)-VR.c[0],pz.z-(VR.c[1]-VR.R))<2.2)near='vroom';else{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'tax':'legal';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
+ const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Gran Caffè Liberty'),vroom:T("Entra: Video Re d'Italia Art")}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
  pzSkyTick(dt,T2);renderer.render(scene3,camera)}
 /* suono della piazza: fontana, uccelli o grilli */
 function pzMusic(){if(!pz||MU.style||S.musOff||pzMusic.done)return;pzMusic.done=1;MU.auto=true;muPlay('mediterraneo');muLabel();setTimeout(()=>toast(T('Musica di benvenuto: tocca «Musica» per cambiarla o spegnerla')),600)}
@@ -1769,9 +1820,9 @@ function pzSound(on){try{if(on){pzMusic();if(pzAmb||S.quiet||MU.style)return;muI
  else if(pzAmb){const C=MU.ctx,a=pzAmb;pzAmb=null;clearTimeout(a.h);a.out.gain.linearRampToValueAtTime(0,C.currentTime+1);setTimeout(()=>{try{a.src.stop()}catch(e){}},1200)}}catch(e){}}
 function enterPz(){leaveDecks();if(!scene3)return;if(gal)leaveGal();if(mw)leaveMW();if(sheetOpen)$('sx').click();pz={z:15,near:null,intro:2.2};if(MU.auto&&MU.ctx&&MU.style!=='mediterraneo'){muPlay('mediterraneo');muLabel()}$('view').textContent=T("Vista dall'alto");scene3.add(avatar);focus=null;overview=false;camInit=false;yawOff=0;document.body.classList.add('inpz');
  setWhere(T('PIAZZA DEL MUSEO'),T("Piazza Re d'Italia"),NIGHT?T('Sera in piazza: il museo è aperto, le finestre sono accese'):T('Ritira il biglietto gratuito e scopri cosa ti aspetta dentro'))}
-function leavePz(){if(!pz)return;pz=null;setTimeout(()=>{if(!atr&&!gal&&!mw&&!pz&&!lift&&!roof&&!vip&&!tour&&!overview&&theta<.6)enterAtrium()},50);$('view').textContent=T('Vista atrio');pzSound(false);scene.add(avatar);focus=null;camInit=false;lastFloor=-1;$('near').style.display='none';document.body.classList.remove('inpz')}
+function leavePz(){try{vrStop()}catch(e){}if(!pz)return;pz=null;setTimeout(()=>{if(!atr&&!gal&&!mw&&!pz&&!lift&&!roof&&!vip&&!tour&&!overview&&theta<.6)enterAtrium()},50);$('view').textContent=T('Vista atrio');pzSound(false);scene.add(avatar);focus=null;camInit=false;lastFloor=-1;$('near').style.display='none';document.body.classList.remove('inpz')}
 function enterMuseum(){const f=$('fade');f.classList.add('on');setTimeout(()=>{leavePz();theta=.4;overview=false;setTimeout(()=>{f.classList.remove('on');toast(T('Benvenuto nel Re d\'ItalIA Art Virtual Museum'))},300)},900)}
-function pzAct(a){pzSound(true);if(a==='enter'){if(!S.ticket&&!pz.anon){openTicket(true);return}enterMuseum()}if(a==='ticket')openTicket();if(a==='wish')openWish();if(['auction','legal','tax','press','cafe'].includes(a))openPzPlace(a)}
+function pzAct(a){pzSound(true);if(a==='enter'){if(!S.ticket&&!pz.anon){openTicket(true);return}enterMuseum()}if(a==='ticket')openTicket();if(a==='wish')openWish();if(['auction','legal','tax','press','cafe'].includes(a))openPzPlace(a);if(a==='vroom')openVideoRoom();if(/^vid\d$/.test(a))vrPlay(+a.slice(3))}
 function ticketHTML(){const n=String(1000+((S.name||'x').length*7919+(S.tn||1))%9000).padStart(5,'0');const d=new Date().toLocaleDateString(LANG==='it'?'it-IT':LANG);
  return `<div style="display:flex;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);margin:12px 0;background:#f7f1e6;border:1px solid var(--line)"><div style="flex:1;padding:16px 18px;background:linear-gradient(135deg,#fffbf4,#f3e7d0)"><div class="label" style="color:#e2462c">${T('BIGLIETTO · INGRESSO GRATUITO')}</div><div style="font-family:Questrial;font-size:26px;line-height:1.1;margin:6px 0">Re d'Ital<span style="color:#c98c0b">IA</span> Art<br><b style="font-family:Figtree;font-size:15px;letter-spacing:2px">VIRTUAL MUSEUM</b></div><div class="meta">${esc(S.name||T('Ospite'))} · ${d}</div><div class="meta">${T('Valido per museo, Galleria Eventi e Cupola')}</div></div><div style="width:110px;border-left:3px dashed #c9b48e;background:#1c1915;color:#f2b230;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px"><b style="font-size:30px">+5</b><span style="font-size:12px;font-weight:800">PIERO</span><span style="font-size:11px;color:#f7f1e6">N. ${n}</span></div></div>`}
 function openTicket(fromDoor){
