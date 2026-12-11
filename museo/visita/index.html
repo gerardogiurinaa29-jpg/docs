@@ -124,6 +124,9 @@ a.pill{display:inline-block;padding:7px 14px;border:1px solid var(--line);border
 body:has(#modal.open) #cmp,.inlift #cmp{}
 @media (max-width:700px){#cmp{width:104px;height:104px;bottom:calc(84px + env(safe-area-inset-bottom))}#cmpK{left:32px;top:32px}body:has(#sheet.open) #cmp{display:none}}
 body:has(#modal.open) #cmp{display:none}
+.ctrl{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-left:150px!important;padding-right:150px!important}.ctrl::-webkit-scrollbar{display:none}.ctrl>*{flex:none}
+#cmp{bottom:calc(84px + env(safe-area-inset-bottom))}#dpad{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (max-width:700px){.ctrl{padding-left:10px!important;padding-right:10px!important}}
 </style>
 </head>
 <body>
