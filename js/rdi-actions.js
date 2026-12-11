@@ -8,7 +8,7 @@ const BASE=(document.currentScript&&document.currentScript.src)?document.current
 const PDFJS=BASE+"pdfjs/pdf.min.mjs",WORKER=BASE+"pdfjs/pdf.worker.min.mjs";
 const css=`
 .rdi-acts{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}
-.rdi-acts button{flex:1;min-width:110px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #e8bf62;background:transparent;color:#e8bf62;font:700 14px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+.rdi-acts button,.rdi-acts a.rdi-dl{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;min-width:88px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #e8bf62;background:transparent;color:#e8bf62;font:700 14px/1 Manrope,system-ui,sans-serif;cursor:pointer}
 .rdi-acts button.s{background:#e8bf62;color:#1f0a0e}
 .rdi-acts button:focus-visible{outline:3px solid #f6dc98;outline-offset:2px}
 .rdi-dw{display:flex;flex-direction:column;min-width:0}
@@ -122,7 +122,8 @@ function printRange(N,cur,urlOf,title){
 /* ---------- TASTI AUTOMATICI ---------- */
 function bar(url,title){
   const w=document.createElement("div");w.className="rdi-acts";
-  w.innerHTML='<button type="button" data-p>🖨 Stampa</button><button class="s" type="button" data-s>📤 Invia</button>';
+  w.innerHTML='<a class="rdi-dl" download>⬇ Scarica</a><button type="button" data-p>🖨 Stampa</button><button class="s" type="button" data-s>📤 Invia</button>';
+  const dl=w.querySelector(".rdi-dl");dl.href=url;dl.setAttribute("download",decodeURIComponent(abs(url).split("/").pop()));
   w.querySelector("[data-p]").onclick=e=>{e.preventDefault();print(url,title)};
   w.querySelector("[data-s]").onclick=e=>{e.preventDefault();send(url,title)};
   return w;
