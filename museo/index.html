@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Re d'ItalIA Art Virtual Museum</title>
-<meta name="description" content="Entra con il tuo avatar: 18 piani, 92 artisti del catalogo Re d'Italia, ascensore panoramico, terrazza delle sculture e galleria aA29.">
+<meta name="description" content="Entra con il tuo avatar: 18 piani, 92 Artisti Selezionati, AA29 Art Project, mostre tematiche, talk, eventi e bookshop.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Re d'ItalIA Art">
 <meta property="og:title" content="Re d'ItalIA Art Virtual Museum">
-<meta property="og:description" content="Entra con il tuo avatar: 18 piani, 92 artisti del catalogo, ascensore panoramico e terrazza delle sculture.">
+<meta property="og:description" content="Entra con il tuo avatar: 18 piani, 92 Artisti Selezionati, AA29 Art Project, mostre tematiche, talk ed eventi.">
 <meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/">
@@ -52,16 +52,16 @@ footer{font-size:11px;opacity:.55;text-align:center}
  </div>
  <div class="line"></div>
  <div class="strip"><div class="track" id="tr"></div></div>
- <div class="chips"><span>18 piani per stile</span><span>92 artisti del catalogo</span><span>Ascensore panoramico</span><span>Terrazza delle sculture</span><span>Galleria aA29</span><span>Audioguida</span></div>
+ <div class="chips"><span>18 piani per stile</span><span>92 Artisti Selezionati</span><span>AA29 Art Project</span><span>Mostre Tematiche</span><span>Talk</span><span>Eventi</span><span>Bookshop</span><span>Ascensore panoramico</span><span>Terrazza delle sculture</span><span>Audioguida</span></div>
  <a class="cta" href="visita/">Entra nel museo &nbsp;→</a>
- <div class="row"><a href="visita/#aa29">Galleria aA29</a><a id="share" href="#">Condividi</a></div>
+ <div class="row"><a href="visita/#aa29">Galleria AA29</a><a id="share" href="#">Condividi</a></div>
  <p class="home"><b>Tienilo come un'app:</b> su iPhone tocca <b>Condividi</b> ⬆︎ in Safari e poi <b>«Aggiungi alla schermata Home»</b>. Su Android, menu ⋮ e <b>«Installa app»</b>.</p>
  <footer>M&amp;M Re d'Italia Art · Salerno · www.reditaliaart.com</footer>
 </main>
 <script>
 const A=['m04','m03','m05','m18','m12','m37','m90','m72','m00','m13'];const tr=document.getElementById('tr');
 tr.innerHTML=[...A,...A].map(i=>`<img src="art/${i}.jpg" alt="" loading="lazy">`).join('');
-document.getElementById('share').onclick=e=>{e.preventDefault();const u=location.href.split('#')[0],t="Re d'ItalIA Art Virtual Museum: entra con il tuo avatar e visita 92 artisti su 18 piani.";
+document.getElementById('share').onclick=e=>{e.preventDefault();const u=location.href.split('#')[0],t="Re d'ItalIA Art Virtual Museum: entra con il tuo avatar e visita 92 Artisti Selezionati su 18 piani.";
  if(navigator.share)navigator.share({title:"Re d'ItalIA Art Virtual Museum",text:t,url:u}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t+' '+u)};
 </script>
 </body>
