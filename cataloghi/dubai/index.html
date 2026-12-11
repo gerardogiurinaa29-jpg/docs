@@ -63,6 +63,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 40px}
 <button class="main" id="sendpdf" type="button">Invia il catalogo PDF</button>
 <a class="back" id="getpdf" href="catalogo.pdf" download="Catalogo Dubai 2025 - Re d'Italia Art.pdf" style="min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:22px">Scarica PDF (65 MB)</a>
 <button id="sendlink" type="button">Invia il link</button>
+<button id="printpg" type="button">🖨 Stampa pagine</button>
 </div>
 <p class="dlmsg" id="dlmsg"></p>
 </section>
@@ -112,5 +113,7 @@ b.addEventListener("click",async()=>{
  b.disabled=false});
 }
 </script>
+<script src="../../js/rdi-actions.js"></script>
+<script>document.getElementById("printpg").addEventListener("click",()=>{const c=parseInt(document.getElementById("ctr").textContent)||1;const N=parseInt(document.getElementById("ctr").textContent.split("/")[1]);RdiAct.printRange(N,c,i=>"p/"+String(i).padStart(3,"0")+".jpg","Catalogo Dubai 2025")})</script>
 </body>
 </html>

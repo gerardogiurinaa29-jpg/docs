@@ -187,5 +187,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.shr');if(
  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()});
 }
 </script>
+<script src="../js/rdi-actions.js"></script>
+<script>RdiAct.decorate("a.doc, a.big")</script>
 </body>
 </html>
