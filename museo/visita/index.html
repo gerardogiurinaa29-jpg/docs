@@ -469,7 +469,7 @@ function bindHold(id,d){const b=$(id);const on=e=>{e.preventDefault();hold=d;if(
 bindHold('fwd',1);bindHold('back',-1);
 (function(){const P=$('dpad'),K=$('joyK');if(!P)return;let pid=null;const RR=46;
  const set=(cx,cy)=>{const r=P.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);const l=Math.hypot(dx,dy);if(l>RR){dx*=RR/l;dy*=RR/l}K.style.transform=`translate(${dx}px,${dy}px)`;
-  let x=dx/RR,y=-dy/RR;const m=Math.hypot(x,y);if(m<.18){x=0;y=0}if((x||y)&&LOOKY){if(pz){const c=Math.cos(LOOKY),sn=Math.sin(LOOKY),x2=x*c-y*sn,y2=x*sn+y*c;x=x2;y=y2}else if(mw){mw.dir+=LOOKY;LOOKY=0;cmpUpd()}else if(atr){atr.h+=LOOKY;LOOKY=0;cmpUpd()}else if(roof){roof.h+=LOOKY;LOOKY=0;cmpUpd()}else{LOOKY=0;cmpUpd()}}padX=+x.toFixed(2);padY=+y.toFixed(2);
+  let x=dx/RR,y=-dy/RR;const m=Math.hypot(x,y);if(m<.18){x=0;y=0}if((x||y)&&LOOKY){if(pz){const c=Math.cos(LOOKY),sn=Math.sin(LOOKY),x2=x*c-y*sn,y2=x*sn+y*c;x=x2;y=y2}else if(mw||atr||roof){const th=LOOKY,c=Math.cos(th),sn=Math.sin(th),pv=avatar.position;[camPos,camLook,dPos,dLook].forEach(v=>{const dx=v.x-pv.x,dz=v.z-pv.z;v.x=pv.x+dx*c+dz*sn;v.z=pv.z-dx*sn+dz*c});if(mw)mw.dir+=th;else if(atr)atr.h+=th;else roof.h+=th;LOOKY=0;cmpUpd()}else{LOOKY=0;cmpUpd()}}padX=+x.toFixed(2);padY=+y.toFixed(2);
   if(mw){mw.tx=null;hold=0}else if(gal){hold=0}else hold=padY};
  const end=()=>{pid=null;padX=0;padY=0;hold=0;holdF=0;K.style.transform='';P.classList.remove('on')};
  P.addEventListener('pointerdown',e=>{e.preventDefault();if(lift)return;pid=e.pointerId;try{P.setPointerCapture(pid)}catch(_){}P.classList.add('on');if(overview)setOverview(false);focus=null;set(e.clientX,e.clientY)});
