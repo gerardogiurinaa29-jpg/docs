@@ -1386,6 +1386,75 @@ $('bGal').onclick=()=>gal?leaveGal():enterGal();$('bSfide').onclick=openSfide;$(
 /* ---------- La piazza: ingresso, biglietteria, fontana ---------- */
 let scene3=null,pz=null,pzPick=[],pzCrowd=[],pzLight=null,pzWater=null,pzAmb=null;
 const NIGHT=(()=>{const h=new Date().getHours();return h<7||h>=18})();
+/* ---------- piazza: casa d'aste, studio legale, fiscalità, edicola d'arte, caffè ---------- */
+function pzPlaces(G){
+ const M=(c,r,m,e)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:r??.7,metalness:m??0,emissive:e?lin(e):undefined});
+ const box=(w,h,d,mat,x,y,z,ry,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);if(ry)o.rotation.y=ry;(par||G).add(o);return o};
+ const sign=(txt,sub,bg,fg,ac,w,h)=>ctex(1024,Math.round(1024*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=ac;g.fillRect(0,H-10,W,10);g.textAlign='center';g.fillStyle=fg;let fs=Math.round(H*.42);g.font='400 '+fs+'px Questrial';while(g.measureText(txt).width>W-60&&fs>20){fs-=2;g.font='400 '+fs+'px Questrial'}g.fillText(txt,W/2,sub?H*.52:H*.64);if(sub){g.fillStyle=ac;g.font='800 '+Math.round(H*.16)+'px Figtree';g.fillText(sub,W/2,H*.82)}});
+ const plane=(tex,w,h,x,y,z,ry,par,key)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));o.position.set(x,y,z);o.rotation.y=ry||0;(par||G).add(o);if(key){o.userData={pz:key};pzPick.push(o)}return o};
+ const tagAll=(o,key)=>o.traverse(m=>{if(m.isMesh){m.userData={pz:key};pzPick.push(m)}});
+ const winTex=(lit)=>ctex(256,256,(g,W,H)=>{g.fillStyle='#1b2433';g.fillRect(0,0,W,H);for(let y=8;y<H;y+=64)for(let x=8;x<W;x+=64){g.fillStyle=Math.random()<(lit?.7:.25)?(NIGHT?'#ffd98a':'#b9d3e6'):'#2c3a52';g.fillRect(x,y,48,50)}});
+ const stone=M('#e9dfcd',.75),dark=M('#1c1915',.5,.3),gold=M('#c9a24a',.3,.9),glass=new THREE.MeshStandardMaterial({color:lin('#9fc3d6'),roughness:.08,metalness:.6,transparent:true,opacity:.55});
+ const WEST=-1,EAST=1;
+ /* 1. Re d'Italia Art Auction: palazzo neoclassico-moderno a ovest */
+ {const P=new THREE.Group();P.position.set(-30,0,-9);P.rotation.y=Math.PI/2;G.add(P);const W=18,D=10,H=13;
+  box(W,H,D,stone,0,H/2,-D/2,0,P);box(W+.6,.8,D+.6,M('#d8ccb5'),0,H+.4,-D/2,0,P);box(W+1.2,.5,2.4,M('#d8ccb5'),0,.25,1.2,0,P);box(W-2,.3,1.4,M('#d8ccb5'),0,.65,.7,0,P);
+  for(let i=0;i<8;i++){const x=-7+i*2;const c=new THREE.Mesh(new THREE.CylinderGeometry(.38,.44,9,20),M('#f4ede0',.6));c.position.set(x,5.3,.9);P.add(c);box(1.1,.3,1.1,M('#f4ede0'),x,9.95,.9,0,P)}
+  box(W,1.6,1.8,M('#f4ede0'),0,10.9,.9,0,P);
+  plane(sign("RE D'ITALIA ART AUCTION",'CASA D\'ASTE · DAL 2013 NEL MERCATO DELL\'ARTE','#0f1a2b','#f2d28a','#c9a24a',12,1.5),12,1.5,0,10.9,1.81,0,P,'auction');
+  const door=box(3.2,4.6,.2,M('#2a1a10',.4),0,3.1,.01,0,P);door.userData={pz:'auction'};pzPick.push(door);box(3.6,.2,.3,gold,0,5.5,.05,0,P);
+  [-5,5].forEach(x=>{const bn=ctex(256,768,(g,W2,H2)=>{g.fillStyle='#8c1c13';g.fillRect(0,0,W2,H2);g.fillStyle='#f2d28a';g.font='800 44px Figtree';g.textAlign='center';g.save();g.translate(W2/2,H2/2);g.rotate(-Math.PI/2);g.fillText(x<0?'ASTA DI PRIMAVERA':'ARTE CONTEMPORANEA',0,16);g.restore()});plane(bn,1.3,3.9,x,5.6,1.45,0,P,'auction')});
+  const rc=new THREE.Mesh(new THREE.PlaneGeometry(2.4,6),M('#8c1c13',.9));rc.rotation.x=-Math.PI/2;rc.position.set(0,.52,3.6);P.add(rc);
+  [-2,2].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,8),gold);l.position.set(x,.5,4.2);P.add(l)});
+  for(let k=0;k<2;k++)plane(winTex(true),4,6,(k?6:-6),5.5,.02,0,P)}
+ /* 2. palazzo degli uffici a ovest: studio legale (diritto dell'arte) e fiscalità dell'arte */
+ {const P=new THREE.Group();P.position.set(-30,0,10);P.rotation.y=Math.PI/2;G.add(P);const W=16,D=10,H=18;
+  box(W,H,D,M('#d3d7dc',.4,.2),0,H/2,-D/2,0,P);const cw=plane(winTex(true),W-.6,H-5,0,H/2+2.3,.02,0,P);cw.material.map.repeat.set(4,4);cw.material.map.wrapS=cw.material.map.wrapT=THREE.RepeatWrapping;
+  for(let i=0;i<=8;i++)box(.12,H-4,.2,dark,-W/2+.3+i*(W-.6)/8,H/2+2,.1,0,P);for(let j=0;j<5;j++)box(W-.6,.12,.2,dark,0,4.6+j*(H-5)/4,.1,0,P);
+  box(W,4.2,D,M('#ece6da',.6),0,2.1,-D/2+.01,0,P);box(W+.4,.25,2.6,dark,0,4.3,1.1,0,P);
+  plane(sign('STUDIO LEGALE','DIRITTO DELL\'ARTE','#1c1915','#f7f1e6','#5ec8e5',6.4,1.2),6.4,1.2,-4,3.5,.03,0,P,'legal');
+  plane(sign('FISCALITÀ DELL\'ARTE','CONSULENZA FISCALE PER ARTISTI E COLLEZIONISTI','#0f1a2b','#f7f1e6','#f2b230',6.4,1.2),6.4,1.2,4,3.5,.03,0,P,'tax');
+  [-4,4].forEach((x,i)=>{const d=box(2.4,2.6,.12,glass,x,1.3,.05,0,P);d.userData={pz:i?'tax':'legal'};pzPick.push(d);box(2.6,.1,.2,gold,x,2.65,.08,0,P)});
+  plane(sign('PALAZZO DEI SERVIZI','ARTE · DIRITTO · FISCO','#ffffff','#1c1915','#e2462c',7,1),7,1,0,H-.9,.03,0,P)}
+ /* 3. Art Press: padiglione di vetro a est, riviste, periodici e libri d'arte */
+ {const P=new THREE.Group();P.position.set(29,0,-8);P.rotation.y=-Math.PI/2;G.add(P);const W=16,D=9,H=6.5;
+  box(W,.4,D,dark,0,.2,-D/2,0,P);box(W+.8,.5,D+.8,M('#1c1915',.4,.4),0,H+.25,-D/2,0,P);
+  const shelves=ctex(1024,512,(g,W2,H2)=>{g.fillStyle='#f3ecdf';g.fillRect(0,0,W2,H2);const cs=['#e2462c','#2747a8','#f2b230','#1d7a3e','#7b3fb8','#1c1915','#c98c0b','#5ec8e5'],tt=['ARTE OGGI','PITTURA','SCULTURA','FOTOGRAFIA','DESIGN','MERCATO','MUSEI','IA & ARTE'];for(let r=0;r<3;r++)for(let i=0;i<10;i++){const x=20+i*100,y=20+r*165;g.fillStyle=cs[(i+r*3)%8];g.fillRect(x,y,82,120);g.fillStyle='#fff';g.font='800 14px Figtree';g.fillText(tt[(i+r)%8],x+6,y+22);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+8,y+40,66,60)}g.fillStyle='#6b4a2a';for(let r=0;r<3;r++)g.fillRect(0,145+r*165,W2,10)});
+  box(W-.4,H-.4,.2,new THREE.MeshBasicMaterial({map:shelves}),0,H/2,-D+.3,0,P);
+  [[0,H/2,0,W,H],[-W/2,H/2,-D/2,D,H,Math.PI/2],[W/2,H/2,-D/2,D,H,-Math.PI/2]].forEach(([x,y,z,w,h,r])=>{const g2=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glass);g2.position.set(x,y,z);g2.rotation.y=r||0;P.add(g2)});
+  for(let i=0;i<=8;i++)box(.1,H,.12,gold,-W/2+i*W/8,H/2,0,0,P);
+  for(let k=0;k<3;k++){const t=new THREE.Group();t.position.set(-4.5+k*4.5,0,-4.5);box(2.6,.9,1.2,M('#f7f1e6'),0,.45,0,0,t);for(let i=0;i<6;i++)box(.36,.04,.5,M(['#e2462c','#2747a8','#f2b230','#1d7a3e','#7b3fb8','#c98c0b'][i]),-1+i*.4,.92+.02*(i%2),0,.1*i,t);P.add(t)}
+  plane(sign('ART PRESS','RIVISTE · PERIODICI · LIBRI D\'ARTE · ABBONAMENTI ONLINE','#1c1915','#f7f1e6','#e2462c',9,1.5),9,1.5,0,H+1.4,.3,0,P,'press');
+  const pp=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));pp.position.set(0,H/2,.05);pp.userData={pz:'press'};pzPick.push(pp);P.add(pp);
+  const IL=new THREE.PointLight(lin('#ffe8c0'),.9,14,1.6);IL.position.set(0,H-1,-D/2);P.add(IL)}
+ /* 4. Caffè delle Arti: dehors con ombrelloni a est */
+ {const P=new THREE.Group();P.position.set(29,0,10);P.rotation.y=-Math.PI/2;G.add(P);const W=14,D=8,H=8;
+  box(W,H,D,M('#e8d9bf',.8),0,H/2,-D/2,0,P);plane(winTex(true),W-2,3,0,5.6,.02,0,P);
+  const aw=ctex(512,128,(g,W2,H2)=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#f7f1e6':'#1d7a3e';g.fillRect(i*32,0,32,H2)}});const a=new THREE.Mesh(new THREE.PlaneGeometry(W,2.2),new THREE.MeshStandardMaterial({map:aw,side:THREE.DoubleSide}));a.position.set(0,3.4,1);a.rotation.x=-.5;P.add(a);
+  plane(sign('CAFFÈ DELLE ARTI','INCONTRI · CAFFÈ · APERITIVO','#1d7a3e','#f7f1e6','#f2b230',6,1),6,1,0,4.9,.05,0,P,'cafe');
+  for(let k=0;k<6;k++){const t=new THREE.Group();t.position.set(-5+(k%3)*5,0,3.4+Math.floor(k/3)*3.6);const tb=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,20),M('#f7f1e6'));tb.position.y=.75;t.add(tb);const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.75,8),dark);st.position.y=.37;t.add(st);
+   const um=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,12,1,true),new THREE.MeshStandardMaterial({color:lin(k%2?'#f7f1e6':'#e2462c'),side:THREE.DoubleSide}));um.position.y=2.5;t.add(um);const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),dark);po.position.y=1.2;t.add(po);
+   [0,Math.PI].forEach((r,q)=>{const g=makeFigure(['#2747a8','#8c1c13','#c98c0b','#7b3fb8','#1c1915','#e2462c'][(k+q)%6],false);dress(g,[['glasses'],['beret'],['scarf'],[]][(k+q)%4]);g.position.set(Math.sin(r)*.85,0,Math.cos(r)*.85);g.rotation.y=r+Math.PI;g.scale.setScalar(.95);t.add(g);pzCrowd.push({g,idle:1,talk:1,ph:k*2+q})});P.add(t);tagAll(t,'cafe')}}
+ /* arredo: filari di alberi, lampioni, aiuole e lanterne */
+ const trunk=M('#5a4330',.9),leaf=M(NIGHT?'#2f4a2a':'#4f7a3a',.85);
+ for(let z=-24;z<=20;z+=4){[-22,22].forEach(x=>{const t=new THREE.Group();t.position.set(x,0,z);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2.4,8),trunk);tr.position.y=1.2;t.add(tr);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),leaf);c.position.y=3;c.scale.y=1.1;t.add(c);const bed=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.3,16),M('#d8ccb5'));bed.position.y=.15;t.add(bed);G.add(t)});
+  if(z%8===0)[-20,20].forEach(x=>{const l=new THREE.Group();l.position.set(x,0,z+2);const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,4,8),dark);p.position.y=2;l.add(p);const b=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshBasicMaterial({color:lin('#ffe2a8'),toneMapped:false}));b.position.y=4.1;l.add(b);G.add(l)})}
+ // fili di lanterne sopra la piazza
+ for(let z=-14;z<=14;z+=7){const n=24;for(let i=0;i<n;i++){const x=-20+i*40/(n-1),y=6.2-Math.sin(i/(n-1)*Math.PI)*1.2;const b=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:lin(['#ffd98a','#e2462c','#5ec8e5','#f2b230'][i%4]),toneMapped:false}));b.position.set(x,y,z);G.add(b)}}
+ // segnaletica al centro della piazza
+ const sg=new THREE.Group();sg.position.set(-6,0,9);const po=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.2,8),dark);po.position.y=1.6;sg.add(po);
+ [["← RE D'ITALIA ART AUCTION",-1,2.9],['← STUDIO LEGALE · FISCALITÀ',-1,2.45],['ART PRESS · CAFFÈ →',1,2.0]].forEach(([t,dir,y])=>{const tx=ctex(512,72,(g,W,H)=>{g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H);g.fillStyle='#f7f1e6';g.font='700 30px Figtree';g.textAlign='center';g.fillText(t,W/2,48)});const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.34),new THREE.MeshBasicMaterial({map:tx,toneMapped:false,side:THREE.DoubleSide}));m.position.set(dir*.6,y,0);sg.add(m)});G.add(sg);
+}
+function openPzPlace(k){const C=`<p class="meta">${T("Contatti: M&M Re d'Italia Art · tel. 089 301397 · info@reditaliaart.com")}</p>`;
+ const ask=(lab,subj)=>`<a class="pill pri" style="display:inline-block;margin-top:10px;text-decoration:none" href="mailto:info@reditaliaart.com?subject=${encodeURIComponent(subj)}">${lab}</a>`;
+ const P={
+  auction:[T("CASA D'ASTE"),"Re d'Italia Art Auction",T("La casa d'aste di Re d'Italia Art: aste a tema di arte moderna e contemporanea, dal vivo e online, con le opere degli artisti del catalogo e dei collezionisti."),[T('Valutazione gratuita delle opere da mettere in asta'),T('Aste a tema: arte contemporanea, grafica, fotografia, scultura'),T('Partecipazione online con offerte in tempo reale'),T('Catalogo d\'asta sfogliabile nel museo')],ask(T('Richiedi una valutazione'),"Valutazione opera - Re d'Italia Art Auction"),T('Calendario delle aste in preparazione.')],
+  legal:[T('STUDIO LEGALE'),T("Diritto dell'arte"),T("Avvocati specializzati nel diritto dell'arte, per artisti, gallerie e collezionisti."),[T('Contratti con gallerie, case d\'asta e committenti'),T('Diritto d\'autore e diritto di seguito'),T('Autentiche, archivi e opere contestate'),T('Circolazione dei beni culturali: vincoli ed esportazione'),T('Contenziosi e recupero crediti')],ask(T('Prenota una consulenza'),"Consulenza legale - diritto dell'arte"),T('Il primo contatto serve a capire il caso: l\'eventuale incarico si concorda per iscritto.')],
+  tax:[T('CONSULENZA FISCALE'),T("Fiscalità dell'arte"),T("Commercialisti specializzati nel mercato dell'arte."),[T('IVA sulla vendita di opere d\'arte e regime del margine'),T('Fiscalità dell\'artista: partita IVA, redditi, cessioni'),T('Collezionisti: acquisti, vendite e plusvalenze'),T('Successioni e donazioni di collezioni'),T('Art bonus, mecenatismo e sponsorizzazioni')],ask(T('Prenota una consulenza'),"Consulenza fiscale - fiscalità dell'arte"),T('Ogni caso è diverso: le indicazioni valgono solo dopo l\'analisi della tua situazione.')],
+  press:[T('EDICOLA E LIBRERIA D\'ARTE'),'Art Press',T('Riviste, periodici e libri d\'arte, cartacei e digitali: sfogliali qui e acquistali online.'),[T('Riviste d\'arte italiane e internazionali'),T('Cataloghi di mostre e monografie d\'artista'),T('Abbonamenti online con condizioni riservate ai visitatori del museo'),T('Convenzione con la rivista «Arte» in arrivo')],`<button class="pri" id="pzSub" style="margin-top:10px">${T('Avvisami per l\'abbonamento')}</button>`,T('Le convenzioni con gli editori sono in via di definizione.')],
+  cafe:[T('CAFFÈ'),T('Caffè delle Arti'),T('Il punto d\'incontro della piazza: un caffè, due chiacchiere con gli artisti e gli altri visitatori.'),[T('Incontri con gli artisti ogni settimana'),T('Aperitivo prima dei vernissage'),T('Tavoli per gli appuntamenti con gli art dealer')],'','']};
+ const d=P[k];if(!d)return;openSheet(`<div class="label">${esc(d[0])}</div><h2 style="font-size:30px;margin:6px 0">${esc(d[1])}</h2><p>${esc(d[2])}</p><ul style="padding-left:18px">${d[3].map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul>${d[4]}${d[5]?`<p class="demo">${esc(d[5])}</p>`:''}${k!=='cafe'?C:''}`);
+ const b=$('pzSub');if(b)b.onclick=()=>{S.subArte=1;store.set();toast(T('Fatto: ti avvisiamo quando l\'abbonamento è attivo'));if(S.reg&&!S.subArteP){S.subArteP=1;earn(1,T('interesse abbonamento'))}}}
 function buildPz(){
  const sky=NIGHT?'#1d2540':'#cfe0ee',fog=NIGHT?'#232c4a':'#e9e2d2';
  scene3=new THREE.Scene();scene3.background=ctex(16,512,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);if(NIGHT){gr.addColorStop(0,'#0c1024');gr.addColorStop(.6,'#2a2f55');gr.addColorStop(1,'#6a4a5a')}else{gr.addColorStop(0,'#8fb6dc');gr.addColorStop(.6,'#dbe7ef');gr.addColorStop(1,'#f3e3c4')}g.fillStyle=gr;g.fillRect(0,0,W,H)});
@@ -1501,7 +1570,7 @@ function buildPz(){
  [[-14,10],[12,12],[-6,14],[14,-2],[-15,-10],[6,6],[-11,4],[17,6],[-18,2],[9,-8],[-3,8],[19,13],[-20,14],[4,16]].forEach(([cx,cz],gi)=>{const n=3+gi%2;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,g=fig(gi*4+k);g.position.set(cx+Math.cos(a)*.9,0,cz+Math.sin(a)*.9);g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));pzCrowd.push({g,idle:1,talk:1,ph:gi+k})}});
  // persone attorno alla fontana
  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,g=fig(k+20);g.position.set(fx+Math.cos(a)*5,0,fz+Math.sin(a)*5);g.rotation.y=Math.atan2(fx-g.position.x,fz-g.position.z);pzCrowd.push({g,idle:1,ph:k*1.7})}
- pzDecor(G);
+ pzDecor(G);pzPlaces(G);
  if(XMAS){const t=xmasTree(7);t.position.set(4.4,0,2);G.add(t);}
  // passanti che entrano ed escono dal museo
  for(let k=0;k<64;k++){const g=fig(k+30);const u={g,stroll:1,a:Math.random()*Math.PI*2,rx:18+Math.random()*3,rz:7+Math.random()*1.5,v:(Math.random()<.5?-1:1)*(.04+Math.random()*.04),ph:k};g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);pzCrowd.push(u)}
@@ -1513,7 +1582,7 @@ function pzBlocked(x,z){const C=[[-9,-2,4.5],[-2.65,-9.5,.35],[2.65,-9.5,.35],[-
  if(Math.abs(Math.abs(x)-1.75)<.25&&z<-8.2&&z>-18.5)return true;
  if(Math.abs(Math.abs(x)-23)<6.7&&z>-26.7&&z<-11.3)return true;return false}
 function pzTick(dt,T2,t){
- {const ox=pz.x||0,oz=pz.z;let nz=hold?Math.max(-17.5,Math.min(16,oz-hold*dt*3)):oz,nx=padX?Math.max(-16,Math.min(16,ox+padX*dt*3.2)):ox;
+ {const ox=pz.x||0,oz=pz.z;let nz=hold?Math.max(-17.5,Math.min(16,oz-hold*dt*3)):oz,nx=padX?Math.max(-21,Math.min(21,ox+padX*dt*3.2)):ox;
   if(pzBlocked(nx,nz)){if(!pzBlocked(ox,nz))nx=ox;else if(!pzBlocked(nx,oz))nz=oz;else{nx=ox;nz=oz}}pz.x=nx;pz.z=nz}avatar.position.set(pz.x||0,0,pz.z);avatar.rotation.y=hold<0?0:Math.PI;
  const walk=hold?Math.abs(Math.sin(T2*9))*.07:0;avatar.userData.body.position.y=walk;avatar.userData.head.position.y=1.28+walk;avatar.userData.gem.rotation.y+=dt*2;avatar.userData.gem.position.y=1.9+Math.sin(T2*2)*.05;
  pzLight.position.set(0,2.8,pz.z);
@@ -1532,8 +1601,8 @@ function pzTick(dt,T2,t){
   else if(u.stroll){u.a+=u.v*dt;g.position.set(Math.cos(u.a)*u.rx,0,10+Math.sin(u.a)*u.rz);g.rotation.y=Math.atan2(-Math.sin(u.a)*u.rx*Math.sign(u.v),Math.cos(u.a)*u.rz*Math.sign(u.v));b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}
   else if(u.lane){u.z+=u.v*dt;if(u.z<-18.5){u.z=16;}if(u.z>16.5){u.z=-18}g.position.set(u.x,0,u.z);g.visible=u.z>-18.2;g.rotation.y=u.v>0?0:Math.PI;b.position.y=Math.abs(Math.sin(T2*8+u.ph))*.05}});
  // vicino a cosa?
- let near=null;if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
- const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
+ let near=null;{const X=pz.x||0;if(X<-17)near=pz.z<0?'auction':pz.z<10?'legal':'tax';else if(X>17)near=pz.z<2?'press':'cafe'}if(near);else if(pz.z<-15.5)near='enter';else if(pz.z<-7&&pz.z>-15)near='ticket';else if(pz.z<3&&pz.z>-6)near='wish';
+ const nb=$('near');if(near&&!overview&&!focus){if(pz.near!==near){pz.near=near;nb.textContent={enter:T('Entra nel museo'),ticket:S.ticket?T('Il tuo biglietto'):T('Ritira il biglietto gratuito'),wish:T('Lancia una moneta nella fontana'),auction:T("Entra: Re d'Italia Art Auction"),legal:T("Studio legale · diritto dell'arte"),tax:T("Fiscalità dell'arte"),press:T('Art Press: riviste e libri d\'arte'),cafe:T('Caffè delle Arti')}[near]}nb.style.display=sheetOpen?'none':'block'}else{nb.style.display='none';pz.near=null}
  pzSkyTick(dt,T2);renderer.render(scene3,camera)}
 /* suono della piazza: fontana, uccelli o grilli */
 function pzMusic(){if(!pz||MU.style||S.musOff||pzMusic.done)return;pzMusic.done=1;MU.auto=true;muPlay('mediterraneo');muLabel();setTimeout(()=>toast(T('Musica di benvenuto: tocca «Musica» per cambiarla o spegnerla')),600)}
@@ -1546,7 +1615,7 @@ function enterPz(){leaveDecks();if(!scene3)return;if(gal)leaveGal();if(mw)leaveM
  setWhere(T('PIAZZA DEL MUSEO'),T("Piazza Re d'Italia"),NIGHT?T('Sera in piazza: il museo è aperto, le finestre sono accese'):T('Ritira il biglietto gratuito e scopri cosa ti aspetta dentro'))}
 function leavePz(){if(!pz)return;pz=null;setTimeout(()=>{if(!atr&&!gal&&!mw&&!pz&&!lift&&!roof&&!vip&&!tour&&!overview&&theta<.6)enterAtrium()},50);$('view').textContent=T('Vista atrio');pzSound(false);scene.add(avatar);focus=null;camInit=false;lastFloor=-1;$('near').style.display='none';document.body.classList.remove('inpz')}
 function enterMuseum(){const f=$('fade');f.classList.add('on');setTimeout(()=>{leavePz();theta=.4;overview=false;setTimeout(()=>{f.classList.remove('on');toast(T('Benvenuto nel Re d\'ItalIA Art Virtual Museum'))},300)},900)}
-function pzAct(a){pzSound(true);if(a==='enter'){if(!S.ticket&&!pz.anon){openTicket(true);return}enterMuseum()}if(a==='ticket')openTicket();if(a==='wish')openWish()}
+function pzAct(a){pzSound(true);if(a==='enter'){if(!S.ticket&&!pz.anon){openTicket(true);return}enterMuseum()}if(a==='ticket')openTicket();if(a==='wish')openWish();if(['auction','legal','tax','press','cafe'].includes(a))openPzPlace(a)}
 function ticketHTML(){const n=String(1000+((S.name||'x').length*7919+(S.tn||1))%9000).padStart(5,'0');const d=new Date().toLocaleDateString(LANG==='it'?'it-IT':LANG);
  return `<div style="display:flex;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);margin:12px 0;background:#f7f1e6;border:1px solid var(--line)"><div style="flex:1;padding:16px 18px;background:linear-gradient(135deg,#fffbf4,#f3e7d0)"><div class="label" style="color:#e2462c">${T('BIGLIETTO · INGRESSO GRATUITO')}</div><div style="font-family:Questrial;font-size:26px;line-height:1.1;margin:6px 0">Re d'Ital<span style="color:#c98c0b">IA</span> Art<br><b style="font-family:Figtree;font-size:15px;letter-spacing:2px">VIRTUAL MUSEUM</b></div><div class="meta">${esc(S.name||T('Ospite'))} · ${d}</div><div class="meta">${T('Valido per museo, Galleria Eventi e Cupola')}</div></div><div style="width:110px;border-left:3px dashed #c9b48e;background:#1c1915;color:#f2b230;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px"><b style="font-size:30px">+5</b><span style="font-size:12px;font-weight:800">PIERO</span><span style="font-size:11px;color:#f7f1e6">N. ${n}</span></div></div>`}
 function openTicket(fromDoor){
