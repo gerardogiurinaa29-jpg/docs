@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Arte de comunicar el Arte</title>
+<meta name="claude:search" content="Dépliant digitale sfogliabile per artisti, illustrato con le opere degli artisti rappresentati: la galleria personale sulla piattaforma I-Piero, lo spazio espositivo nel Re d'ItalIA Art Virtual Museum, il corso di vendita «L'Arte di comunicare l'Arte» e la rete di consulenti di vendita. Pagine A4 in blu notte, oro e crema da sfogliare su telefono, tablet e computer, con un video dimostrativo per ogni parte. Una brochure commerciale costruita come un percorso di vendita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: commerciale ed elegante, come il dépliant Re d'Italia Art
+   IDEA: un folder A4 sfogliabile che accompagna l'artista lungo un percorso di vendita
+   PICTURE: immagini del museo e del Market, con un video per ogni parte
+   COLOUR and TYPE: blu notte, oro, crema; Source Serif 4 e Source Sans 3
+   LAYOUT: barra blu, una pagina per schermata, due pagine affiancate su schermi larghi */
+:root{--navy:#06142A;--navy2:#0E2142;--gold:#C9A24A;--gold2:#D9B45F;--cream:#F7DCCB;--mute:#8FA6C4;--ink:#1A1A1A;--brown:#8A6A28;--line:#B8913A;--serif:'Source Serif 4',Georgia,serif;--sans:'Source Sans 3',system-ui,sans-serif;color-scheme:dark}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.track{scroll-behavior:auto}}
+.app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding-block:8px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--gold);background:var(--navy)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.brand img{height:22px;width:auto;display:block}
+.brand span{font-family:var(--serif);font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{appearance:none;border:1px solid var(--gold);background:transparent;color:var(--cream);font:700 12px var(--sans);letter-spacing:.1em;padding:7px 10px;border-radius:2px;cursor:pointer;min-height:32px}
+.btn:focus-visible,.vc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.stage{flex:1;min-height:0;position:relative}
+.track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fit{width:calc(794px*var(--s,.4));height:calc(1123px*var(--s,.4));position:relative;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pg{width:794px;height:1123px;overflow:hidden;position:absolute;left:0;top:0;transform:scale(var(--s,.4));transform-origin:0 0;background:var(--cream);color:var(--ink);box-sizing:border-box;padding:48px 64px 56px;display:flex;flex-direction:column}
+.pg *{box-sizing:border-box}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(6,20,42,.8);color:var(--gold2);font-size:20px;cursor:pointer;display:none;z-index:3}
+.prev{left:max(12px,env(safe-area-inset-left,0px))}.next{right:max(12px,env(safe-area-inset-right,0px))}
+@media (min-width:900px) and (hover:hover){.nav{display:block}}
+.hint{flex:none;text-align:center;font-size:11px;letter-spacing:.14em;color:var(--mute);padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+.slide.spacer{display:none}
+.spread .slide{flex:0 0 50%;scroll-snap-align:none;scroll-snap-stop:normal}
+.spread .slide.spacer{display:flex}
+.spread .slide.sp-l{scroll-snap-align:start;scroll-snap-stop:always;justify-content:flex-end}
+.spread .slide.sp-r{justify-content:flex-start}
+.spread .sp-l .fit:after,.spread .sp-r .fit:after{content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none;z-index:2}
+.spread .sp-l .fit:after{right:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.18))}
+.spread .sp-r .fit:after{left:0;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,0))}
+/* page parts */
+.hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:3px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.14em}
+.hd img{height:22px;width:auto;display:block}
+.hd i{font-family:var(--serif);font-weight:400;letter-spacing:0;font-size:13px}
+.k{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--navy)}
+.h1{margin:0;font-family:var(--serif);font-weight:700;font-size:46px;line-height:1.04;text-wrap:balance}
+.lede{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.32;color:var(--brown)}
+.lede b{font-style:normal;color:var(--navy)}
+.sf{font-family:var(--serif);font-size:19px;line-height:1.45;margin:0;text-wrap:pretty}
+.tx{font-size:15.5px;line-height:1.5;color:#2B2420;margin:0;text-wrap:pretty}
+.rule{border-top:1px solid var(--ink)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
+.it{display:flex;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid var(--ink)}
+.it b{font-family:var(--serif);font-size:21px;line-height:1.15}
+.it span{font-size:15px;line-height:1.45;color:#2B2420}
+.ph{width:100%;display:block;object-fit:cover;border:1px solid rgba(6,20,42,.25)}
+.cap{font-size:12px;line-height:1.4;color:#4A3F38;font-style:italic;margin-top:5px}
+.badge{display:flex;gap:14px;align-items:center;background:var(--navy);color:var(--cream);padding:14px 18px;border-top:3px solid var(--gold)}
+.badge .s{font-family:var(--serif);font-size:34px;color:var(--gold2);line-height:1}
+.badge p{margin:0;font-size:15px;line-height:1.4}
+.ft{margin-top:auto;padding-top:10px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--navy)}
+.wall{display:flex;justify-content:center;align-items:flex-end;gap:12px}
+.wall figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.wall img{display:block;width:auto;max-width:100%;object-fit:contain;border:5px solid #fff;box-shadow:0 6px 16px rgba(6,20,42,.28)}
+.wall figcaption{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#4A3F38;text-transform:uppercase;white-space:nowrap}
+.dkw figcaption{color:var(--gold2)}.dkw img{border-color:#F7DCCB}
+.hero{position:relative;margin-top:20px;width:666px;height:310px;overflow:hidden;border:1px solid var(--gold);background:radial-gradient(ellipse 60% 70% at 50% 38%,#1d3a6e 0%,#0b1d3c 45%,#040c1b 100%);perspective:700px}
+.hero .fl{position:absolute;left:-40%;right:-40%;bottom:-40px;height:190px;transform:rotateX(72deg);transform-origin:50% 100%;background-image:linear-gradient(rgba(217,180,95,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(217,180,95,.45) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent 95%);mask-image:linear-gradient(to top,#000 20%,transparent 95%)}
+.hero .ce{position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(#000a,transparent)}
+.hero img{position:absolute;border:4px solid #F7DCCB;box-shadow:0 0 30px rgba(120,170,255,.35),0 14px 30px rgba(0,0,0,.6)}
+.hero .w1{left:22px;top:58px;height:170px;transform:rotateY(52deg);transform-origin:left center;filter:brightness(.82)}
+.hero .w2{left:118px;top:78px;height:130px;transform:rotateY(48deg);transform-origin:left center;filter:brightness(.7)}
+.hero .w3{left:258px;top:36px;height:168px}
+.hero .w4{right:118px;top:78px;height:130px;transform:rotateY(-48deg);transform-origin:right center;filter:brightness(.7)}
+.hero .w5{right:22px;top:58px;height:170px;transform:rotateY(-52deg);transform-origin:right center;filter:brightness(.82)}
+.hero .lt{position:absolute;left:220px;top:0;width:226px;height:310px;background:linear-gradient(rgba(255,240,200,.18),transparent 70%);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);pointer-events:none}
+.hero .av{position:absolute;left:318px;top:222px;width:30px}
+.hero .av i{display:block;width:24px;height:24px;border-radius:50%;margin:0 auto;background:#E9C79A}
+.hero .av b{display:block;width:30px;height:46px;border-radius:15px 15px 6px 6px;margin-top:4px;background:#C9A24A}
+.hero .ch{position:absolute;background:rgba(6,20,42,.82);border:1px solid rgba(217,180,95,.7);color:#F7DCCB;font-size:12.5px;line-height:1.3;padding:7px 11px;border-radius:12px;backdrop-filter:blur(4px);text-align:left}
+.hero .ch small{display:block;font-size:9.5px;letter-spacing:.14em;color:#D9B45F;margin-top:3px}
+.hero .c1{left:392px;top:212px;width:220px;padding-left:46px}
+.hero .c1 img{left:8px;top:9px;width:30px;height:30px;border-radius:50%;border:1px solid #D9B45F;box-shadow:none}
+.hero .c2{left:16px;top:14px;font-weight:700;letter-spacing:.06em}
+.hero .c2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE39A;margin-right:7px;box-shadow:0 0 8px #5BE39A}
+.hero .c3{left:40px;top:252px;font-weight:700}
+.dir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.dir div{background:var(--navy);color:var(--cream);padding:18px 16px;border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:8px;min-height:190px}
+.dir .n{font-family:var(--serif);font-weight:700;font-size:46px;color:var(--gold2);line-height:1}
+.dir b{font-family:var(--serif);font-size:25px;line-height:1.1}
+.dir span:last-child{font-size:15.5px;line-height:1.4;color:#E9D3C4}
+.always{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 18px;border:2px solid var(--navy)}
+.always b{font-family:var(--serif);font-size:22px;color:var(--navy)}
+.always span{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--brown)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;margin-top:20px}
+.big div{border-top:2px solid var(--navy);padding-top:10px;display:flex;flex-direction:column;gap:3px}
+.big b{font-family:var(--serif);font-size:24px;line-height:1.15;color:var(--navy)}
+.big span{font-size:15.5px;color:#4A3F38;line-height:1.35}
+.quote{margin-top:20px;padding:16px 20px;background:var(--navy);color:var(--cream);border-top:3px solid var(--gold);font-family:var(--serif);font-style:italic;font-size:23px;line-height:1.3}
+.quote span{color:var(--gold2)}
+.cons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.cons>div{border:1px solid rgba(217,180,95,.6);padding:22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.cons img{width:170px;height:170px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin-bottom:8px}
+.cons .ic{width:130px;height:130px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:60px;color:var(--gold2);margin-bottom:8px}
+.cons b{font-family:var(--serif);font-size:26px}
+.cons em{font-size:13px;letter-spacing:.12em;color:var(--mute);font-style:normal;text-transform:uppercase}
+.cons p{margin:8px 0 0;font-size:16px;line-height:1.45;color:#E9D3C4}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:18px}
+.facts div{padding:10px 10px 10px 0;display:flex;flex-direction:column;gap:3px}
+.facts div+div{padding-left:12px;border-left:1px solid var(--line)}
+.facts b{font-family:var(--serif);font-size:32px;line-height:1;color:var(--navy)}
+.facts span{font-size:14px;color:#4A3F38;line-height:1.3}
+.pct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.pct div{background:var(--navy);color:var(--cream);padding:26px 22px;border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:8px}
+.pct b{font-family:var(--serif);font-weight:700;font-size:88px;line-height:.9;color:var(--gold2)}
+.pct span{font-size:17px;line-height:1.4;color:#E9D3C4}
+.steps{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--ink)}
+.steps li:last-child{border-bottom:1px solid var(--ink)}
+.steps em{font-style:normal;font-family:var(--serif);font-weight:700;font-size:30px;color:var(--gold);line-height:1}
+.steps b{font-family:var(--serif);font-size:21px}
+.steps span{display:block;font-size:15.5px;color:#2B2420;line-height:1.4;margin-top:2px}
+.det{margin:0;padding:0;list-style:none}
+.det li{padding:7px 0;border-top:1px solid rgba(26,26,26,.35);font-size:15px;line-height:1.4;color:#2B2420}
+.det li b{font-family:var(--serif);font-size:17px;color:var(--navy)}
+.mult{margin-top:6px;text-align:center;font-family:var(--serif);font-size:26px;line-height:1.25}
+.mult span{display:block;color:var(--brown);font-style:italic}.mult b{color:var(--navy)}
+.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.mx div{border:1px solid rgba(217,180,95,.6);padding:16px;display:flex;flex-direction:column;gap:6px}
+.mx b{font-family:var(--serif);font-size:19px;color:var(--gold2)}
+.mx span{font-size:15.5px;line-height:1.4;color:#E9D3C4}
+.mx .c{background:var(--gold);border-color:var(--gold)}.mx .c b{color:var(--navy)}.mx .c span{color:var(--navy)}
+.opp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.opp div{background:var(--navy);color:var(--cream);padding:12px 14px;border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:3px}
+.opp b{font-family:var(--serif);font-size:20px;color:var(--gold2)}.opp span{font-size:14px;line-height:1.35;color:#E9D3C4}
+.earn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.earn div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 2px;border-top:2px solid var(--navy)}
+.earn b{font-family:var(--serif);font-size:16px;color:var(--navy)}.earn span{font-size:11.5px;line-height:1.25;color:#4A3F38}
+.pay{margin-top:8px}
+.pay .bar{display:flex;height:74px;border:2px solid var(--navy)}
+.pay .eu{flex:0 0 70%;background:var(--navy);color:var(--cream);display:flex;flex-direction:column;justify-content:center;padding:0 18px;font-family:var(--serif);font-weight:700;font-size:30px}
+.pay .pi{flex:0 0 30%;background:var(--gold);color:var(--navy);display:flex;align-items:center;gap:8px;padding:0 10px;font-family:var(--serif);font-weight:700;font-size:22px;flex-wrap:wrap;align-content:center}
+.pay small{display:block;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.06em;opacity:.85;width:100%}
+.pay .pi small{margin-top:-14px}
+.pay .eq{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:15px;color:#2B2420}
+.win{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px;border-top:2px solid var(--navy);border-bottom:2px solid var(--navy)}
+.win div{padding:12px 10px;display:flex;flex-direction:column;gap:3px;text-align:center}
+.win div+div{border-left:1px solid var(--line)}
+.win b{font-family:var(--serif);font-size:20px;color:var(--navy)}.win span{font-size:14px;color:#4A3F38}
+.cur{margin-top:16px;display:flex;gap:16px;align-items:center;padding:12px 14px;border:1px solid rgba(217,180,95,.6)}
+.cur img{width:78px;height:78px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.cur div{display:flex;flex-direction:column;gap:2px}.cur b{font-family:var(--serif);font-size:22px}.cur em{font-style:normal;font-size:13px;color:var(--mute)}
+.tm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;margin-top:10px}
+.tm div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.tm img{width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-bottom:4px}
+.tm b{font-family:var(--serif);font-size:13px;line-height:1.15}.tm span{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.where div{padding:10px;text-align:center}.where div+div{border-left:1px solid rgba(201,162,74,.6)}
+.where b{font-family:var(--serif);font-size:24px;color:var(--gold2);display:block}.where span{font-size:14px;color:#E9D3C4}
+.pres{margin-top:16px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:center;background:var(--navy);color:var(--cream);padding:12px;border-top:3px solid var(--gold)}
+.pres>img{width:250px;height:190px;object-fit:cover;object-position:40% 30%;display:block}
+.pres>div{display:flex;flex-direction:column;gap:4px}
+.pres b{font-family:var(--serif);font-size:46px;line-height:1;color:var(--gold2)}
+.pres span{font-family:var(--serif);font-size:18px;line-height:1.3}
+.pres em{font-style:normal;font-size:12px;letter-spacing:.08em;color:var(--mute);margin-bottom:6px}
+.vcs{grid-template-columns:90px minmax(0,1fr);padding:6px 10px 6px 6px;background:#0E2142;box-shadow:none}
+.vcs .th{width:90px;height:56px}.vcs .pl{width:30px;height:30px}
+.vid video{width:auto!important;max-width:100%;max-height:calc(100vh - 120px)}
+/* video card */
+.vc{appearance:none;border:0;cursor:pointer;width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:10px 14px 10px 10px;background:var(--navy);border-top:3px solid var(--gold);box-shadow:0 8px 20px rgba(6,20,42,.25);text-align:left;font-family:var(--sans)}
+.vc .th{position:relative;width:150px;height:84px;overflow:hidden;background:#0E2142}
+.vc .th img{width:100%;height:100%;object-fit:cover;display:block}
+.vc .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.vc .pl:after{content:"";border-left:13px solid var(--navy);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.vc:hover .pl{transform:translate(-50%,-50%) scale(1.1)}
+.vc .w{display:flex;flex-direction:column;gap:4px}
+.vc .a1{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--gold2)}
+.vc .a2{font-family:var(--serif);font-size:16px;line-height:1.2;color:var(--cream)}
+.vc .a3{font-size:11.5px;color:var(--mute)}
+/* dark pages */
+.dk{background:var(--navy);color:var(--cream)}
+.dk .hd{border-color:var(--gold)}.dk .k{color:var(--gold2)}.dk .lede{color:var(--gold2)}.dk .tx{color:#E9D3C4}.dk .rule,.dk .it,.dk .ft{border-color:rgba(217,180,95,.5)}.dk .ft{color:var(--gold2)}.dk .it span{color:#E9D3C4}
+</style>
+
+<div class="app">
+<header class="bar">
+ <div class="brand"><img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art"><span>El Arte de comunicar el Arte</span></div>
+ <span class="count" id="count">1 / 14</span>
+ <button class="btn" id="b-idx" aria-label="Índice de páginas">☰ ÍNDICE</button>
+</header>
+<div class="stage">
+<div class="track" id="track">
+
+<!-- 1 COPERTINA -->
+<style>
+.cov{background:var(--navy);color:var(--cream);padding:0;align-items:stretch}
+.cov .fr{position:absolute;inset:22px;border:1px solid rgba(201,162,74,.7);pointer-events:none}
+.cov .in{position:relative;padding:62px 70px 54px;display:flex;flex-direction:column;height:100%;align-items:center;text-align:center}
+.cov .ti{font-family:var(--serif);font-weight:700;font-size:66px;line-height:1;margin:26px 0 0}
+.cov .ti em{color:var(--gold2)}
+.cov .tg{font-family:var(--serif);font-style:italic;font-size:26px;color:var(--gold2);margin-top:16px}
+.cov .im{margin-top:28px;width:100%;height:372px;object-fit:cover;border:1px solid var(--gold)}
+.cov .tre{margin-top:26px;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.cov .tre div{padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.cov .tre div+div{border-left:1px solid rgba(201,162,74,.6)}
+.cov .tre b{font-family:var(--serif);font-size:19px;line-height:1.2}
+.cov .tre span{font-size:13px;color:var(--mute);letter-spacing:.08em}
+</style>
+<div class="slide" data-i="0"><div class="fit"><div class="pg cov"><div class="fr" style="bottom:150px"></div><div class="in" style="padding-bottom:0">
+ <img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art" style="height:44px;width:auto">
+ <div class="k" style="margin-top:16px;color:var(--gold2);letter-spacing:.2em">M&amp;M RE D'ITALIA ART PRESENTA</div>
+ <svg viewBox="0 0 200 200" width="96" height="96" style="margin-top:10px" aria-label="Proyecto ganador">
+  <defs><path id="sc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+  <circle cx="100" cy="100" r="96" fill="#C9A24A"/><circle cx="100" cy="100" r="88" fill="#06142A"/><circle cx="100" cy="100" r="58" fill="none" stroke="#C9A24A" stroke-width="1.5"/>
+  <text font-family="Source Sans 3,sans-serif" font-size="15" font-weight="700" letter-spacing="3.2" fill="#D9B45F"><textPath href="#sc">PROYECTO GANADOR · CULTURA CRESCE ·</textPath></text>
+  <path d="M100,68 l8.5,17.2 19,2.8 -13.7,13.4 3.2,18.9 -17-8.9 -17,8.9 3.2-18.9 -13.7-13.4 19-2.8z" fill="#D9B45F"/>
+ </svg>
+ <h1 class="ti" style="font-size:112px;margin-top:2px;color:var(--gold2);letter-spacing:-.01em">I-Piero</h1>
+ <div class="tg" style="margin-top:8px;font-size:28px;color:var(--cream)">La ciudad 3D del arte. <em style="color:var(--gold2)">Premiada por las instituciones.</em></div>
+ <p style="margin:16px 0 0;max-width:600px;font-size:17px;line-height:1.5;color:#E9D3C4">Ganador de la convocatoria <b style="color:var(--cream)">«Cultura Cresce» de Invitalia</b>, cofinanciada por el <b style="color:var(--cream)">Ministerio de Cultura de Italia</b> y la<b style="color:var(--cream)">Unión Europea</b>.</p>
+ <img src="../../rete-clz/depliant/img/f_vr.jpg" alt="Una visitatrice esplora l'arte con il visore di realtà virtuale" style="margin-top:14px;width:666px;height:318px;object-fit:cover;object-position:50% 30%;display:block;border:1px solid var(--gold)">
+<div style="margin-top:6px;font-size:11px;letter-spacing:.08em;color:var(--mute)">EL ARTE SE VISITA DESDE CUALQUIER LUGAR · FOTO PEXELS</div>
+ <div class="tre" style="margin-top:12px">
+  <div><span>1</span><b>Formación</b></div>
+  <div><span>2</span><b>Espacio expositivo</b></div>
+  <div><span>3</span><b>Musealización</b></div>
+ </div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:128px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-top:4px solid var(--gold)"><img src="../../rete-clz/depliant/img/loghi.png" alt="Coesione Italia 21-27 Cultura, Cofinanziato dall'Unione europea, Repubblica Italiana, Ministero della Cultura" style="width:740px;height:auto;display:block"></div>
+</div></div></div>
+
+<div class="slide" data-i="1"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>Nuestro principio</i><span>2</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">NUESTRO PRINCIPIO</div>
+  <h2 class="h1" style="font-size:48px">No te vendemos un pez.<br>Te enseñamos a pescar.</h2>
+  <div class="lede">Y luego pescamos juntos: <b>un equipo unido con Re d'Italia Art</b>, con un único objetivo: <b>crecer</b>.</div>
+ </div>
+ <div class="pres">
+  <img src="../../rete-clz/depliant/img/marco_spagna.jpg" alt="Il presidente Marco Giordano accanto a un'opera dedicata alla Spagna">
+  <div><b>14 años</b><span>de éxitos valorizando el arte italiano en el mundo</span><em>Marco Giordano · Presidente de Re d'Italia Art</em>
+  <button class="vc vcs" data-v="marco" data-t="0"><span class="th"><img src="../../rete-clz/depliant/img/p_marco.jpg" alt=""><span class="pl"></span></span><span class="w"><span class="a1">▶ VER EL VÍDEO · 0:54</span><span class="a2">Marco Giordano presenta Re d'Italia Art</span></span></button></div>
+ </div>
+ <svg viewBox="0 0 666 430" width="666" height="300" style="display:block;margin-top:8px" aria-label="Tre prodotti che insieme si moltiplicano">
+  <g font-family="Source Serif 4,Georgia,serif" text-anchor="middle">
+  <circle cx="333" cy="140" r="128" fill="#06142A" fill-opacity=".92"/>
+  <circle cx="245" cy="290" r="128" fill="#0E2142" fill-opacity=".88"/>
+  <circle cx="421" cy="290" r="128" fill="#1B3460" fill-opacity=".86"/>
+  <circle cx="333" cy="240" r="46" fill="#C9A24A"/>
+  <text x="333" y="236" font-size="15" font-weight="700" fill="#06142A" font-family="Source Sans 3,sans-serif" letter-spacing="1.5">JUNTOS</text>
+  <text x="333" y="256" font-size="17" font-weight="700" fill="#06142A">crecer</text>
+  <text x="333" y="72" font-size="40" font-weight="700" fill="#D9B45F">1</text><text x="333" y="104" font-size="25" font-weight="700" fill="#F7DCCB">Formación</text><text x="333" y="128" font-size="15" fill="#E9D3C4" font-family="Source Sans 3,sans-serif">aprendes a vender</text><text x="333" y="147" font-size="15" fill="#E9D3C4" font-family="Source Sans 3,sans-serif">y a construirte un nombre</text>
+  <text x="195" y="282" font-size="40" font-weight="700" fill="#D9B45F">2</text><text x="190" y="314" font-size="23" font-weight="700" fill="#F7DCCB">Espacio</text><text x="190" y="338" font-size="23" font-weight="700" fill="#F7DCCB">expositivo</text><text x="190" y="362" font-size="15" fill="#E9D3C4" font-family="Source Sans 3,sans-serif">la galería en I-Piero</text>
+  <text x="471" y="282" font-size="40" font-weight="700" fill="#D9B45F">3</text><text x="476" y="314" font-size="23" font-weight="700" fill="#F7DCCB">Musealización</text><text x="476" y="338" font-size="15" fill="#E9D3C4" font-family="Source Sans 3,sans-serif">el museo virtual</text><text x="476" y="357" font-size="15" fill="#E9D3C4" font-family="Source Sans 3,sans-serif">y la historización</text>
+  </g>
+ </svg>
+ <div class="mult"><span>Cada uno tiene un valor.</span><b>Juntos se multiplican.</b></div>
+ <div class="always"><b>Siempre en equipo contigo</b><span>Asesoramiento curatorial y de gestión</span></div>
+ <div class="ft"><span>En las páginas siguientes: cada línea en síntesis y luego en detalle.</span><span>2</span></div>
+</div></div></div>
+
+<div class="slide" data-i="2"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En síntesis · Línea 1 · Formación</i><span>3</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">EL CURSO «EL ARTE DE COMUNICAR EL ARTE»</div>
+  <h2 class="h1" style="font-size:52px">Aprende a vender.<br>Construye tu nombre.</h2>
+ </div>
+ <div class="facts">
+  <div><b>Online</b><span>desde donde quieras</span></div>
+  <div><b>12</b><span>semanas</span></div>
+  <div><b>2 horas</b><span>a la semana, en directo</span></div>
+  <div><b>Siempre</b><span>clases grabadas</span></div>
+ </div>
+ <div class="big"><div><b>Saber venderse</b><span>sistema del arte, marca personal, redes sociales</span></div><div><b>Saber vender</b><span>el coleccionista, la negociación, el cierre</span></div><div><b>La IA</b><span>tu asistente 360 grados</span></div><div><b>Herramientas listas</b><span>posts, mensajes, ficha de obra, cotizaciones oficiales</span></div></div>
+ <div class="quote">«Transformar un like en una consulta, <span>y una consulta en una venta.</span>»</div>
+ <img class="ph" src="../../rete-clz/depliant/img/f_dealer2.jpg" alt="Una consulente d'arte presenta un dipinto a un collezionista" style="margin-top:16px;height:290px;object-position:50% 30%"><div class="cap">Saber presentar una obra al coleccionista: el corazón del curso. Foto Pexels.</div>
+ <div style="margin-top:auto"><button class="vc" data-v="corso" data-t="0"><span class="th"><img src="../../rete-clz/depliant/img/p_corso.jpg" alt=""><span class="pl"></span></span><span class="w"><span class="a1">▶ VER EL VÍDEO · 1:26</span><span class="a2">El curso en un minuto y medio</span><span class="a3">Vídeo demostrativo M&amp;M Re d'Italia Art (en italiano)</span></span></button></div>
+</div></div></div>
+
+<div class="slide" data-i="3"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En detalle · Formación</i><span>4</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">1 · FORMACIÓN · EN DETALLE</div>
+  <h2 class="h1" style="font-size:52px">El programa<br>del curso</h2>
+ </div>
+ <div class="big"><div><b>Saber venderse</b><span>sistema del arte, marca personal, redes</span></div><div><b>Saber vender</b><span>el coleccionista, la negociación, el cierre</span></div><div><b>El coeficiente</b><span>construirlo y aplicarlo</span></div><div><b>Leads y referidos</b><span>encontrar clientes y fidelizarlos</span></div><div><b>La IA</b><span>tu asistente 360 grados</span></div><div><b>Después del curso</b><span>6 meses con Gerardo Giurin, certificado</span></div></div>
+ <img class="ph" src="../../rete-clz/depliant/img/f_studio.jpg" alt="Un'artista mostra un dipinto a un visitatore nello studio" style="margin-top:22px;height:380px;object-position:50% 40%"><div class="cap">Contar la obra, conquistar al coleccionista. Foto Pexels.</div>
+ <div class="ft"><span>Online · 12 semanas · 2 horas a la semana en directo · clases grabadas</span><span>4</span></div>
+</div></div></div>
+
+<div class="slide" data-i="4"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En síntesis · Línea 2 · Espacio expositivo</i><span>5</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">TU GALERÍA EN I-PIERO</div>
+  <h2 class="h1" style="font-size:52px">Un espacio tuyo,<br>abierto al mundo</h2>
+ </div>
+ <div class="badge" style="margin-top:18px"><span class="s">★</span><p>Proyecto ganador de la convocatoria <b>«Cultura Cresce» de Invitalia</b>, cofinanciada por el <b>Ministerio de Cultura de Italia</b> y <b>Unión Europea</b>.</p></div>
+ <div class="big"><div><b>1 de 50.000</b><span>espacios de la ciudad 3D del arte, en propiedad</span></div><div><b>24 horas al día</b><span>visible desde todo el mundo</span></div><div><b>Venta directa</b><span>el coleccionista te contacta a ti</span></div><div><b>Market</b><span>ofertas y subastas con tiempo</span></div></div>
+ <img class="ph" src="../../rete-clz/depliant/img/f_galleria.jpg" alt="Una grande galleria d'arte contemporanea con i visitatori" style="margin-top:22px;height:380px;object-position:50% 50%"><div class="cap">Un espacio tuyo, siempre abierto. Foto Jim Sung, Unsplash.</div>
+ 
+ <div style="margin-top:auto"><button class="vc" data-v="market" data-t="0"><span class="th"><img src="../../rete-clz/depliant/img/p_market.jpg" alt=""><span class="pl"></span></span><span class="w"><span class="a1">▶ VER EL VÍDEO · 2:41</span><span class="a2">El Market de I-Piero: el mercado que nunca cierra</span><span class="a3">Vídeo demostrativo M&amp;M Re d'Italia Art (en italiano)</span></span></button></div>
+</div></div></div>
+
+<div class="slide" data-i="5"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En detalle · Espacio expositivo</i><span>6</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">2 · ESPACIO EXPOSITIVO · EN DETALLE</div>
+  <h2 class="h1" style="font-size:52px">Tu galería<br>en I-Piero</h2>
+ </div>
+ <div class="big"><div><b>En propiedad</b><span>1 de los 50.000 espacios de la ciudad 3D</span></div><div><b>Para siempre</b><span>por tiempo indefinido, abierta 24/7</span></div><div><b>Tu escaparate</b><span>obras en HD, cotizaciones oficiales, contactos</span></div><div><b>Se vende</b><span>venta directa, ofertas y subastas</span></div><div><b>Asesor personal</b><span>de ventas, online</span></div><div><b>Un público que vuelve</b><span>avatares, premios, Senecio la IA</span></div></div>
+ <div class="k" style="margin-top:20px">UN BIEN QUE TRABAJA PARA TI</div>
+ <div class="opp">
+  <div><b>Revéndelo</b><span>en el Market de la plataforma</span></div>
+  <div><b>Alquílalo</b><span>a artistas y coleccionistas</span></div>
+  <div><b>Hazlo ver</b><span>más visualizaciones con la moneda virtual Piero</span></div>
+ </div>
+ <div style="margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+  <div><img class="ph" src="../../rete-clz/depliant/img/f_conv.jpg" alt="Una vendita dal vivo in galleria" style="height:300px;object-position:50% 40%"><div class="cap"><b style="font-style:normal;color:var(--navy)">En vivo</b> · en Italia y en España. Foto Pexels.</div></div>
+  <div><img class="ph" src="../../rete-clz/depliant/img/f_online.jpg" alt="Una consulente di vendita in videochiamata con un collezionista" style="height:300px;object-position:50% 50%"><div class="cap"><b style="font-style:normal;color:var(--navy)">Online</b> · en todo el mundo. Foto Pexels.</div></div>
+ </div>
+ <div class="ft"><span>Tu espacio, tu escaparate al mundo.</span><span>6</span></div>
+</div></div></div>
+
+<div class="slide" data-i="6"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>El sistema virtuoso de I-Piero</i><span>7</span></div>
+ <div style="margin-top:22px;display:flex;flex-direction:column;gap:8px">
+  <div class="k">LA MONEDA VIRTUAL PIERO</div>
+  <h2 class="h1" style="font-size:50px">Un sistema en el que<br>todos ganan</h2>
+ </div>
+ <div class="k" style="margin-top:18px">EL VISITANTE LLENA SU WALLET DIGITAL</div>
+ <div class="earn"><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Entra</b><span>en la plataforma</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Visita</b><span>los espacios de los artistas</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Habla</b><span>con los artistas</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Reseña</b><span>las obras</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Juega</b><span>desafíos y premios</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Invita</b><span>amigos: más invitaciones, más Piero</span></div><div><svg viewBox="0 0 60 60" width="34" height="34" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg><b>Compra</b><span>una obra</span></div></div>
+ <div class="k" style="margin-top:20px">EJEMPLO: UNA OBRA DE 1.000 €</div>
+ <div class="pay">
+  <div class="bar"><div class="eu">700 €<small>euros o dólares</small></div><div class="pi"><svg viewBox="0 0 60 60" width="30" height="30" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#C9A24A"/><circle cx="30" cy="30" r="22" fill="none" stroke="#06142A" stroke-width="2"/><text x="30" y="39" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="26" fill="#06142A">P</text></svg>300 Piero<small>hasta el 30%</small></div></div>
+  <div class="eq"><span>El coleccionista paga <b>700 €</b> y <b>300 Piero</b>.</span><span>El artista cobra <b>700 €</b> y <b>300 Piero</b>.</span></div>
+ </div>
+ <div class="k" style="margin-top:20px">EL ARTISTA REUTILIZA SUS PIERO</div>
+ <div class="opp">
+  <div><b>Publicita</b><span>su espacio en la plataforma</span></div>
+  <div><b>Regala Piero</b><span>a los visitantes, para atraerlos</span></div>
+  <div><b>El ciclo vuelve a empezar</b><span>más visitas, más ventas</span></div>
+ </div>
+ <div class="win">
+  <div><b>El visitante</b><span>compra arte gastando menos</span></div>
+  <div><b>El artista</b><span>vende más y se da a conocer</span></div>
+  <div><b>La plataforma</b><span>crece con su comunidad</span></div>
+ </div>
+<svg viewBox="0 0 666 262" width="666" height="262" style="display:block;margin-top:12px" aria-label="Il ciclo della moneta Piero tra visitatore, artista e piattaforma">
+  <defs><marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#B8913A"/></marker></defs>
+  <g fill="none" stroke="#B8913A" stroke-width="3">
+   <path d="M175,95 C250,20 410,20 488,92" marker-end="url(#ap)"/>
+   <path d="M505,165 C440,240 225,240 160,168" marker-end="url(#ap)"/>
+  </g>
+  <g font-family="Source Serif 4,Georgia,serif" text-anchor="middle">
+   <circle cx="110" cy="130" r="72" fill="#06142A"/><text x="110" y="126" fill="#F7DCCB" font-size="20" font-weight="700">Visitante</text><text x="110" y="148" fill="#D9B45F" font-size="13" font-family="Source Sans 3,sans-serif">gana Piero</text>
+   <circle cx="556" cy="130" r="72" fill="#06142A"/><text x="556" y="126" fill="#F7DCCB" font-size="20" font-weight="700">Artista</text><text x="556" y="148" fill="#D9B45F" font-size="13" font-family="Source Sans 3,sans-serif">vende y reutiliza Piero</text>
+   <text x="333" y="16" fill="#1A1A1A" font-size="16" font-family="Source Sans 3,sans-serif">compra obras con euros + Piero</text>
+   <text x="333" y="254" fill="#1A1A1A" font-size="16" font-family="Source Sans 3,sans-serif">regala Piero y se hace publicidad</text>
+   <circle cx="333" cy="130" r="44" fill="#C9A24A"/><text x="333" y="140" fill="#06142A" font-size="34" font-weight="700">P</text>
+   <text x="333" y="196" fill="#8A6A28" font-size="15" font-style="italic">I-Piero</text>
+  </g>
+ </svg>
+  <p class="tx" style="margin-top:auto;padding-top:10px;font-size:12px;color:#4A3F38">Ejemplo con 1 Piero = 1 €. Los valores y las reglas de la moneda virtual Piero los define el reglamento de la plataforma.</p>
+</div></div></div>
+
+<div class="slide" data-i="7"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En síntesis · Línea 3 · Musealización</i><span>8</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">RE D'ITALIA ART VIRTUAL MUSEUM</div>
+  <h2 class="h1" style="font-size:52px">Estar en un museo.<br>Entrar en la historia.</h2>
+ </div>
+ <div class="big"><div><b>Un espacio en el museo</b><span>tus obras en el recorrido de la visita</span></div><div><b>Historización</b><span>tu nombre en el sistema del arte</span></div><div><b>Exposiciones colectivas</b><span>en la Galería de Eventos, todo el año</span></div><div><b>Senecio, la IA</b><span>presenta tus obras a los visitantes</span></div></div>
+ <img class="ph" src="../../rete-clz/depliant/img/f_museo.jpg" alt="Una sala di museo in penombra con le opere illuminate" style="margin-top:20px;height:360px;object-position:50% 50%"><div class="cap">El museo: donde un nombre entra en la historia. Foto Stijn te Strake, Unsplash.</div>
+ 
+ <div style="margin-top:auto"><button class="vc" data-v="museo" data-t="0"><span class="th"><img src="../../rete-clz/depliant/img/p_museo.jpg" alt=""><span class="pl"></span></span><span class="w"><span class="a1">▶ VER EL VÍDEO · 5:51</span><span class="a2">La visita al Re d'ItalIA Art Virtual Museum</span><span class="a3">Vídeo demostrativo M&amp;M Re d'Italia Art (en italiano)</span></span></button></div>
+</div></div></div>
+
+<div class="slide" data-i="8"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>En detalle · Musealización</i><span>9</span></div>
+ <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">3 · MUSEALIZACIÓN · EN DETALLE</div>
+  <h2 class="h1" style="font-size:52px">Tu espacio<br>en el museo</h2>
+ </div>
+ <div class="big"><div><b>En el recorrido de la visita</b><span>junto a los artistas seleccionados</span></div><div><b>La Espiral</b><span>seis plantas de arte y la Cúpula de las exposiciones</span></div><div><b>Exposiciones colectivas</b><span>en la Galería de Eventos, todo el año</span></div><div><b>Historización</b><span>tu nombre en el sistema del arte</span></div><div><b>Contacto inmediato</b><span>voz, vídeo o chat con el artista</span></div><div><b>Senecio, la IA</b><span>presenta tus obras a los visitantes</span></div></div>
+ <img class="ph" src="../../rete-clz/depliant/img/f_futuro.jpg" alt="Un corridoio museale avveniristico con anelli di luce" style="margin-top:22px;height:380px;object-position:50% 50%"><div class="cap">El museo del futuro ya está aquí. Foto Pexels.</div>
+ <div class="ft"><span>Del museo a la historia del arte.</span><span>9</span></div>
+</div></div></div>
+
+<div class="slide" data-i="9"><div class="fit"><div class="pg dk">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art"><i>Juntos se multiplican</i><span>10</span></div>
+ <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">1 × 2 × 3</div>
+  <h2 class="h1" style="font-size:52px">Cada uno tiene un valor.<br>Juntos se multiplican.</h2>
+ </div>
+ <div class="mx">
+  <div><b>Formación × Espacio expositivo</b><span>Sabes contar las obras: la galería vende mejor.</span></div>
+  <div><b>Espacio expositivo × Musealización</b><span>Quien te descubre en el museo encuentra tu galería, y viceversa.</span></div>
+  <div><b>Musealización × Formación</b><span>Un nombre reconocido da fuerza a cada negociación.</span></div>
+  <div class="c"><b>El asesoramiento en el centro</b><span>Curatorial y de gestión: mantiene unidas las tres líneas.</span></div>
+ </div>
+ 
+ <img class="ph" src="../../rete-clz/depliant/img/f_museo_sera.jpg" alt="Il Re d'ItalIA Art Virtual Museum di sera" style="margin-top:22px;height:360px;object-position:50% 40%;border-color:var(--gold)"><div class="cap" style="color:var(--mute)">Formación, espacio y museo: un solo recorrido. El Re d'ItalIA Art Virtual Museum.</div>
+ <div style="margin-top:auto"><button class="vc" data-v="circuito" data-t="0"><span class="th"><img src="../../rete-clz/depliant/img/p_circuito.jpg" alt=""><span class="pl"></span></span><span class="w"><span class="a1">▶ VER EL VÍDEO · 2:35</span><span class="a2">Museo y Market dentro de I-Piero: un solo ecosistema</span><span class="a3">Vídeo demostrativo M&amp;M Re d'Italia Art (en italiano)</span></span></button></div>
+</div></div></div>
+
+<div class="slide" data-i="10"><div class="fit"><div class="pg dk" style="padding:0;position:relative;overflow:hidden">
+ <img src="../../rete-clz/depliant/img/f_museo_notte.jpg" alt="Il Re d'ItalIA Art Virtual Museum di notte" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%">
+ <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,40,.85) 0%,rgba(10,18,40,.1) 30%,rgba(10,18,40,0) 45%,rgba(10,18,40,.93) 74%,rgba(10,18,40,.97) 100%)"></div>
+ <div class="hd" style="position:relative;padding:40px 56px 0"><img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art"><i>Tu nombre, a la luz</i><span>11</span></div>
+ <div style="position:absolute;left:56px;right:56px;bottom:64px">
+  <div class="k">RE D'ITALIA ART VIRTUAL MUSEUM</div>
+  <h2 class="h1" style="font-size:50px;color:#fff;margin-top:10px">Las luces están encendidas.<br>Solo falta tu nombre.</h2>
+  <p style="color:#e9dcc0;font-size:19px;margin-top:14px;max-width:560px"><i>Cada noche el museo abre sus puertas al mundo. Tu sala ya está lista: descubre en qué planta.</i></p>
+ </div>
+</div></div></div>
+
+<div class="slide" data-i="11"><div class="fit"><div class="pg">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_navy.png" alt="Re d'Italia Art"><i>Condiciones claras</i><span>12</span></div>
+ <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px">
+  <div class="k">CÓMO FUNCIONA</div>
+  <h2 class="h1" style="font-size:52px">Comisiones solo sobre las ventas cerradas</h2>
+ </div>
+ <div class="pct">
+  <div><b>20%</b><span>ventas a través de la plataforma I-Piero</span></div>
+  <div><b>35%</b><span>ventas cerradas por los asesores con tus contactos</span></div>
+ </div>
+ <div class="k" style="margin-top:26px">EN CUATRO PASOS</div>
+ <ol class="steps">
+  <li><em>1</em><div><b>La entrevista</b><span>Te conocemos a ti y tus obras.</span></div></li>
+  <li><em>2</em><div><b>La visita guiada</b><span>Descubre I-Piero y el museo.</span></div></li>
+  <li><em>3</em><div><b>El montaje</b><span>Obras y cotizaciones oficiales en la galería y en el museo.</span></div></li>
+  <li><em>4</em><div><b>El recorrido</b><span>Curso y asesoramiento, siempre a tu lado.</span></div></li>
+ </ol>
+ 
+ <p class="tx" style="margin-top:auto;padding-top:12px;font-size:12.5px;color:#4A3F38">Trabajamos para favorecer la visibilidad y las ventas, como obligación de medios. Condiciones completas en las fichas de adhesión.</p>
+</div></div></div>
+
+<div class="slide" data-i="12"><div class="fit"><div class="pg dk">
+ <div class="hd"><img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art"><i>El primer paso</i><span>13</span></div>
+ <div style="margin-top:30px;display:flex;flex-direction:column;gap:12px">
+  <div class="k">EMPECEMOS</div>
+  <h2 class="h1" style="font-size:48px">Hazte empresario de ti mismo junto a Re d'Italia Art</h2>
+  <div class="lede">Construye tu carrera de artista. <b style="color:var(--cream)">Reserva tu visita guiada.</b></div>
+ </div>
+ <img src="../../rete-clz/depliant/img/f_kwong.jpg" alt="Una ragazza con il visore davanti a un'opera" style="margin-top:22px;width:666px;height:420px;object-fit:cover;display:block;border:1px solid var(--gold)">
+ <div style="margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px">
+  <div class="it"><b>M&amp;M Re d'Italia Art</b><span>Via San Leonardo, Tr. Migliaro, c/o San Leonardo Palace<br>84131 Salerno</span></div>
+  <div class="it"><b>Contacto</b><span>Tel. 089 301397<br><a href="https://reditaliaart.com" style="color:var(--gold2)">reditaliaart.com</a> · info@reditaliaart.com</span></div>
+ </div>
+ <div class="tre" style="margin-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);text-align:center">
+  <div style="padding:14px 8px;font-family:var(--serif);font-size:20px">Formación</div>
+  <div style="padding:14px 8px;font-family:var(--serif);font-size:20px;border-left:1px solid rgba(201,162,74,.6)">Espacio expositivo</div>
+  <div style="padding:14px 8px;font-family:var(--serif);font-size:20px;color:var(--gold2);border-left:1px solid rgba(201,162,74,.6)">Musealización</div>
+ </div>
+ <div class="ft"><span>P. IVA 06191200655</span><span>13</span></div>
+</div></div></div>
+
+<!-- 14 RETRO -->
+<div class="slide" data-i="13"><div class="fit"><div class="pg cov"><div class="fr"></div><div class="in" style="justify-content:center;gap:22px">
+ <img src="../../rete-clz/depliant/img/logo_cream.png" alt="Re d'Italia Art" style="height:64px;width:auto">
+ <div class="ti" style="font-size:52px;margin:0">El Arte de comunicar <em>el Arte</em></div>
+ <div class="tg" style="margin:0">No te vendemos un pez: te enseñamos a pescar.<br>Y luego pescamos juntos, con un único objetivo: crecer.</div>
+ <div style="width:120px;border-top:1px solid var(--gold);margin:8px 0"></div>
+ <div style="font-size:14px;letter-spacing:.14em;color:var(--mute);line-height:1.9">FORMACIÓN · ESPACIO EXPOSITIVO · MUSEALIZACIÓN<br>ASESORAMIENTO CURATORIAL Y DE GESTIÓN</div>
+ <div style="font-size:13px;line-height:1.6;color:#E9D3C4;max-width:460px;margin-top:14px">Un folleto digital y sostenible, pensado para hojearlo en el móvil, la tableta y el ordenador: sin impresión, siempre actualizado.</div>
+</div></div></div></div>
+
+</div>
+<button class="nav prev" id="prev" aria-label="Página anterior">‹</button>
+<button class="nav next" id="next" aria-label="Página siguiente">›</button>
+</div>
+<div class="hint" id="hint">DESLIZA PARA HOJEAR · TOCA LOS VÍDEOS PARA VERLOS</div>
+</div>
+
+<style>
+.index{position:fixed;inset:0;z-index:20;background:var(--navy);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.index header{display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--gold)}
+.index h2{margin:0;font-family:var(--serif);font-size:22px}
+.index ol{list-style:none;margin:0;padding:8px 0 calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;flex:1}
+.index li button{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid #2E466A;color:var(--cream);font:400 17px var(--serif);padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));cursor:pointer;min-height:44px}
+.index li button span{font:700 12px var(--sans);letter-spacing:.1em;color:var(--gold2)}
+.index li button[aria-current="true"]{background:var(--navy2)}
+.vid{position:fixed;inset:0;z-index:30;background:rgba(3,10,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.vid video{width:min(100%,calc((100vh - 120px)*16/9));max-height:calc(100vh - 120px);background:#000;border-top:3px solid var(--gold)}
+.vid .vt{width:min(100%,calc((100vh - 120px)*16/9));display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.vid .vt span{font-family:var(--serif);font-size:18px;color:var(--cream)}
+</style>
+<div class="index" id="idx" hidden role="dialog" aria-label="Índice">
+ <header><h2>Índice</h2><button class="btn" id="idx-x">CERRAR</button></header>
+ <ol id="idx-list"></ol>
+</div>
+<div class="vid" id="vid" hidden role="dialog" aria-label="Vídeo">
+ <div class="vt"><span id="vid-t"></span><button class="btn" id="vid-x">CERRAR ✕</button></div>
+ <video id="vid-v" controls playsinline webkit-playsinline preload="metadata"></video>
+</div>
+
+<script>
+{
+const TIT=["Portada","Nuestro principio","Formación · en síntesis","Formación · en detalle","Espacio expositivo · en síntesis","Espacio expositivo · en detalle","El sistema virtuoso de I-Piero","Musealización · en síntesis","Musealización · en detalle","Juntos se multiplican","Asesoramiento curatorial y de gestión","Condiciones claras","El primer paso","Contraportada"];
+const VID={marco:"Marco Giordano presenta Re d'Italia Art",circuito:"Museo y Market dentro de I-Piero",market:"El Market de I-Piero",museo:"Re d'ItalIA Art Virtual Museum",corso:"«El Arte de comunicar el Arte»"};
+const N=TIT.length,tr=document.getElementById('track'),cnt=document.getElementById('count');
+let cur=0,SP=false;
+const sp=document.createElement('div');sp.className='slide spacer sp-l';sp.setAttribute('aria-hidden','true');tr.insertBefore(sp,tr.firstChild);
+tr.querySelectorAll('.slide[data-i]').forEach(s=>{const p=+s.dataset.i+1;s.classList.add(p%2?'sp-r':'sp-l')});
+const isSp=()=>innerWidth>=900&&innerWidth>innerHeight*1.2;
+function fit(){SP=isSp();document.body.classList.toggle('spread',SP);const st=document.querySelector('.stage');const w=st.clientWidth,h=st.clientHeight;const s=SP?Math.min((w/2-12)/794,(h-16)/1123):Math.min((w-16)/794,(h-16)/1123);document.documentElement.style.setProperty('--s',s.toFixed(4));}
+function go(i,sm){i=Math.max(0,Math.min(N-1,i));let x;if(SP){let p=i+1;p-=p%2;x=p*tr.clientWidth/2;}else x=i*tr.clientWidth;tr.scrollTo({left:x,behavior:sm?'smooth':'auto'});}
+function step(d){go(cur+d*(SP?2:1),true)}
+function upd(){if(SP){let p=Math.round(tr.scrollLeft/(tr.clientWidth/2));p-=p%2;const a=Math.max(0,p-1),b=Math.min(N-1,p);cur=a;cnt.textContent=(a===b?String(a+1):(a+1)+'–'+(b+1))+' / '+N;}else{cur=Math.round(tr.scrollLeft/tr.clientWidth);cnt.textContent=(cur+1)+' / '+N;}}
+function buildIdx(){const ol=document.getElementById('idx-list');ol.innerHTML=TIT.map((t,i)=>`<li><button data-g="${i}"${i===cur?' aria-current="true"':''}><span>${i+1}</span>${t}</button></li>`).join('');}
+document.getElementById('idx-list').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;document.getElementById('idx').hidden=true;go(+b.dataset.g,false);upd();});
+document.getElementById('b-idx').onclick=()=>{buildIdx();document.getElementById('idx').hidden=false;const c=document.querySelector('#idx-list [aria-current]');if(c)c.scrollIntoView({block:'center'})};
+document.getElementById('idx-x').onclick=()=>{document.getElementById('idx').hidden=true};
+tr.addEventListener('scroll',upd,{passive:true});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+const V=document.getElementById('vid'),VV=document.getElementById('vid-v');
+function closeV(){VV.pause();V.hidden=true;}
+document.addEventListener('click',e=>{const b=e.target.closest('.vc');if(!b)return;e.preventDefault();const k=b.dataset.v,t=+b.dataset.t||0;
+ document.getElementById('vid-t').textContent=VID[k]||'';V.hidden=false;
+ const want='../../rete-clz/depliant/v/'+k+'.mp4';
+ if(!VV.src||VV.src.indexOf(want)<0){VV.src=want+(t?'#t='+t:'');}else{try{VV.currentTime=t}catch(_){}}
+ const p=VV.play();if(p&&p.catch)p.catch(()=>{});
+});
+document.getElementById('vid-x').onclick=closeV;
+document.addEventListener('keydown',e=>{if(!V.hidden){if(e.key==='Escape')closeV();return;}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')document.getElementById('idx').hidden=true;});
+addEventListener('resize',()=>{const k=cur;fit();go(k,false)});
+fit();requestAnimationFrame(()=>{go(0,false);upd()});
+}
+</script>
+</body>
+</html>
