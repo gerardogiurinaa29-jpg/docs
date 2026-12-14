@@ -1,7 +1,9 @@
 /* Re d'Italia Art · Stampa e Invia per i documenti delle app.
    RdiAct.print(src,title)  src = url di PDF/immagine, oppure array di url di immagini
    RdiAct.send(url,title)
-   RdiAct.decorate(selector) aggiunge i tasti Stampa e Invia sotto ogni link a PDF/immagine. */
+   RdiAct.decorate(selector) aggiunge i tasti Stampa e Invia sotto ogni link a PDF/immagine.
+   Dopo ogni Stampa o Scarica compare «Chiudi documento», che riporta nell'app.
+   RdiAct.leave() chiude una pagina-documento (body[data-rdi-doc="url dell'app"]). */
 (function(){
 if(window.RdiAct)return;
 const BASE=(document.currentScript&&document.currentScript.src)?document.currentScript.src.replace(/[^/]*$/,""):"/docs/js/";
@@ -33,22 +35,37 @@ dialog.rdi-sh::backdrop{background:rgba(0,0,0,.7)}
 .rdi-vw main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;gap:12px}
 .rdi-vw main img{display:block;width:100%;max-width:1000px;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 .rdi-vw .ld{color:#cdb9a0;padding:30px 0}
+.rdi-vw header .bk{font-size:15px;padding:0 16px}
+.rdi-vw .endx{min-height:50px;padding:0 26px;margin:8px 0 10px;border-radius:999px;border:0;background:#e8bf62;color:#1f0a0e;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer}
+.rdi-vw iframe{flex:1;width:100%;max-width:1000px;min-height:70vh;border:0;background:#fff}
+.rdi-sh .ok{font-size:34px;line-height:1;margin:0 0 6px;color:#e8bf62}
 .rdi-back{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2147482000;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #e8bf62;background:#141210ee;color:#e8bf62;font:700 15px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
-@media print{.rdi-vw,.rdi-back{display:none!important}}
+@media print{.rdi-vw,.rdi-back,dialog.rdi-sh{display:none!important}}
 #rdiPrint{display:none}
 @media print{
- body>*:not(#rdiPrint){display:none!important}
- #rdiPrint{display:block!important}
+ html.rdi-printing body>*:not(#rdiPrint){display:none!important}
+ html.rdi-printing #rdiPrint{display:block!important}
  #rdiPrint img{display:block;width:100%;height:auto;max-height:100vh;object-fit:contain;page-break-after:always;break-after:page;margin:0 auto}
  #rdiPrint img:last-child{page-break-after:auto;break-after:auto}
  @page{margin:8mm}
 }`;
 const st=document.createElement("style");st.textContent=css;document.head.append(st);
 const abs=u=>new URL(u,location.href).href;
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const isPdf=u=>/\.pdf(\?|#|$)/i.test(u);
-function sheet(html){
-  const d=document.createElement("dialog");d.className="rdi-sh";d.innerHTML=html+'<button class="x" type="button" data-x>Chiudi</button>';
+const isDrive=u=>/^https:\/\/drive\.google\.com\/file\/d\//.test(u);
+const T={it:{close:"✕ Chiudi documento",closeApp:"✕ Chiudi documento e torna all'app",stay:"Resta sul documento",dl:"⬇ Scarica",pr:"🖨 Stampa",se:"📤 Invia",
+  dlDone:"Documento scaricato",dlTxt:"Lo trovi nei Download (su iPhone e iPad: app File).",prDone:"Stampa inviata",prTxt:"Quando hai finito, chiudi il documento e torni all'app.",
+  opening:"Apro il documento…",noshow:"Non riesco a mostrare il documento qui. Usa «Scarica» o «Invia».",back:"← Indietro",saving:"Preparo il file…",driveTxt:"Si apre Google Drive: scarica o stampa da lì, poi torna qui."},
+ es:{close:"✕ Cerrar documento",closeApp:"✕ Cerrar documento y volver a la app",stay:"Seguir en el documento",dl:"⬇ Descargar",pr:"🖨 Imprimir",se:"📤 Enviar",
+  dlDone:"Documento descargado",dlTxt:"Está en Descargas (en iPhone y iPad: app Archivos).",prDone:"Impresión enviada",prTxt:"Cuando termine, cierre el documento y vuelva a la app.",
+  opening:"Abriendo el documento…",noshow:"No se puede mostrar el documento aquí. Use «Descargar» o «Enviar».",back:"← Volver",saving:"Preparando el archivo…",driveTxt:"Se abre Google Drive: descargue o imprima desde allí y luego vuelva aquí."}};
+const lang=el=>{const x=(el&&el.closest&&el.closest("[lang]"))||document.documentElement;return /^es/i.test(x.getAttribute("lang")||"")?"es":"it"};
+const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const fname=u=>decodeURIComponent(abs(u).split("/").pop().split(/[?#]/)[0]);
+function sheet(html,o){
+  const d=document.createElement("dialog");d.className="rdi-sh";d.innerHTML=html+(o&&o.hideX?'':'<button class="x" type="button" data-x>Chiudi</button>');
   document.body.append(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))d.close()});
   d.addEventListener("close",()=>d.remove());
   try{d.showModal()}catch(e){d.setAttribute("open","")}
@@ -81,11 +98,65 @@ async function print(src,title){
       }
     }
     m.textContent="Pronto. Tocca il tasto: si apre la finestra di stampa dove scegli la stampante.";go.disabled=false;go.focus();
-    go.onclick=()=>{d.close();setTimeout(()=>window.print(),60)};
+    go.onclick=()=>{d.close();setTimeout(()=>printNow(),60)};
   }catch(e){
     m.textContent="Non riesco a preparare la stampa qui. Apro il documento: usa il tasto Stampa del visualizzatore.";
-    go.disabled=false;go.textContent="Apri il documento";go.onclick=()=>{window.open(abs(Array.isArray(src)?src[0]:src),"_blank","noopener");d.close()};
+    go.disabled=false;go.textContent="Apri il documento";go.onclick=()=>{d.close();view(abs(Array.isArray(src)?src[0]:src),title)};
   }
+}
+
+function printNow(){
+  const H=document.documentElement;H.classList.add("rdi-printing");let shown=false;
+  const clean=()=>{removeEventListener("afterprint",clean);setTimeout(()=>H.classList.remove("rdi-printing"),400)};
+  const after=()=>{if(shown)return;shown=true;const d=done("print");if(d)d.addEventListener("close",clean)};
+  addEventListener("afterprint",clean);addEventListener("afterprint",after,{once:true});window.print();setTimeout(after,ios()?1500:300);
+}
+
+/* ---------- CHIUDI DOCUMENTO (dopo Stampa o Scarica) ---------- */
+const docPage=()=>document.body&&document.body.hasAttribute("data-rdi-doc");
+let doneOpen=null;
+function done(kind,lg){
+  const L=T[lg||lang(vw)];if(doneOpen)doneOpen.close();
+  const inDoc=!!vw||docPage();
+  const d=sheet(`<div class="ok">✓</div><h3>${kind==="print"?L.prDone:L.dlDone}</h3><p>${kind==="print"?L.prTxt:L.dlTxt}</p><div class="o"><button class="s" type="button" data-cl>${inDoc?L.closeApp:L.close}</button>${inDoc?`<button type="button" data-x>${L.stay}</button>`:""}</div>`,{hideX:true});
+  doneOpen=d;d.addEventListener("close",()=>{if(doneOpen===d)doneOpen=null});
+  d.querySelector("[data-cl]").onclick=()=>{d.close();closeDoc()};
+  d.querySelector("[data-cl]").focus();
+  return d;
+}
+function closeDoc(){if(vw)closeView(false);else if(docPage())leave()}
+function leave(){
+  const home=new URL(document.body.getAttribute("data-rdi-doc")||"/docs/",location.href).href;
+  let r=null;try{r=document.referrer&&new URL(document.referrer)}catch(e){}
+  if(r&&r.origin===location.origin&&r.href.split("#")[0]!==location.href.split("#")[0]&&history.length>1){history.back();return}
+  if(window.opener){try{window.close()}catch(e){}}
+  setTimeout(()=>{location.href=home},window.opener?300:0);
+}
+
+/* ---------- SCARICA ---------- */
+async function download(url,title,name){
+  const u=abs(url);name=name||fname(u);const lg=lang(vw);
+  if(ios()&&standalone()&&navigator.canShare&&window.File){
+    const d=sheet(`<h3>${T[lg].dl.slice(2)}</h3><p>${esc(title||name)}</p><p class="m" aria-live="polite">${T[lg].saving}</p><div class="o"><button class="s" type="button" data-f disabled>${T[lg].dl} · ${lg==="es"?"Guardar en Archivos":"Salva in File"}</button></div>`);
+    const m=d.querySelector(".m"),fb=d.querySelector("[data-f]");
+    try{const r=await fetch(u);if(!r.ok)throw 0;if((+r.headers.get("content-length")||0)>60*1048576){d.close();return rawDl(u,name,lg)}const b=await r.blob();const f=new File([b],name,{type:b.type||(isPdf(u)?"application/pdf":"image/jpeg")});
+      if(!navigator.canShare({files:[f]}))throw 0;m.textContent="";fb.disabled=false;
+      fb.onclick=async()=>{try{await navigator.share({files:[f],title:title||name});d.close();done("dl",lg)}catch(x){if(x&&x.name==="AbortError")d.close()}};
+    }catch(e){d.close();send(u,title)}
+    return;
+  }
+  rawDl(u,name,lg);
+}
+function rawDl(u,name,lg){
+  const a=document.createElement("a");a.href=u;a.download=name;a.dataset.rdiRaw=1;a.style.display="none";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>done("dl",lg),700);
+}
+function saveBlob(blob,name,title){
+  const lg=lang();
+  if(ios()&&standalone()&&navigator.canShare&&window.File){const f=new File([blob],name,{type:blob.type||"application/pdf"});
+    if(navigator.canShare({files:[f]})){return navigator.share({files:[f],title:title||name}).then(()=>done("dl",lg)).catch(()=>{})}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.dataset.rdiRaw=1;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);setTimeout(()=>done("dl",lg),700);return Promise.resolve();
 }
 
 /* ---------- INVIA ---------- */
@@ -131,25 +202,39 @@ function printRange(N,cur,urlOf,title){
 
 
 /* ---------- VISUALIZZATORE INTERNO (si torna sempre indietro) ---------- */
-const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 let vw=null;
 function closeView(fromPop){if(!vw)return;vw.remove();vw=null;document.documentElement.style.overflow="";if(!fromPop&&history.state&&history.state.rdiView)history.back()}
 addEventListener("popstate",()=>{if(vw)closeView(true)});
-async function view(url,title){
-  title=title||decodeURIComponent(abs(url).split("/").pop());
+async function view(url,title,lg){
+  title=title||fname(url);
   if(vw)closeView(true);
   vw=document.createElement("div");vw.className="rdi-vw";vw.setAttribute("role","dialog");vw.setAttribute("aria-label",title);
-  vw.innerHTML=`<header><button class="bk" type="button" data-x>← Indietro</button><span class="t">${esc(title)}</span><a download>⬇ Scarica</a><button type="button" data-p>🖨 Stampa</button><button type="button" data-s>📤 Invia</button></header><main><p class="ld">Apro il documento…</p></main>`;
-  const a=vw.querySelector("a[download]");a.href=url;a.setAttribute("download",decodeURIComponent(abs(url).split("/").pop()));
+  lg=lg||lang();vw.setAttribute("lang",lg);const L=T[lg],drive=isDrive(url);
+  const did=drive?url.match(/\/file\/d\/([^/?#]+)/)[1]:"";
+  vw.innerHTML=`<header><button class="bk" type="button" data-x>${L.close}</button><span class="t">${esc(title)}</span>${drive
+    ?`<a data-dd target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${did}">${L.dl}</a><a data-dp target="_blank" rel="noopener" href="https://drive.google.com/file/d/${did}/view">${L.pr}</a><button type="button" data-s>${L.se}</button>`
+    :`<button type="button" data-d>${L.dl}</button><button type="button" data-p>${L.pr}</button><button type="button" data-s>${L.se}</button>`}</header><main><p class="ld">${L.opening}</p></main>`;
   vw.querySelector("[data-x]").onclick=()=>closeView(false);
-  vw.querySelector("[data-p]").onclick=()=>print(url,title);
-  vw.querySelector("[data-s]").onclick=()=>send(url,title);
+  if(drive){
+    /* Google Drive: Scarica e Stampa si aprono su Drive; al ritorno compare «Chiudi documento» */
+    let pend=null;const back=()=>{if(pend&&document.visibilityState==="visible"){const k=pend;pend=null;setTimeout(()=>done(k,lg),250)}};
+    vw.querySelector("[data-dd]").onclick=()=>{pend="dl";setTimeout(back,2500)};
+    vw.querySelector("[data-dp]").onclick=()=>{pend="print"};
+    addEventListener("visibilitychange",back);addEventListener("focus",back);
+    vw.querySelector("[data-s]").onclick=()=>send(`https://drive.google.com/file/d/${did}/view`,title,{linkOnly:true});
+  }else{
+    vw.querySelector("[data-d]").onclick=()=>download(url,title);
+    vw.querySelector("[data-p]").onclick=()=>print(url,title);
+    vw.querySelector("[data-s]").onclick=()=>send(url,title);
+  }
   document.body.append(vw);document.documentElement.style.overflow="hidden";
   try{history.pushState({rdiView:1},"")}catch(e){}
   const m=vw.querySelector("main"),me=vw;
+  const endBtn=()=>{const b=document.createElement("button");b.type="button";b.className="endx";b.textContent=L.close;b.onclick=()=>closeView(false);m.append(b)};
   try{
-    if(!isPdf(url)){m.innerHTML="";const im=new Image();im.alt=title;im.src=abs(url);m.append(im);return}
-    const L=await lib();const doc=await L.getDocument(abs(url)).promise;if(vw!==me)return;
+    if(drive){m.innerHTML="";const f=document.createElement("iframe");f.src=`https://drive.google.com/file/d/${did}/preview`;f.title=title;f.allow="autoplay";m.append(f);endBtn();return}
+    if(!isPdf(url)){m.innerHTML="";const im=new Image();im.alt=title;im.src=abs(url);m.append(im);endBtn();return}
+    const Lb=await lib();const doc=await Lb.getDocument(abs(url)).promise;if(vw!==me)return;
     m.innerHTML="";const W=Math.min(1600,Math.round(Math.min(innerWidth,1000)*(devicePixelRatio||1)));
     for(let i=1;i<=doc.numPages;i++){
       if(vw!==me)return;
@@ -158,32 +243,35 @@ async function view(url,title){
       c.style.cssText="display:block;width:100%;max-width:1000px;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5)";
       m.append(c);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
     }
-  }catch(e){m.innerHTML='<p class="ld">Non riesco a mostrare il documento qui. Usa «Scarica» o «Invia».</p>'}
+    endBtn();
+  }catch(e){m.innerHTML=`<p class="ld">${L.noshow}</p>`;endBtn()}
 }
 document.addEventListener("click",e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;
   const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.closest(".rdi-vw"))return;
   let u;try{u=new URL(a.getAttribute("href"),location.href)}catch(x){return}
+  if(isDrive(u.href)&&!a.closest("[data-rdi-ext]")){e.preventDefault();view(u.href,a.dataset.title||titleOf(a),lang(a));return}
   if(u.origin!==location.origin||!/\.(pdf|jpe?g|png)$/i.test(u.pathname))return;
-  if(a.hasAttribute("download")){
-    if(navigator.standalone===true){e.preventDefault();send(u.href,a.dataset.title||decodeURIComponent(u.pathname.split("/").pop()))}
-    return;
-  }
-  e.preventDefault();view(u.href,a.dataset.title||titleOf(a));
+  if(a.dataset.rdiRaw)return;
+  if(a.hasAttribute("download")){e.preventDefault();download(u.href,a.dataset.title||titleOf(a),a.getAttribute("download")||undefined);return}
+  e.preventDefault();view(u.href,a.dataset.title||titleOf(a),lang(a));
 },true);
 /* tasto Indietro nelle pagine aperte dentro l'app installata */
 addEventListener("DOMContentLoaded",()=>{
-  try{const r=document.referrer&&new URL(document.referrer);
+  try{
+    if(docPage()){if(!document.body.hasAttribute("data-rdi-nofab")){const b=document.createElement("button");b.className="rdi-back";b.type="button";b.textContent=T[lang()].close;b.onclick=leave;document.body.append(b)}return}
+    const r=document.referrer&&new URL(document.referrer);
     if(standalone()&&r&&r.origin===location.origin&&r.href.split("#")[0]!==location.href.split("#")[0]&&!document.querySelector("[data-no-back]")){
-      const b=document.createElement("button");b.className="rdi-back";b.type="button";b.textContent="← Indietro";
+      const b=document.createElement("button");b.className="rdi-back";b.type="button";b.textContent=T[lang()].back;
       b.onclick=()=>{location.href=document.referrer};document.body.append(b)}}catch(x){}
 });
 
 /* ---------- TASTI AUTOMATICI ---------- */
 function bar(url,title){
   const w=document.createElement("div");w.className="rdi-acts";
-  w.innerHTML='<a class="rdi-dl" download>⬇ Scarica</a><button type="button" data-p>🖨 Stampa</button><button class="s" type="button" data-s>📤 Invia</button>';
-  const dl=w.querySelector(".rdi-dl");dl.href=url;dl.setAttribute("download",decodeURIComponent(abs(url).split("/").pop()));
+  const L=T[lang()];
+  w.innerHTML=`<a class="rdi-dl" download>${L.dl}</a><button type="button" data-p>${L.pr}</button><button class="s" type="button" data-s>${L.se}</button>`;
+  const dl=w.querySelector(".rdi-dl");dl.href=url;dl.setAttribute("download",fname(url));dl.dataset.title=title;
   w.querySelector("[data-p]").onclick=e=>{e.preventDefault();print(url,title)};
   w.querySelector("[data-s]").onclick=e=>{e.preventDefault();send(url,title)};
   return w;
@@ -197,5 +285,5 @@ function decorate(sel){
     a.replaceWith(w);w.append(a,bar(href,titleOf(a)));
   });
 }
-window.RdiAct={print,send,decorate,bar,printRange,view};
+window.RdiAct={print,send,decorate,bar,printRange,view,download,saveBlob,done,leave,closeDoc};
 })();

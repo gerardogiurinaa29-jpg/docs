@@ -28,7 +28,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--sans);
 .btn:focus-visible,.vc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 </style>
 </head>
-<body>
+<body data-rdi-doc="../" data-rdi-nofab>
 <style>
 .stage{flex:1;min-height:0;position:relative}
 .track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -199,6 +199,7 @@ body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--sans);
  <div class="brand"><img src="img/logo_cream.png" alt="Re d'Italia Art"><span>L'Arte di comunicare l'Arte</span></div>
  <span class="count" id="count">1 / 14</span>
  <button class="btn" id="b-idx" aria-label="Indice delle pagine">☰ INDICE</button>
+ <button class="btn" type="button" id="b-close" onclick="RdiAct.leave()" aria-label="Chiudi documento">✕ CHIUDI</button>
 </header>
 <div class="stage">
 <div class="track" id="track">
@@ -539,5 +540,6 @@ addEventListener('resize',()=>{const k=cur;fit();go(k,false)});
 fit();requestAnimationFrame(()=>{go(0,false);upd()});
 }
 </script>
+<script src="../../js/rdi-actions.js"></script>
 </body>
 </html>

@@ -134,7 +134,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0}@page{size:A4;margin:0}}
 </style>
 </head>
-<body>
+<body data-rdi-doc="../../">
 <main class="wrap">
  <header class="top">
   <img src="../../icon-192.png" alt="Re d'Italia Docs">
@@ -368,7 +368,7 @@ async function makePdf(){
  return pdf.output("blob");
 }
 function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
-function save(blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function save(blob){if(window.RdiAct){RdiAct.saveBlob(blob,fileName());return}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $("pdf").addEventListener("click",async e=>{const b=e.currentTarget;busy(b,true,"Preparando el PDF…");try{save(await makePdf());msg.textContent="PDF descargado."}catch(err){msg.textContent="No se pudo crear el PDF: compruebe la conexión e inténtelo de nuevo."}busy(b,false,"Descargar PDF")});
 $("share").addEventListener("click",async e=>{const b=e.currentTarget;busy(b,true,"Preparando el PDF…");
  try{const blob=await makePdf();const f=new File([blob],fileName(),{type:"application/pdf"});
@@ -377,8 +377,9 @@ $("share").addEventListener("click",async e=>{const b=e.currentTarget;busy(b,tru
   else{save(blob);msg.innerHTML="Se ha descargado el PDF: adjúntelo al mensaje. <a style='color:#f6dc98' target='_blank' rel='noopener' href='https://wa.me/?text="+encodeURIComponent(text)+"'>Abrir WhatsApp</a> · <a style='color:#f6dc98' href='mailto:?subject="+encodeURIComponent("Certificado Re d'Italia Art")+"&body="+encodeURIComponent(text)+"'>Abrir correo</a>"}
  }catch(err){if(err&&err.name==="AbortError")msg.textContent="Envío cancelado.";else msg.textContent="No se pudo preparar el PDF: compruebe la conexión e inténtelo de nuevo."}
  busy(b,false,"Enviar (WhatsApp, correo…)")});
-$("print").addEventListener("click",()=>{const h=$("printArea");h.innerHTML=render(model,data());h.style.left="0";setTimeout(()=>{window.print();h.style.left="-10000px"},300)});
+$("print").addEventListener("click",()=>{const h=$("printArea");h.innerHTML=render(model,data());h.style.left="0";setTimeout(()=>{window.print();h.style.left="-10000px";if(window.RdiAct)RdiAct.done("print")},300)});
 }
 </script>
+<script src="../../js/rdi-actions.js"></script>
 </body>
 </html>
