@@ -84,15 +84,16 @@ K.tex = (c, srgb = true, rep = true) => { const t = new THREE.CanvasTexture(c); 
 function grain(x, w, h, n, a) { const r = K.rng(7); for (let i = 0; i < n; i++) { x.fillStyle = r() > .5 ? `rgba(255,255,255,${a * r()})` : `rgba(60,40,20,${a * r()})`; const s = 1 + r() * 5; x.fillRect(r() * w, r() * h, s, s * (.5 + r())); } }
 
 // Piani superiori: 4 campate x 4 piani, con mappa colore, rilievo e luci accese.
+K.imposte = [];
 K.facade = () => {
   const S = 1024, B = 256, r = K.rng(33), [c, x] = K.canvasHD(S, S), [b, y] = K.canvasHD(S, S), [e, z] = K.canvasHD(S, S);
   x.fillStyle = '#f7f3ec'; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 90; i++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 90); g.addColorStop(0, `rgba(120,90,60,${r() * .1})`); g.addColorStop(1, 'rgba(120,90,60,0)'); x.save(); x.translate(r() * S, r() * S); x.scale(1, .6 + r() * 1.4); x.fillStyle = g; x.fillRect(-90, -90, 180, 180); x.restore(); }
   grain(x, S, S, 9000, .1); y.fillStyle = '#808080'; y.fillRect(0, 0, S, S); z.fillStyle = '#000'; z.fillRect(0, 0, S, S);
   for (let j = 0; j < 4; j++) {
-    const Y = j * B; x.fillStyle = '#e8dcc6'; x.fillRect(0, Y + 236, S, 14); x.fillStyle = 'rgba(70,45,25,.4)'; x.fillRect(0, Y + 250, S, 6); y.fillStyle = '#d8d8d8'; y.fillRect(0, Y + 236, S, 14);
+    const Y = j * B; K.imposte[j] = []; x.fillStyle = '#e8dcc6'; x.fillRect(0, Y + 236, S, 14); x.fillStyle = 'rgba(70,45,25,.4)'; x.fillRect(0, Y + 250, S, 6); y.fillStyle = '#d8d8d8'; y.fillRect(0, Y + 236, S, 14);
     for (let i = 0; i < 4; i++) {
-      const X = i * B + 128, w = 74, h = 132, top = Y + 62, arch = j === 1, sh = r();
+      const X = i * B + 128, w = 74, h = 132, top = Y + 62, arch = j === 1, sh = r(); K.imposte[j][i] = sh < .7;
       x.fillStyle = 'rgba(80,55,30,.25)'; x.fillRect(X - w / 2 - 10, top - 8, w + 24, h + 24);
       x.fillStyle = '#efe5d2'; x.fillRect(X - w / 2 - 12, top - 12, w + 24, h + 22); y.fillStyle = '#cfcfcf'; y.fillRect(X - w / 2 - 12, top - 12, w + 24, h + 22);
       if (arch) { x.beginPath(); x.moveTo(X - 56, top - 12); x.lineTo(X, top - 40); x.lineTo(X + 56, top - 12); x.fill(); y.beginPath(); y.moveTo(X - 56, top - 12); y.lineTo(X, top - 40); y.lineTo(X + 56, top - 12); y.fill(); }
