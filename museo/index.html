@@ -78,6 +78,7 @@ textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid #ffffff4
 #premio{position:fixed;z-index:8;left:50%;top:26%;transform:translate(-50%,20px) scale(.9);background:var(--oro);color:#241a0d;border-radius:18px;padding:14px 26px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1);max-width:calc(100vw - 40px)}#premio.su{opacity:1;transform:translate(-50%,0)}#premio b{display:block;font:400 34px/1.1 Oswald,sans-serif}#premio span{font-weight:600}
 #gioco .carta img,#quiz .op{object-fit:cover}#quiz .op{width:100%;max-height:40vh;object-fit:contain;background:#120e0b;border-radius:10px;margin:10px 0 0;display:block}.scelte .ok{background:#2f7a4a!important}.scelte .no{background:#8e2f3a!important}.miss{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--linea)}.miss b{font-weight:400}.miss span{color:#e2d3bb;font-size:14px;text-align:right;flex:none;max-width:46%}.miss.ok span{color:var(--oro);font-weight:600}.tim{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.timbro{width:84px;height:84px;border-radius:50%;border:2px dashed #ffffff44;display:grid;place-items:center;font-size:14px;color:#cbbfa9}.timbro.ok{border:3px solid var(--oro);color:var(--oro);font-weight:600;transform:rotate(-8deg)}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:min(560px,58vh);margin:12px auto}.car{padding:0;aspect-ratio:1;background:#7a1f2b;border:2px solid var(--oro);overflow:hidden}.car img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;display:block}.car.su img{opacity:1}.puz{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;max-height:56vh;max-width:100%;margin:12px auto}.puz button{padding:0;border-radius:3px;min-height:0}.puz .on{outline:4px solid var(--oro);z-index:1}.puz.intero{gap:0}.det{width:min(260px,60vw);aspect-ratio:1;border-radius:50%;border:4px solid var(--oro);margin:12px auto;max-height:30vh;aspect-ratio:1}.quat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.quat button{padding:0;aspect-ratio:1;overflow:hidden;background:#120e0b}.quat img{width:100%;height:100%;object-fit:contain;display:block}.quat .ok{outline:4px solid #4fb477}.quat .no{outline:4px solid #c8384a}
+.gad{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}.gad canvas{width:100%;height:auto;display:block}@media(max-width:620px){.gad{grid-template-columns:1fr 1fr}}
 #libro{position:fixed;inset:0;z-index:12;background:#17110c;display:flex;flex-direction:column;padding:calc(10px + var(--st)) 10px calc(10px + var(--sb))}#libro .tav{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;cursor:pointer;perspective:2200px}#libro img{max-height:100%;max-width:100%;object-fit:contain;background:#fff;box-shadow:0 14px 50px #000a}#libro .b:not([hidden]){box-shadow:inset 30px 0 30px -30px #0006,0 14px 50px #000a}#libro .tav:has(.b:not([hidden])) img{max-width:50%}#libro .va img{animation:pagA .4s}#libro .vi img{animation:pagB .4s}@keyframes pagA{from{transform:rotateY(-24deg);opacity:.3}}@keyframes pagB{from{transform:rotateY(24deg);opacity:.3}}#libro .cmd{display:flex;gap:8px;align-items:center;margin-top:10px}#libro input{flex:1}#libro span{font-size:14px;white-space:nowrap}#libro .gira{display:none}
 #entra,#entra2,#premio{width:max-content}@media(max-width:620px){#destra{top:calc(62px + var(--st))}#bAvatar{top:calc(62px + var(--st))}[data-modo=cammina].dentro #dove{top:calc(106px + var(--st));min-height:28px;font-size:13px}[data-modo=cammina] #sugg{top:calc(186px + var(--st))}#destra button{padding:0 11px!important}.foglio.largo{max-height:66vh}#bussola{top:calc(134px + var(--st));left:12px;right:12px;transform:none;max-width:none}#libro span{display:none}#libro .cmd button{padding:0 11px}.miss{font-size:15px}.timbro{width:74px;height:74px}}
 </style>
@@ -98,7 +99,7 @@ textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid #ffffff4
 <section id="nodo" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2 id="nNome"></h2><h3>Che cosa dà</h3><p id="nDa"></p><h3>Che cosa riceve</h3><p id="nHa"></p><div class="az"><button class="pr" id="nApri">Scopri di più</button></div></section>
 <section id="lista" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Luoghi</h2><div class="az"><button class="pr" id="bArtisti">I 92 artisti</button><button class="sec" id="bAtelier">Apri il tuo atelier</button></div><h3>Quartieri dell’arte</h3><div id="creativi"></div><h3>Spazi da abitare</h3><div id="spaziL"></div><h3>Città sorelle</h3><p class="nota">Nomi di prova. Si raggiungono anche a piedi, attraversando i ponti.</p><div id="sorelle"></div><h3>Per tutti</h3><div id="luoghi"></div></section>
 <section id="artisti" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>I 92 artisti</h2><p>Le loro opere sono lungo i viali, fra la piazza e i quartieri.</p><label for="cerca">Cerca un nome</label><input id="cerca" autocomplete="off"><div id="nomi"></div></section>
-<section id="artista" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2 id="oNome"></h2><img id="oGrande" alt=""><p id="oDid"></p><div class="op3" id="oTre"></div><p id="oBio"></p><div class="az"><button class="pr" id="oRec">Scrivi una recensione</button><button class="sec" id="oGuida">Ascolta l’audioguida</button><button class="sec" id="oVai">Portami davanti all’opera</button></div></section>
+<section id="artista" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2 id="oNome"></h2><img id="oGrande" alt=""><p id="oDid"></p><div class="op3" id="oTre"></div><p id="oBio"></p><div class="az"><button class="pr" id="oRec">Scrivi una recensione</button><button class="sec" id="oGuida">Ascolta l’audioguida</button><button class="sec" id="oGad">Vedi i gadget</button><button class="sec" id="oVai">Portami davanti all’opera</button></div></section>
 <section id="recensione" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2 id="rTit"></h2><p>Qui il giudizio di chi visita pesa quanto quello di critici e curatori.</p><div class="peso"><div id="rIo"><b id="rVoto">?</b>Visitatori</div><div><b>In arrivo</b>Critici</div><div><b>In arrivo</b>Curatori</div></div><form id="rForm"><div class="stelle" id="rStelle" role="group" aria-label="Il tuo voto"></div><label for="rTesto">Che cosa hai sentito davanti a quest’opera?</label><textarea id="rTesto" maxlength="600" required></textarea><div class="az"><button class="pr" type="submit">Lascia la recensione</button></div></form><p class="nota">Prova: la recensione resta su questo dispositivo e non viene pubblicata. Vale 5 Piero di prova.</p></section>
 <section id="opp" class="foglio largo" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Che cosa puoi fare qui</h2><p>Tocca una scena per entrarci. Dove c’è, Senecio te la racconta a voce.</p><div id="oppG"></div></section>
 <section id="senecio" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2 id="sTit"></h2><p id="sTxt"></p><div class="scelte" id="sScelte"></div></section>
@@ -110,29 +111,30 @@ textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid #ffffff4
 <section id="aa29" class="foglio largo" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Galleria aA29</h2><p>AA29 Project Room, Caserta e Milano. Tocca un progetto o una data per leggere la fonte.</p><h3>Opere</h3><div class="carte" id="aaW"></div><h3>Progetti e fiere</h3><div class="carte" id="aaX"></div><h3>Le date</h3><div id="aaT"></div></section>
 <section id="sala" class="foglio largo" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Sala Video</h2><div class="carte" id="svL"></div><video id="svV" controls playsinline hidden></video></section>
 <section id="avatar" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Il tuo avatar</h2><h3>Chi sei oggi</h3><div class="az" id="vFig"></div><h3>Vestito</h3><div class="az" id="vVes"></div><h3>Pelle</h3><div class="az" id="vPel"></div><div class="az"><button class="pr" id="vOcchi">Guarda con i tuoi occhi</button></div></section>
-<section id="atelier" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Apri il tuo atelier</h2><form id="aForm"><label for="aNome">Nome sull’insegna</label><input id="aNome" maxlength="28" required autocomplete="off" placeholder="Il tuo nome d’arte"><label for="aMest">Che cosa crei</label><select id="aMest"></select><div class="az"><button class="pr" type="submit">Costruisci e portami lì</button></div></form><p class="nota">È una prova: l’atelier si vede solo su questo dispositivo e non assegna uno spazio reale.</p></section>
+<section id="atelier" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Apri il tuo atelier</h2><form id="aForm"><label for="aNome">Nome sull’insegna</label><input id="aNome" maxlength="28" required autocomplete="off" placeholder="Il tuo nome d’arte"><label for="aMest">Che cosa crei</label><select id="aMest"></select><div class="az"><button class="pr" type="submit">Costruisci e portami lì</button><button class="sec" type="button" id="aGad">Crea i gadget da un’opera</button></div></form><p class="nota">È una prova: l’atelier si vede solo su questo dispositivo e non assegna uno spazio reale.</p></section>
 <div id="sugg" hidden></div>
 <section id="film" hidden><video id="v1" muted playsinline></video><video id="v2" muted playsinline></video><video id="ritr" class="ritratto" muted loop playsinline poster="film/senecio.jpg" src="film/senecio.mp4" preload="none"></video><button id="fMuto">Voce accesa</button><div id="fCarta" hidden><b></b><span></span></div><span id="illu">Immagini illustrative</span><div id="fSotto"><div class="in"><h2 id="fTit"></h2><p id="fTesto" aria-live="polite"></p><ul id="fPunti"></ul><p id="fNota"></p><details id="fFontiBox"><summary>Le fonti di Senecio</summary><div id="fFonti"></div></details><div class="filo"><i id="fBar"></i></div><div class="riga"><button class="pr" id="fAzione"></button><button class="sec" id="fPrec">Indietro</button><button class="sec" id="fPausa">Pausa</button><button class="sec" id="fSucc">Avanti</button><button class="sec" id="fEsci"></button><span id="fNum"></span></div></div></div></section>
 <section id="ingresso"><video id="vIng" autoplay muted loop playsinline poster="film/piazza.jpg" src="film/piazza.mp4"></video><h1>I-Piero</h1><p class="motto">Le piattaforme si sfogliano. I-Piero si abita.</p><p>Tante città che formano una sola città dell’arte, con 50.000 spazi. Dal telefono e dal PC. Le immagini sono illustrative.</p><div id="carica"><p id="fase">Preparo il cantiere</p><div id="barra"><i></i></div></div><div id="porte" hidden><button class="pr" id="eVisita">Entra con Senecio</button><button class="sec" id="eEntra">Esplora da solo</button></div></section>
-<script src="js/three.min.js?v=1797933625"></script>
-<script src="js/opere.js?v=1797933625"></script>
-<script src="js/dati.js?v=1797933625"></script>
-<script src="js/storie.js?v=1797933625"></script>
-<script src="js/aa29.js?v=1797933625"></script>
-<script src="js/kit.js?v=1797933625"></script>
-<script src="js/resa.js?v=1797933625"></script>
-<script src="js/stili.js?v=1797933625"></script>
-<script src="js/mondo.js?v=1797933625"></script>
-<script src="js/interni.js?v=1797933625"></script>
-<script src="js/gallerie.js?v=1797933625"></script>
-<script src="js/museo.js?v=1797933625"></script>
-<script src="js/stanze.js?v=1797933625"></script>
-<script src="js/natura.js?v=1797933625"></script>
-<script src="js/gente.js?v=1797933625"></script>
-<script src="js/citta.js?v=1797933625"></script>
-<script src="js/guida.js?v=1797933625"></script>
-<script src="js/gioco.js?v=1797933625"></script>
-<script src="js/vita.js?v=1797933625"></script>
-<script src="js/app.js?v=1797933625"></script>
+<script src="js/three.min.js?v=1797933719"></script>
+<script src="js/opere.js?v=1797933719"></script>
+<script src="js/dati.js?v=1797933719"></script>
+<script src="js/storie.js?v=1797933719"></script>
+<script src="js/aa29.js?v=1797933719"></script>
+<script src="js/kit.js?v=1797933719"></script>
+<script src="js/resa.js?v=1797933719"></script>
+<script src="js/stili.js?v=1797933719"></script>
+<script src="js/mondo.js?v=1797933719"></script>
+<script src="js/interni.js?v=1797933719"></script>
+<script src="js/gallerie.js?v=1797933719"></script>
+<script src="js/museo.js?v=1797933719"></script>
+<script src="js/stanze.js?v=1797933719"></script>
+<script src="js/natura.js?v=1797933719"></script>
+<script src="js/gente.js?v=1797933719"></script>
+<script src="js/citta.js?v=1797933719"></script>
+<script src="js/guida.js?v=1797933719"></script>
+<script src="js/gioco.js?v=1797933719"></script>
+<script src="js/vita.js?v=1797933719"></script>
+<script src="js/gadget.js?v=1797933719"></script>
+<script src="js/app.js?v=1797933719"></script>
 </body>
 </html>
