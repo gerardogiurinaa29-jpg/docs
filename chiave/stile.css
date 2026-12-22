@@ -1,0 +1,29 @@
+@font-face{font-family:Oswald;src:url(oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--velluto:#5a1524;--fondo:#3d0c18;--crema:#fff3dc;--oro:#f0c46c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(120% 80% at 50% 30%,#74202f,var(--velluto) 45%,var(--fondo));color:var(--crema);font:18px/1.5 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{font:300 clamp(34px,8.6vw,68px)/1.08 Oswald,"Arial Narrow",sans-serif;margin:0;text-wrap:balance}p{margin:0}
+a{color:var(--oro)}
+.tasto{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 30px;border:0;border-radius:12px;background:var(--oro);color:#2c0a10;font:600 18px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.tasto.due{background:#ffffff1f;color:var(--crema)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+/* la chiave ricevuta */
+.ricevuta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,4vh,40px);padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;overflow:hidden}
+.ricevuta .chiave{width:min(100%,860px);filter:drop-shadow(0 22px 22px #1d040a99)}
+.ricevuta .per{font-size:20px;color:var(--oro);margin-bottom:8px}.ricevuta .sotto{max-width:34ch;margin:12px auto 0}
+.luce{position:fixed;left:50%;top:50%;width:120px;height:180px;margin:-90px 0 0 -60px;border-radius:60px 60px 0 0;background:#fff3d6;transform:scale(0);pointer-events:none}
+.apre .chiave{animation:gira 1.15s cubic-bezier(.5,0,.3,1) forwards}.apre .testo,.apre .tasto{opacity:0;transition:opacity .35s}.apre .luce{animation:porta .75s .95s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes gira{35%{transform:translateX(7%) scaleY(1)}65%{transform:translateX(7%) scaleY(.06)}100%{transform:translateX(7%) scaleY(-1)}}
+@keyframes porta{to{transform:scale(22)}}
+@media(prefers-reduced-motion:reduce){.apre .chiave,.apre .luce{animation:none}}
+/* chi manda la chiave */
+.manda{max-width:760px;margin:0 auto;padding:32px 20px 56px;display:grid;gap:26px}
+.manda label{display:block;font-weight:600;margin-bottom:8px}
+.manda input,.manda textarea{width:100%;font:inherit;color:#2c0a10;background:#fff8ea;border:0;border-radius:10px;padding:14px 16px;min-height:54px}
+.manda textarea{resize:vertical;min-height:128px}
+.manda .nomi{display:grid;max-height:264px;overflow:auto;background:#fff8ea;border-radius:10px;margin-top:6px}
+.manda .nomi button{font:inherit;color:#2c0a10;text-align:left;background:none;border:0;border-bottom:1px solid #2c0a101f;min-height:48px;padding:8px 16px;cursor:pointer}.manda .nomi button:hover{background:#f3dfb4}
+.manda .azioni{display:flex;flex-wrap:wrap;gap:12px}.manda .azioni .tasto{flex:1 1 220px}
+.manda .passo{display:grid;gap:22px}.manda .chiave{filter:drop-shadow(0 16px 16px #1d040a80)}

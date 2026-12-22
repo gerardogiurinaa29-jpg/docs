@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Manda la chiave della tua galleria</title>
+<meta name="description" content="Scegli il tuo nome e manda su WhatsApp la chiave che apre la tua galleria su I-Piero.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website"><meta property="og:site_name" content="I-Piero"><meta property="og:title" content="Manda la chiave della tua galleria"><meta property="og:description" content="Scegli il tuo nome e manda su WhatsApp la chiave che apre la tua galleria su I-Piero."><meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/chiave/"><meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/chiave/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5a1524"><link rel="icon" href="../museo/favicon-32.png"><link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="manda">
+<h1>Manda la chiave della tua galleria</h1>
+<div><label for="nome">Il tuo nome d’artista</label><input id="nome" autocomplete="off" placeholder="Scrivi le prime lettere"><div class="nomi" id="nomi" hidden></div><p id="nessuno" hidden>Nessun artista con questo nome nella città.</p></div>
+<div class="passo" id="passo" hidden>
+<div class="chiave" id="chiave"></div>
+<div><label for="per">Per chi è la chiave (facoltativo)</label><input id="per" maxlength="40" autocomplete="off" placeholder="Il nome di chi la riceve"></div>
+<div><label for="testo">Il messaggio</label><textarea id="testo"></textarea></div>
+<div class="azioni"><button class="tasto" id="manda" type="button">Manda su WhatsApp</button><button class="tasto due" id="copia" type="button">Copia il link</button></div>
+<p><a id="prova" href="#" target="_blank" rel="noopener">Guarda la chiave come la vedrà chi la riceve</a></p>
+</div>
+</main>
+<script src="disegno.js"></script><script src="artisti.js"></script><script src="manda.js"></script>
+</body>
+</html>
