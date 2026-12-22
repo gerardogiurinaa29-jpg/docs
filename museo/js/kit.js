@@ -66,7 +66,7 @@ function grain(x, w, h, n, a) { const r = K.rng(7); for (let i = 0; i < n; i++) 
 
 // Piani superiori: 4 campate x 4 piani, con mappa colore, rilievo e luci accese.
 K.facade = () => {
-  const S = 1024, B = 256, r = K.rng(33), [c, x] = K.canvasHD(S, S), [b, y] = K.canvasHD(S, S), [e, z] = K.canvas(S, S);
+  const S = 1024, B = 256, r = K.rng(33), [c, x] = K.canvasHD(S, S), [b, y] = K.canvasHD(S, S), [e, z] = K.canvasHD(S, S);
   x.fillStyle = '#f7f3ec'; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 90; i++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 90); g.addColorStop(0, `rgba(120,90,60,${r() * .1})`); g.addColorStop(1, 'rgba(120,90,60,0)'); x.save(); x.translate(r() * S, r() * S); x.scale(1, .6 + r() * 1.4); x.fillStyle = g; x.fillRect(-90, -90, 180, 180); x.restore(); }
   grain(x, S, S, 9000, .1); y.fillStyle = '#808080'; y.fillRect(0, 0, S, S); z.fillStyle = '#000'; z.fillRect(0, 0, S, S);
@@ -79,7 +79,7 @@ K.facade = () => {
       if (arch) { x.beginPath(); x.moveTo(X - 56, top - 12); x.lineTo(X, top - 40); x.lineTo(X + 56, top - 12); x.fill(); y.beginPath(); y.moveTo(X - 56, top - 12); y.lineTo(X, top - 40); y.lineTo(X + 56, top - 12); y.fill(); }
       else { x.fillRect(X - w / 2 - 20, top - 22, w + 40, 11); y.fillRect(X - w / 2 - 20, top - 22, w + 40, 11); }
       const g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, '#26323d'); g.addColorStop(.5, '#4d606c'); g.addColorStop(1, '#1f2931'); x.fillStyle = g; x.fillRect(X - w / 2, top, w, h); y.fillStyle = '#303030'; y.fillRect(X - w / 2, top, w, h);
-      if (r() < .5) { const q = z.createLinearGradient(0, top, 0, top + h); q.addColorStop(0, '#ffcf86'); q.addColorStop(1, '#c9752f'); z.fillStyle = q; z.globalAlpha = .55 + r() * .45; z.fillRect(X - w / 2, top, w, h); z.globalAlpha = 1; z.fillStyle = '#000'; z.fillRect(X - 3, top, 6, h); z.fillRect(X - w / 2, top + 42, w, 5); }
+      z.fillStyle = '#fff'; z.fillRect(X - w / 2 + 1, top + 1, w - 2, h - 2); z.fillStyle = '#000'; z.fillRect(X - 3, top, 6, h); z.fillRect(X - w / 2, top + 42, w, 5); x.fillStyle = 'rgba(40,25,12,.42)'; x.fillRect(X - w / 2 - 12, top + h + 17, w + 24, 5); { const q = x.createLinearGradient(0, top + h + 18, 0, top + h + 60); q.addColorStop(0, 'rgba(70,50,30,.16)'); q.addColorStop(1, 'rgba(70,50,30,0)'); x.fillStyle = q; x.fillRect(X - w / 2 - 8, top + h + 18, w + 16, 40); }
       x.fillStyle = '#e4d6bd'; x.fillRect(X - 3, top, 6, h); x.fillRect(X - w / 2, top + 42, w, 5);
       x.fillStyle = '#d9ccb3'; x.fillRect(X - w / 2 - 18, top + h + 8, w + 36, 9); y.fillStyle = '#f0f0f0'; y.fillRect(X - w / 2 - 18, top + h + 8, w + 36, 9);
       if (sh < .7) for (const s of [-1, 1]) { const sx = s < 0 ? X - w / 2 - 50 : X + w / 2 + 12; x.fillStyle = ['#56665a', '#6e5440', '#4d5f68'][j % 3]; x.fillRect(sx, top - 4, 38, h + 8); y.fillStyle = '#b0b0b0'; y.fillRect(sx, top - 4, 38, h + 8); x.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 0; k < 14; k++) x.fillRect(sx + 4, top + 2 + k * 9.4, 30, 3); }
@@ -87,21 +87,19 @@ K.facade = () => {
   }
   return { map: K.tex(c), bump: K.tex(b, false), em: K.tex(e) };
 };
-// Piano terra: 4 botteghe ad arco con opere in vetrina.
+// Piano terra: 4 campate in pietra, una con la porta. Nella terza mappa il bianco è vetro: la stanza dietro la calcola vetri.js.
 K.shops = () => {
-  const W = 1024, H = 320, r = K.rng(5), [c, x] = K.canvasHD(W, H, K.HD * 2), [b, y] = K.canvasHD(W, H), [e, z] = K.canvasHD(W, H);
-  x.fillStyle = '#e9dfcc'; x.fillRect(0, 0, W, H); grain(x, W, H, 4000, .12); y.fillStyle = '#909090'; y.fillRect(0, 0, W, H); z.fillStyle = '#000'; z.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(80,60,40,.35)'; x.lineWidth = 3; for (let k = 1; k < 7; k++) { x.beginPath(); x.moveTo(0, k * 46); x.lineTo(W, k * 46); x.stroke(); }
+  const W = 1024, H = 320, r = K.rng(5), [c, x] = K.canvasHD(W, H, K.HD * 2), [b, y] = K.canvasHD(W, H), [e, z] = K.canvasHD(W, H, K.HD * 2);
+  x.fillStyle = '#e4d8c2'; x.fillRect(0, 0, W, H); for (let j = 0; j < 7; j++) for (let i = 0; i < 17; i++) { x.fillStyle = `rgba(${r() > .5 ? '255,250,238' : '120,95,65'},${r() * .2})`; x.fillRect(i * 64 - (j % 2) * 32, j * 46, 63, 45); } grain(x, W, H, 7000, .14); y.fillStyle = '#909090'; y.fillRect(0, 0, W, H); z.fillStyle = '#000'; z.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(70,50,32,.5)'; y.fillStyle = '#505050'; for (let k = 1; k < 7; k++) { x.fillRect(0, k * 46 - 1, W, 2); y.fillRect(0, k * 46 - 2, W, 3); } for (let j = 0; j < 7; j++) for (let i = 0; i < 17; i++) { x.fillRect(i * 64 - (j % 2) * 32 - 1, j * 46, 1.6, 46); y.fillRect(i * 64 - (j % 2) * 32 - 1, j * 46, 2.4, 46); }
+  { const g = x.createLinearGradient(0, H - 70, 0, H); g.addColorStop(0, 'rgba(70,52,34,0)'); g.addColorStop(1, 'rgba(70,52,34,.42)'); x.fillStyle = g; x.fillRect(0, H - 70, W, 70); }
   for (let i = 0; i < 4; i++) {
-    const X = i * 256 + 128, w = 172, sp = 128;
-    const path = q => { q.beginPath(); q.moveTo(X - w / 2, H); q.lineTo(X - w / 2, sp); q.arc(X, sp, w / 2, Math.PI, 0); q.lineTo(X + w / 2, H); q.closePath(); };
-    x.strokeStyle = '#d8c9ab'; x.lineWidth = 26; path(x); x.stroke(); y.strokeStyle = '#d0d0d0'; y.lineWidth = 26; path(y); y.stroke(); y.fillStyle = '#202020'; path(y); y.fill();
-    for (const q of [x, z]) {
-      q.save(); path(q); q.clip(); const g = q.createLinearGradient(0, 40, 0, H); g.addColorStop(0, '#ffe3ae'); g.addColorStop(.6, '#e9b877'); g.addColorStop(1, '#8a5a34'); q.fillStyle = g; q.fillRect(X - w, 0, w * 2, H);
-      const rr = K.rng(i * 9 + 4); for (let k = 0; k < 4; k++) { const pw = 46 + rr() * 12, px = X + (k % 2 ? 40 : -40) - pw / 2, py = 140 + (k >> 1) * 72 - (pw - 46) / 2; q.fillStyle = '#6b4a22'; q.fillRect(px - 4, py - 4, pw + 8, pw + 8); K.paint(q, px, py, pw, 1 + (i * 5 + k) % 6, i * 7 + k + 1); }
-      q.fillStyle = '#2b2019'; q.fillRect(X - w / 2, 118, w, 9); q.fillRect(X - 4, 118, 8, H); q.fillRect(X - w / 2, 0, 7, H); q.fillRect(X + w / 2 - 7, 0, 7, H); q.fillRect(X - w / 2, H - 34, w, 34); for (let a = 1; a < 6; a++) { q.save(); q.translate(X, 122); q.rotate(Math.PI + a * Math.PI / 6); q.fillRect(0, -2, w / 2, 4); q.restore(); }
-      q.restore();
-    }
+    const X = i * 256 + 128, w = 204, sp = 132, porta = i === 1, R2 = w / 2, telaio = porta ? '#3a2417' : '#241c16';
+    const path = (q, d = 0) => { q.beginPath(); q.moveTo(X - R2 + d, H); q.lineTo(X - R2 + d, sp); q.arc(X, sp, R2 - d, Math.PI, 0); q.lineTo(X + R2 - d, H); q.closePath(); };
+    x.strokeStyle = '#f0e6d2'; x.lineWidth = 26; path(x); x.stroke(); x.strokeStyle = 'rgba(70,50,32,.55)'; x.lineWidth = 1.6; path(x, -13); x.stroke(); y.strokeStyle = '#d8d8d8'; y.lineWidth = 26; path(y); y.stroke(); y.fillStyle = '#404040'; path(y); y.fill(); x.fillStyle = '#f3ead8'; x.beginPath(); x.moveTo(X - 13, sp - R2 - 18); x.lineTo(X + 13, sp - R2 - 18); x.lineTo(X + 9, sp - R2 + 6); x.lineTo(X - 9, sp - R2 + 6); x.fill();
+    x.fillStyle = telaio; path(x); x.fill(); // l'imbotte in ombra e poi il telaio
+    const buco = f => { z.save(); path(z, 7); z.clip(); z.fillStyle = '#fff'; f(); z.restore(); }; buco(() => { z.fillRect(X - R2, 0, w, sp - 3); if (porta) { z.fillRect(X - R2 + 10, sp + 6, 38, 144); z.fillRect(X + R2 - 48, sp + 6, 38, 144); z.fillRect(X - 45, sp + 6, 40, 166); z.fillRect(X + 5, sp + 6, 40, 166); } else { z.fillRect(X - R2 + 8, sp + 6, R2 - 11, H - sp - 28); z.fillRect(X + 3, sp + 6, R2 - 11, H - sp - 28); } z.fillStyle = '#000'; for (let a = 1; a < 4; a++) { z.save(); z.translate(X, sp); z.rotate(Math.PI + a * Math.PI / 4); z.fillRect(0, -2, R2, 4); z.restore(); } z.beginPath(); z.arc(X, sp, 26, Math.PI, 0); z.lineWidth = 4; z.strokeStyle = '#000'; z.stroke(); });
+    if (porta) { x.fillStyle = '#c99a3f'; for (const s of [-1, 1]) x.fillRect(X + s * 7 - 1.5 + s * 1.5, 214, 3, 44); x.fillStyle = 'rgba(255,220,170,.13)'; x.fillRect(X - 46, sp + 4, 92, 2); }
   }
   return { map: K.tex(c), bump: K.tex(b, false), em: K.tex(e) };
 };
