@@ -86,6 +86,7 @@ textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid #ffffff4
 #artista .info{display:flex;flex-direction:column;min-height:0;padding-right:env(safe-area-inset-right,0px)}#artista .leggi{flex:1;min-height:0;overflow:auto;padding:calc(28px + var(--st)) 28px 18px;-webkit-overflow-scrolling:touch}#artista .chi{font-size:19px;margin-right:44px}#artista h2{font-size:clamp(30px,3.4vw,46px);margin:4px 44px 14px 0;overflow-wrap:anywhere}#artista dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:18px;line-height:1.4}#artista dt{color:#cbbfa9}#artista dd{margin:0}#artista h3{margin-top:24px}#oBio{font-size:18px;line-height:1.55;max-width:62ch}#artista .info>.az{margin:0;padding:12px 28px calc(14px + var(--sb));border-top:1px solid var(--linea);background:#1d1712}#artista .op3{font-size:15px}#artista .op3 [aria-current=true] img{outline:3px solid var(--oro)}
 @media(max-aspect-ratio:1/1){#artista{grid-template-columns:none;grid-template-rows:minmax(0,43%) minmax(0,1fr)}#artista .tela{padding:calc(12px + var(--st)) 12px 12px}#artista .leggi{padding:16px 20px 14px}#artista h2{font-size:30px;margin-right:0}#artista .chi{margin-right:0}#artista .info>.az{padding:10px 14px calc(10px + var(--sb));display:grid;grid-template-columns:1fr 1fr;gap:8px}#artista .info>.az button{padding:4px 8px;font-size:15px;line-height:1.2}}
 @media(max-height:500px) and (min-aspect-ratio:1/1){.foglio:not(#artista){top:8px;bottom:auto;max-height:calc(100% - 16px);z-index:8}#artista .tela{padding:10px}#artista .leggi{padding:14px 18px}#artista h2{font-size:26px;margin-bottom:8px}#artista dl,#oBio{font-size:16px}#artista .info>.az{padding:6px 14px;flex-wrap:nowrap;overflow-x:auto}#artista .info>.az button{flex:none;font-size:14px;padding:0 12px}}
+#senza:not([hidden]){display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body data-modo="vola">
@@ -119,28 +120,32 @@ textarea{width:100%;min-height:92px;border-radius:10px;border:1px solid #ffffff4
 <section id="atelier" class="foglio" hidden><button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Apri il tuo atelier</h2><form id="aForm"><label for="aNome">Nome sull’insegna</label><input id="aNome" maxlength="28" required autocomplete="off" placeholder="Il tuo nome d’arte"><label for="aMest">Che cosa crei</label><select id="aMest"></select><div class="az"><button class="pr" type="submit">Costruisci e portami lì</button><button class="sec" type="button" id="aGad">Crea i gadget da un’opera</button></div></form><p class="nota">È una prova: l’atelier si vede solo su questo dispositivo e non assegna uno spazio reale.</p></section>
 <div id="sugg" hidden></div>
 <section id="film" hidden><video id="v1" muted playsinline></video><video id="v2" muted playsinline></video><video id="ritr" class="ritratto" muted loop playsinline poster="film/senecio.jpg" src="film/senecio.mp4" preload="none"></video><button id="fMuto">Voce accesa</button><div id="fCarta" hidden><b></b><span></span></div><span id="illu">Immagini illustrative</span><div id="fSotto"><div class="in"><h2 id="fTit"></h2><p id="fTesto" aria-live="polite"></p><ul id="fPunti"></ul><p id="fNota"></p><details id="fFontiBox"><summary>Le fonti di Senecio</summary><div id="fFonti"></div></details><div class="filo"><i id="fBar"></i></div><div class="riga"><button class="pr" id="fAzione"></button><button class="sec" id="fPrec">Indietro</button><button class="sec" id="fPausa">Pausa</button><button class="sec" id="fSucc">Avanti</button><button class="sec" id="fEsci"></button><span id="fNum"></span></div></div></div></section>
-<section id="ingresso"><video id="vIng" autoplay muted loop playsinline poster="film/piazza.jpg" src="film/piazza.mp4"></video><h1>I-Piero</h1><p class="motto">Le piattaforme si sfogliano. I-Piero si abita.</p><p>Tante città che formano una sola città dell’arte, con 50.000 spazi. Dal telefono e dal PC. Le immagini sono illustrative.</p><div id="carica"><p id="fase">Preparo il cantiere</p><div id="barra"><i></i></div></div><div id="porte" hidden><button class="pr" id="eVisita">Entra con Senecio</button><button class="sec" id="eEntra">Esplora da solo</button></div></section>
-<script src="js/three.min.js?v=1797935215"></script>
-<script src="js/opere.js?v=1797935215"></script>
-<script src="js/dati.js?v=1797935215"></script>
-<script src="js/storie.js?v=1797935215"></script>
-<script src="js/aa29.js?v=1797935215"></script>
-<script src="js/kit.js?v=1797935215"></script>
-<script src="js/resa.js?v=1797935215"></script>
-<script src="js/stili.js?v=1797935215"></script>
-<script src="js/vetri.js?v=1797935215"></script><script src="js/mondo.js?v=1797935215"></script>
-<script src="js/interni.js?v=1797935215"></script>
-<script src="js/gallerie.js?v=1797935215"></script>
-<script src="js/museo.js?v=1797935215"></script>
-<script src="js/stanze.js?v=1797935215"></script>
-<script src="js/natura.js?v=1797935215"></script>
-<script src="js/gente.js?v=1797935215"></script>
-<script src="js/citta.js?v=1797935215"></script>
-<script src="js/guida.js?v=1797935215"></script>
-<script src="js/gioco.js?v=1797935215"></script>
-<script src="js/vita.js?v=1797935215"></script>
-<script src="js/gadget.js?v=1797935215"></script>
-<script src="js/chiave.js?v=1797935215"></script>
-<script src="js/app.js?v=1797935215"></script>
+<section id="ingresso"><video id="vIng" autoplay muted loop playsinline poster="film/piazza.jpg" src="film/piazza.mp4"></video><h1>I-Piero</h1><p class="motto">Le piattaforme si sfogliano. I-Piero si abita.</p><p>Tante città che formano una sola città dell’arte, con 50.000 spazi. Dal telefono e dal PC. Le immagini sono illustrative.</p><div id="carica"><p id="fase">Preparo il cantiere</p><div id="barra"><i></i></div></div><div id="senza" hidden><button class="pr" id="sFilm">Visita la città in video</button><button class="sec" id="sProva">Riprova in 3D</button></div><div id="porte" hidden><button class="pr" id="eVisita">Entra con Senecio</button><button class="sec" id="eEntra">Esplora da solo</button></div></section>
+<script>
+// connessione debole: se un pezzo non arriva, lo si dice e si può riprovare
+addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { var f = document.getElementById('fase'); if (f.dataset.ko) return; f.dataset.ko = 1; f.textContent = 'La connessione si è interrotta prima di finire. '; var b = document.createElement('button'); b.className = 'pr'; b.textContent = 'Riprova'; b.onclick = function () { location.reload(); }; f.parentNode.appendChild(b); document.getElementById('barra').hidden = true; } }, true);
+</script>
+<script src="js/three.min.js?v=1797941691"></script>
+<script src="js/opere.js?v=1797941691"></script>
+<script src="js/dati.js?v=1797941691"></script>
+<script src="js/storie.js?v=1797941691"></script>
+<script src="js/aa29.js?v=1797941691"></script>
+<script src="js/kit.js?v=1797941691"></script>
+<script src="js/resa.js?v=1797941691"></script>
+<script src="js/stili.js?v=1797941691"></script>
+<script src="js/vetri.js?v=1797941691"></script><script src="js/mondo.js?v=1797941691"></script>
+<script src="js/interni.js?v=1797941691"></script>
+<script src="js/gallerie.js?v=1797941691"></script>
+<script src="js/museo.js?v=1797941691"></script>
+<script src="js/stanze.js?v=1797941691"></script>
+<script src="js/natura.js?v=1797941691"></script>
+<script src="js/gente.js?v=1797941691"></script>
+<script src="js/citta.js?v=1797941691"></script>
+<script src="js/guida.js?v=1797941691"></script>
+<script src="js/gioco.js?v=1797941691"></script>
+<script src="js/vita.js?v=1797941691"></script>
+<script src="js/gadget.js?v=1797941691"></script>
+<script src="js/chiave.js?v=1797941691"></script>
+<script src="js/app.js?v=1797941691"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ GAL.trame = () => {
 
 GAL.prepara = c => {
   const { mat, B } = c, t = GAL.trame(), tel = Math.min(screen.width, screen.height) < 700;
-  const tx = new THREE.TextureLoader().load(tel ? 'opere/interni-s.jpg' : 'opere/interni.jpg'); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = K.AN || 8; GAL.txAtlante = new THREE.TextureLoader().load('opere/atlante.jpg'); GAL.txAtlante.colorSpace = THREE.SRGBColorSpace; GAL.txAtlante.anisotropy = K.AN || 8;
+  const tx = new THREE.TextureLoader().load(tel ? 'opere/interni-s.jpg' : 'opere/interni.jpg'); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = K.AN || 8; GAL.txAtlante = new THREE.TextureLoader().load(tel ? 'opere/atlante-s.jpg' : 'opere/atlante.jpg'); GAL.txAtlante.colorSpace = THREE.SRGBColorSpace; GAL.txAtlante.anisotropy = K.AN || 8;
   const N = { iP: {}, iSpina: { map: t.spina, roughness: .32 }, iAssi: { map: t.assi, roughness: .5 }, iMarmo: { map: t.marmo, roughness: .12 }, iCem: { map: t.cemento, roughness: .55 }, iMat: { map: t.mattoni, roughness: .95 }, iCotto: { map: t.cotto, roughness: .6 }, iRes: { map: t.resina, roughness: .14 }, iVet: { map: t.vetrata, roughness: .4, side: THREE.DoubleSide }, iOp: { map: tx, roughness: .55 }, iOp1: { map: GAL.txAtlante, roughness: .55 }, iOro: { roughness: .3, metalness: .85, color: '#ffcf70' }, iLuc: { roughness: .18 }, iFog: { map: GAL.foglie(), alphaTest: .45, side: THREE.DoubleSide, roughness: .9 } };
   for (const k in N) { mat[k] = GAL.interno(N[k]); mat[k].side = N[k].side || THREE.DoubleSide; B[k] = new K.Batch(mat[k]); }
   mat.iLed = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); B.iLed = new K.Batch(mat.iLed, { cast: false });

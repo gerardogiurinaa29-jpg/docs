@@ -10,11 +10,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   const HD = CITTA.HD || 1, [ac, ax] = K.canvas(2048 * HD, 2048 * HD); ax.scale(HD, HD);
   for (let i = 0; i < 8; i++) K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, i, i + 1);
   const foto = ['wunderkammer', 'museo', 'copertina-E-pianeta-reale', 'viale-metaverso-2', 'ciclo-opera', 'gioco-storia', 'museo-futuristico', 'copertina-D4-giorno'];
-  await Promise.all(foto.map((n, k) => new Promise(ok => { const im = new Image(), i = k + 8; im.onload = () => { ax.drawImage(im, (i % 4) * 512, (i >> 2) * 512, 512, 512); ok(); }; im.onerror = () => { K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3); ok(); }; im.src = 'img/' + n + '.jpg'; })));
+  await Promise.all(foto.map((n, k) => new Promise(ok => { const im = new Image(), i = k + 8; im.onload = () => { ax.drawImage(im, (i % 4) * 512, (i >> 2) * 512, 512, 512); ok(); }; im.onerror = () => { K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3); ok(); }; im.src = 'img/512/' + n + '.jpg'; setTimeout(() => im.naturalWidth || (im.onload = im.onerror = null, K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3), ok()), 12000); })));
   const artTex = K.tex(ac, true, false), uvArt = i => { const a = (i % 4) / 4 + .001, b = 1 - ((i >> 2) + 1) / 4 + .001; return [a, b, a + .248, b + .248]; };
   // ---------- insegne ----------
-  const [sc, sx] = K.canvas(3072, 4096), signTex = K.tex(sc, true, false); let sn = 0;
-  sx.fillStyle = '#1c1712'; sx.fillRect(0, 0, 3072, 4096);
+  const SC = CITTA.HD > 1 ? 1 : .5, [sc, sx] = K.canvas(3072 * SC, 4096 * SC), signTex = K.tex(sc, true, false); let sn = 0;
+  sx.scale(SC, SC); sx.fillStyle = '#1c1712'; sx.fillRect(0, 0, 3072, 4096);
   const sign = (t, fg = '#f0d69a', bg = '#1c1712') => { const i = sn++, X = (i % 3) * 1024, Y = (i / 3 | 0) * 128; sx.fillStyle = bg; sx.fillRect(X, Y, 1024, 128); sx.fillStyle = fg; sx.textAlign = 'center'; sx.textBaseline = 'middle'; let s = 76; do { sx.font = `400 ${s}px Oswald, "Arial Narrow", sans-serif`; s -= 3; } while (sx.measureText(t).width > 940); sx.fillText(t, X + 512, Y + 68); signTex.needsUpdate = true; return [(X + 1) / 3072, 1 - (Y + 127) / 4096, (X + 1023) / 3072, 1 - (Y + 1) / 4096]; };
 
   // ---------- materiali ----------
@@ -237,7 +237,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   // ---------- le città sorelle e i viali d'arte ----------
   await progress(74, 'Unisco le altre città');
   const segni = {}; CITTA.segno = (t, f, b) => segni[t + f] || (segni[t + f] = sign(t, f, b)); 
-  GAL.c = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U }; GAL.prepara(GAL.c); VETRI.prepara(); NATURA.materiali({ mat, B, U });
+  GAL.c = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U }; GAL.prepara(GAL.c); VETRI.prepara(); for (const k in mat) if (k !== 'arte' && k !== 'insegna') K.spedisci(renderer, mat[k]); await wait(); NATURA.materiali({ mat, B, U });
   GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
   LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
   GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); acqua.push(...extra.acqua);
@@ -276,6 +276,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
 
   await progress(88, 'Faccio entrare gli abitanti');
+  for (const k in mat) if (k !== 'arte' && k !== 'insegna' && k !== 'riviste') K.spedisci(renderer, mat[k]);
   { const G = new THREE.Group(); G.matrixAutoUpdate = false; scene.add(G); CITTA.tasselli = []; for (const k in B) B[k].griglia(G, 130, CITTA.tasselli, k); }
   MUSEO.crea({ kit, TR, B, mat, scene, surf, lathe, uvArt, U }); signTex.needsUpdate = true; CITTA.segniUsati = () => sn;
   CITTA.insegna = (t, fg, bg) => sign(t, fg, bg); CITTA.kit = kit; CITTA.TR = TR; CITTA.B = B;

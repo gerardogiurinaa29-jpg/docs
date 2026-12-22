@@ -9,8 +9,22 @@ const colCache = {};
 K.col = c => c && c.isColor ? c : colCache[c] || (colCache[c] = new THREE.Color(c));
 
 // Un Batch raccoglie migliaia di pezzi in un'unica mesh: poche chiamate di disegno, fluido anche su telefono.
+// I numeri stanno in blocchi compatti: con gli elenchi normali la città chiedeva più di un gigabyte e molti telefoni la chiudevano.
+const BL = 6144; class Pila {
+  constructor(T, f) { this.T = T; this.f = f; this.b = []; this.length = 0; this.i = BL; }
+  push(...a) { for (const v of a) { if (this.i === BL) { this.b.push(this.u = new this.T(BL)); this.i = 0; } this.u[this.i++] = this.f ? this.f(v) : v; } this.length += a.length; }
+  get(i) { return this.b[i / BL | 0][i % BL]; }
+}
+const mezzo = v => THREE.DataUtils.toHalfFloat(v > 60000 ? 60000 : v), n8 = v => Math.round(v * 127), n16 = v => Math.round(v * 32767);
+// dopo l'invio alla scheda grafica la copia in memoria non serve più
+const libera = function () { this.array = null; };
 class Batch {
-  constructor(mat, opt = {}) { this.mat = mat; this.p = []; this.n = []; this.t = []; this.c = []; this.opt = opt; }
+  constructor(mat, opt = {}) { this.mat = mat; this.opt = opt; this.fino = mat.metalness > .8 && mat.roughness < .2; this.vuota(); }
+  vuota() { this.p = new Pila(Float32Array); this.n = this.fino ? new Pila(Int16Array, n16) : new Pila(Int8Array, n8); this.t = new Pila(Float32Array); this.c = new Pila(Uint16Array, mezzo); }
+  rete(quali) { // geometria con tutti i triangoli, o solo quelli elencati
+    const n = quali ? quali.length : this.p.length / 9, g = new THREE.BufferGeometry(); for (const [a, q, d, e, C, norm, w] of [['position', this.p, 3, 3, THREE.BufferAttribute], ['normal', this.n, 3, 4, THREE.BufferAttribute, true, 0], ['uv', this.t, 2, 2, THREE.BufferAttribute], ['color', this.c, 3, 4, THREE.Float16BufferAttribute, false, 15360]]) { const v = new q.T(n * 3 * e); for (let i = 0, o = 0; i < n; i++) { let s = (quali ? quali[i] : i) * 3 * d; for (let k = 0; k < 3; k++) { for (let j = 0; j < d; j++) v[o++] = q.get(s++); if (e > d) v[o++] = w; } } const at = new C(v, e, !!norm); at.onUpload(libera); g.setAttribute(a, at); }
+    return g;
+  }
   tri(a, b, c, ua, ub, uc, col, out) {
     const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
     if (out && n.dot(out) < 0) { [b, c] = [c, b]; [ub, uc] = [uc, ub]; n.negate(); }
@@ -34,22 +48,22 @@ class Batch {
   }
   build(scene) {
     if (!this.p.length) return null;
-    const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
-    g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.t, 2)); g.setAttribute('color', f(this.c, 3));
+    const g = this.rete(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, this.mat); m.castShadow = this.opt.cast !== false; m.receiveShadow = true; scene.add(m);
-    this.tris = this.p.length / 9; this.p = this.n = this.t = this.c = []; return m;
+    this.tris = this.p.length / 9; this.vuota(); return m;
   }
   // come build, ma a riquadri: ciò che è dietro o troppo lontano non si disegna
   griglia(gruppo, lato, lista, nome) {
-    const n = this.p.length / 9, celle = new Map(); for (let i = 0; i < n; i++) { const j = i * 9, x = (this.p[j] + this.p[j + 3] + this.p[j + 6]) / 3, z = (this.p[j + 2] + this.p[j + 5] + this.p[j + 8]) / 3, id = Math.floor(x / lato + .5) + ',' + Math.floor(z / lato + .5); let c = celle.get(id); if (!c) celle.set(id, c = []); c.push(i); }
-    for (const [id, c] of celle) { const g = new THREE.BufferGeometry(); for (const [a, dove, d] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.t, 2], ['color', this.c, 3]]) { const s = d * 3, v = new Float32Array(c.length * s); for (let q = 0; q < c.length; q++) { const o = c[q] * s; for (let e = 0; e < s; e++) v[q * s + e] = dove[o + e]; } g.setAttribute(a, new THREE.BufferAttribute(v, d)); } const m = new THREE.Mesh(g, this.mat); m.castShadow = this.opt.cast !== false; m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); gruppo.add(m); lista.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius, nome }); }
-    this.p = this.n = this.t = this.c = [];
+    const n = this.p.length / 9, celle = new Map(), P = this.p; for (let i = 0; i < n; i++) { const j = i * 9, x = (P.get(j) + P.get(j + 3) + P.get(j + 6)) / 3, z = (P.get(j + 2) + P.get(j + 5) + P.get(j + 8)) / 3, id = Math.floor(x / lato + .5) + ',' + Math.floor(z / lato + .5); let c = celle.get(id); if (!c) celle.set(id, c = []); c.push(i); }
+    for (const [id, c] of celle) { const g = this.rete(c), m = new THREE.Mesh(g, this.mat); m.castShadow = this.opt.cast !== false; m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); gruppo.add(m); lista.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius, nome }); }
+    this.vuota();
   }
 }
 K.Batch = Batch;
 
 // superficie da funzione (u,v) -> [x,y,z]
 K.surf = (fn, nu, nv) => {
+  if (K.leggero) { if (nu > 16) nu = Math.ceil(nu * .55); if (nv > 10) nv = Math.ceil(nv * .6); }
   const p = [], t = [], ix = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...fn(i / nu, j / nv)); t.push(i / nu, j / nv); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, d, a, d, c); }
@@ -57,6 +71,11 @@ K.surf = (fn, nu, nv) => {
 };
 K.lathe = (pts, seg = 24) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg);
 
+// sul telefono le curve hanno meno lati: da quella distanza non si nota, e la memoria si dimezza
+K.alleggerisci = () => { K.leggero = true; const giu = (n, da, k) => n > da ? Math.max(da, Math.ceil(n * k)) : n, C = (nome, f) => { const O = THREE[nome]; THREE[nome] = class extends O { constructor(...a) { super(...f(a)); } }; };
+  C('SphereGeometry', a => { a[1] = giu(a[1] ?? 32, 10, .5); a[2] = giu(a[2] ?? 16, 6, .5); return a; }); C('CylinderGeometry', a => { a[3] = giu(a[3] ?? 32, 8, .55); return a; }); C('TorusGeometry', a => { a[2] = giu(a[2] ?? 12, 5, .5); a[3] = giu(a[3] ?? 48, 12, .5); return a; }); C('TubeGeometry', a => { a[1] = giu(a[1] ?? 64, 8, .6); a[3] = giu(a[3] ?? 8, 4, .6); return a; }); C('TorusKnotGeometry', a => { a[2] = giu(a[2] ?? 64, 40, .5); a[3] = giu(a[3] ?? 8, 6, .5); return a; }); C('LatheGeometry', a => { a[1] = giu(a[1] ?? 12, 12, .55); return a; }); };
+// manda subito un'immagine disegnata alla scheda grafica e ne libera la copia
+K.spedisci = (r, m) => { for (const k of ['map', 'bumpMap', 'emissiveMap', 'normalMap']) { const t = m[k], c = t && t.image; if (c && c.getContext && c.width > 64) { r.initTexture(t); c.width = c.height = 1; } } };
 // ---------- texture ----------
 // canvas più fitto con le stesse coordinate
 K.HD = 1; K.canvasHD = (w, h, q = K.HD) => { const [c, x] = K.canvas(w * q, h * q); x.scale(q, q); return [c, x]; };
