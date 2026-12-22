@@ -1,0 +1,50 @@
+// Telefoni e tablet: la città si apre in una versione leggera, senza grafica 3D. Il 3D parte solo se lo si chiede.
+// Se Safari chiude la pagina per mancanza di memoria nessun codice fa in tempo a reagire: per questo il 3D non riparte mai da solo,
+// e un segno lasciato all'avvio dice, alla riapertura, che la visita precedente si è interrotta.
+const LEGGERA = (() => {
+  const CHI = 'ipiero-3d', KO = 'ipiero-3d-ko', L = { livello: 0 };
+  const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
+  const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+  const caduta = !!leggi(CHI); if (caduta) scrivi(KO, 1); scrivi(CHI, null);
+  L.torna = () => { scrivi(CHI, 1); via = true; location.reload(); }; let via = false, attivo = false;
+  // il segno resta solo finché il 3D è acceso e in primo piano: uscire o cambiare app non conta come chiusura improvvisa
+  const segna = si => { if (attivo && !via) scrivi(CHI, si ? 1 : null); };
+  addEventListener('pagehide', () => segna(false)); addEventListener('pageshow', e => e.persisted && segna(true)); document.addEventListener('visibilitychange', () => segna(!document.hidden));
+
+  L.avvia = carica3D => {
+    const B = document.body, porte = $('#porte'), vIng = $('#vIng'), hash = location.hash.slice(1), qui = ARTISTI.find(a => a.id === hash); let artisti = false, aa = false;
+    B.classList.add('leggera'); $('#carica').hidden = true;
+    const chiudi = () => { SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); vIng.play().catch(() => { }); };
+    const apri = id => { document.querySelectorAll('.foglio').forEach(f => f.hidden = true); vIng.pause(); $(id).hidden = false; $(id).scrollTop = 0; };
+    document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = chiudi);
+    const film = (scene, fine) => { $('#ingresso').hidden = true; vIng.pause(); $('#ritr').play().catch(() => { }); FILM.apri(scene, { fine: () => { $('#ritr').pause(); $('#ingresso').hidden = false; vIng.play().catch(() => { }); fine && fine(); } }); $('#fEsci').textContent = 'Chiudi'; };
+    const visita = () => film(GIRO.filter(s => !s.tre).map(({ az, ...s }) => s));
+    $('#fPrec').onclick = () => FILM.vai(-1); $('#fSucc').onclick = () => FILM.vai(1); $('#fPausa').onclick = () => FILM.pausa(); $('#fEsci').onclick = () => FILM.chiudi(false); $('#fMuto').onclick = () => { SUONO.silenzia(!SUONO.muta); $('#fMuto').textContent = SUONO.muta ? 'Voce spenta' : 'Voce accesa'; };
+
+    // gli artisti e le loro opere
+    const grande = (a, i) => { const o = a.o[i], d = $('#oDid'); $('#oGrande').src = `opere/${a.id}-${i}.jpg`; $('#oGrande').alt = $('#oTit').textContent = o[0]; d.replaceChildren(); [['Tecnica', o[1]], ['Misure', o[2]]].forEach(([t, v]) => v && d.append(el('dt', '', t), el('dd', '', v))); [...$('#oTre').children].forEach((c, j) => c.setAttribute('aria-current', j === i)); };
+    const artista = a => {
+      $('#oNome').textContent = a.n; $('#oBio').textContent = a.b; const t = $('#oTre'); t.replaceChildren(); a.o.forEach((o, i) => { const d = el('div'), m = el('img'); m.src = `opere/${a.id}-${i}.jpg`; m.alt = o[0]; m.loading = 'lazy'; d.append(m, o[0]); d.onclick = () => { grande(a, i); $('#artista .leggi').scrollTop = 0; }; t.append(d); }); grande(a, 0);
+      const g = $('#oGuida'); SUONO.zitto(); g.className = 'pr'; g.textContent = 'Ascolta l’audioguida'; g.onclick = () => { if (SUONO.voc.paused) { SUONO.guida(a.id); g.textContent = 'Ferma l’audioguida'; } else { SUONO.zitto(); g.textContent = 'Ascolta l’audioguida'; } }; apri('#artista'); $('#artista .leggi').scrollTop = 0;
+    };
+    for (const id of ['#oRec', '#oGad', '#oVai', '#zProva']) $(id).classList.add('solo3d');
+    const nomi = q => { $('#nomi').replaceChildren(); [...ARTISTI].filter(a => a.n.toLowerCase().includes(q)).sort((a, b) => a.n.localeCompare(b.n, 'it')).forEach(a => { const v = el('button', 'voce'); v.append(el('b', '', a.n), el('span', '', a.o[0][0])); v.onclick = () => { artista(a); $('#artista [data-chiudi]').onclick = () => { SUONO.zitto(); apri('#artisti'); }; }; $('#nomi').append(v); }); };
+    const elenco = () => { if (!artisti) { artisti = true; nomi(''); $('#cerca').oninput = e => nomi(e.target.value.trim().toLowerCase()); } apri('#artisti'); };
+    const aa29 = () => { if (!aa) { aa = true; const carta = (dove, img, t, u) => { const c = el('a', 'carta'), m = el('img'); m.src = img; m.alt = ''; m.loading = 'lazy'; c.href = u; c.target = '_blank'; c.rel = 'noopener'; c.append(m, el('b', '', t)); $(dove).append(c); }; for (const n in AA29.w) AA29.w[n].forEach(f => carta('#aaW', f, n, f)); AA29.x.forEach(x => carta('#aaX', x.f, x.t, x.h)); AA29.t.forEach(([q, t, u]) => { const c = el('a', 'voce'); c.href = u; c.target = '_blank'; c.rel = 'noopener'; c.append(el('b', '', q), el('span', '', t)); $('#aaT').append(c); }); } apri('#aa29'); };
+    $('#zVoce').onclick = () => { chiudi(); film([GIRO.find(s => s.v === 'spazi')].map(({ az, ...s }) => s), () => apri('#spazi')); };
+    $('#zApp').onclick = () => { location.href = 'mailto:info@reditaliaart.com?subject=' + encodeURIComponent('Appuntamento per I-Piero'); };
+
+    // il 3D, solo a richiesta
+    const tre = () => {
+      attivo = true; segna(true); L.livello = leggi(KO) ? 1 : 0; SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Esplora da solo';
+      B.classList.remove('leggera'); ['pArt', 'p3D', 'pNota'].forEach(i => document.getElementById(i).remove()); $('#eEntra').hidden = false; porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
+    };
+    const ko = !!leggi(KO), b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };
+    $('#eVisita').textContent = 'Visita la città con Senecio'; $('#eVisita').onclick = visita; $('#eEntra').hidden = true;
+    b('pArt', 'sec', qui ? 'Le opere di ' + qui.n : 'Guarda le opere dei 92 artisti', qui ? () => artista(qui) : elenco); b('p3D', 'sec', ko ? 'Riprova in 3D' : 'Prova la città in 3D', tre);
+    const nota = el('p', '', caduta ? 'La città in 3D si è interrotta: è pesante per questo telefono. Con Senecio la visiti in video.' : 'Il 3D è pesante e su alcuni telefoni può chiudersi. Dal PC si vede al meglio.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); porte.append(nota); porte.hidden = false;
+    if (caduta) return; // dopo una chiusura si riparte sempre dalla copertina
+    if (qui) artista(qui); else if (hash === 'aa29') aa29(); else if (hash === 'spazi') apri('#spazi');
+  };
+  return L;
+})();
