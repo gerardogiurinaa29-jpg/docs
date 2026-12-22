@@ -13,9 +13,9 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   await Promise.all(foto.map((n, k) => new Promise(ok => { const im = new Image(), i = k + 8; im.onload = () => { ax.drawImage(im, (i % 4) * 512, (i >> 2) * 512, 512, 512); ok(); }; im.onerror = () => { K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3); ok(); }; im.src = 'img/' + n + '.jpg'; })));
   const artTex = K.tex(ac, true, false), uvArt = i => { const a = (i % 4) / 4 + .001, b = 1 - ((i >> 2) + 1) / 4 + .001; return [a, b, a + .248, b + .248]; };
   // ---------- insegne ----------
-  const [sc, sx] = K.canvas(2048, 4096), signTex = K.tex(sc, true, false); let sn = 0;
-  sx.fillStyle = '#1c1712'; sx.fillRect(0, 0, 2048, 4096);
-  const sign = (t, fg = '#f0d69a', bg = '#1c1712') => { const i = sn++, X = (i % 2) * 1024, Y = (i >> 1) * 128; sx.fillStyle = bg; sx.fillRect(X, Y, 1024, 128); sx.fillStyle = fg; sx.textAlign = 'center'; sx.textBaseline = 'middle'; let s = 76; do { sx.font = `400 ${s}px Oswald, "Arial Narrow", sans-serif`; s -= 3; } while (sx.measureText(t).width > 940); sx.fillText(t, X + 512, Y + 68); signTex.needsUpdate = true; return [X / 2048 + .001, 1 - (Y + 127) / 4096, (X + 1023) / 2048, 1 - (Y + 1) / 4096]; };
+  const [sc, sx] = K.canvas(3072, 4096), signTex = K.tex(sc, true, false); let sn = 0;
+  sx.fillStyle = '#1c1712'; sx.fillRect(0, 0, 3072, 4096);
+  const sign = (t, fg = '#f0d69a', bg = '#1c1712') => { const i = sn++, X = (i % 3) * 1024, Y = (i / 3 | 0) * 128; sx.fillStyle = bg; sx.fillRect(X, Y, 1024, 128); sx.fillStyle = fg; sx.textAlign = 'center'; sx.textBaseline = 'middle'; let s = 76; do { sx.font = `400 ${s}px Oswald, "Arial Narrow", sans-serif`; s -= 3; } while (sx.measureText(t).width > 940); sx.fillText(t, X + 512, Y + 68); signTex.needsUpdate = true; return [(X + 1) / 3072, 1 - (Y + 127) / 4096, (X + 1023) / 3072, 1 - (Y + 1) / 4096]; };
 
   // ---------- materiali ----------
   await progress(20, 'Impasto intonaci, pietra e tegole');
@@ -37,6 +37,8 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     selciato: st({ map: P.map, bumpMap: P.bump, bumpScale: 2, roughness: .82 }),
     piazza: st({ map: marmoT, roughness: .42 }),
     prato: st({ map: K.noiseTex('#7d8f4e', '#3c4a1e', 26000), roughness: 1 }),
+    rame: st({ map: K.noiseTex('#8fc0ae', '#4f8577', 9000), roughness: .6, metalness: .2 }),
+    verde: st({ map: K.noiseTex('#ffffff', '#5a6a40', 9000), roughness: 1 }),
     stoffa: st({ side: THREE.DoubleSide, roughness: .75 })
   };
   const B = {}; for (const k in mat) B[k] = new K.Batch(mat[k], { cast: !['luce', 'selciato', 'piazza', 'prato'].includes(k) });
@@ -71,7 +73,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   star.forEach((a, i) => { const b = star[(i + 1) % 16], u = v => [v.x / 9, v.z / 9], c = V(0, 0, 0); B.prato.tri(c.clone().setY(-.02), a.clone().setY(-.02), b.clone().setY(-.02), u(c), u(a), u(b), col('#ffffff'), up);
     const out = a.clone().add(b).normalize(), a2 = a.clone().multiplyScalar(1.035).setY(-9), b2 = b.clone().multiplyScalar(1.035).setY(-9), a1 = a.clone().setY(.1), b1 = b.clone().setY(.1), L = a.distanceTo(b); B.pietra.quad(a2, b2, b1, a1, [0, 0, L / 6, 1.5], '#d3bf9d', out);
     // parapetto
-    const pa = i % 2 ? a.clone() : a.clone().lerp(b, 13 / L), pb = i % 2 ? b.clone().lerp(a, 13 / L) : b.clone(), Lp = pa.distanceTo(pb), m = pa.clone().add(pb).multiplyScalar(.5), ry = Math.atan2(b.x - a.x, b.z - a.z) - Math.PI / 2; W.box('pietra', m.x, .5, m.z, Lp, 1.1, 1, '#e5d6b8', ry); W.box('pietra', m.x, 1.12, m.z, Lp, .25, 1.4, '#f2e8d2', ry); });
+    const pa = i === 1 ? a.clone().lerp(b, 5.6 / L) : i % 2 ? a.clone() : a.clone().lerp(b, 13 / L), pb = i % 2 ? b.clone().lerp(a, 13 / L) : i ? b.clone() : b.clone().lerp(a, 5.6 / L), Lp = pa.distanceTo(pb), m = pa.clone().add(pb).multiplyScalar(.5), ry = Math.atan2(b.x - a.x, b.z - a.z) - Math.PI / 2; W.box('pietra', m.x, .5, m.z, Lp, 1.1, 1, '#e5d6b8', ry); W.box('pietra', m.x, 1.12, m.z, Lp, .25, 1.4, '#f2e8d2', ry); });
   disc('selciato', 13, 141, .02, 7, '#e6d9c4'); disc('selciato', 162, 170, .035, 7, '#f3e6cf');
   // pavimento in prospettiva: le caselle si stringono verso il centro come nella Città ideale
   { const n = 64, q0 = 1 + TAU / n; let r = 11.5, k = 0; const c = ['#f7f0e3', '#c07a5c', '#f1e7d4', '#93a097']; while (r < 64) { const r1 = Math.min(r * q0, 64); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + 1) / n * TAU, p = [[r, a], [r, e], [r1, e], [r1, a]].map(([m, t]) => V(Math.sin(t) * m, .06, Math.cos(t) * m)); const w = (i + k) % 2 ? c[1 + 2 * ((k >> 1) % 2)] : c[0]; B.piazza.quad(p[0], p[1], p[2], p[3], [0, 0, 1, 1], w, up); } r = r1; k++; } }
@@ -93,11 +95,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, '#efe3cc', out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, '#efe3cc', out); }
-    if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, '#e2d3b6', up); return H + .45; }
+    if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, '#e2d3b6', up); CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H + .45; }
     let [a, b, d, f] = g.map(v => at(v, H + .45)); if (a.distanceTo(b) < b.distanceTo(d)) [a, b, d, f] = [b, d, f, a];
     const m0 = f.clone().add(a).multiplyScalar(.5), m1 = b.clone().add(d).multiplyScalar(.5), sh = f.distanceTo(a) / 2, ax2 = m1.clone().sub(m0), l = ax2.length(), k = Math.min(sh * .9, l * .46), h = sh * .62; ax2.normalize(); const r0 = m0.clone().addScaledVector(ax2, k).setY(H + .45 + h), r1 = m1.clone().addScaledVector(ax2, -k).setY(H + .45 + h), s = 4, sl = Math.hypot(sh, h) / s, w = '#fff', cw = col(w);
-    B.tetto.tri(a, b, r1, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B.tetto.tri(a, r1, r0, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up); B.tetto.tri(d, f, r0, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B.tetto.tri(d, r0, r1, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up);
-    B.tetto.tri(b, d, r1, [0, 0], [2 * sh / s, 0], [sh / s, sl], cw, up); B.tetto.tri(f, a, r0, [0, 0], [2 * sh / s, 0], [sh / s, sl], cw, up);
+    B[opt.tetto || 'tetto'].tri(a, b, r1, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(a, r1, r0, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(d, f, r0, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(d, r0, r1, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up);
+    B[opt.tetto || 'tetto'].tri(b, d, r1, [0, 0], [2 * sh / s, 0], [sh / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(f, a, r0, [0, 0], [2 * sh / s, 0], [sh / s, sl], cw, up);
     if (R() < .5) { const z = r0.clone().lerp(r1, R()); W.box('pietra', z.x, z.y + .1, z.z, .9, 1.6, .7, '#c98d6a'); }
     CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H;
   };
@@ -107,6 +109,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const a = ang(i), d = dir(a), n = V(d.z, 0, -d.x); return d.multiplyScalar(r).addScaledVector(n, off * s); };
   await progress(46, 'Alzo i palazzi della piazza');
   const LL = CITTA.quartieri = VIALI.map((v, i) => { const r = i === 0 ? 292 : i === 8 ? 172 : 166; return { ...v, i, a: ang(i), r, c: dir(ang(i)).multiplyScalar(r), raggio: i === 8 ? 34 : 25 }; });
+  const LOGGE = CITTA.logge = [];
   for (let i = 0; i < 16; i++) {
     const am = ang(i + .5), d = dir(am), s = V(d.z, 0, -d.x), k = kit(new M4().makeRotationY(am));
     // portico (geometria vera) + palazzo civico
@@ -115,7 +118,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const g = new THREE.ExtrudeGeometry(sh, { depth: .8, bevelEnabled: false, curveSegments: 10 }); k.add('pietra', g, TR(0, 0, rF - .4), '#f1e5cd', .15);
     for (let j = 0; j <= na; j++) k.box('pietra', -w / 2 + aw * j + (j === 0 ? .3 : j === na ? -.3 : 0), 3.5, rF - .5, .55, 7, .35, '#e6d6b8');
     k.box('pietra', 0, 7.2, rF + 2, w + .8, .5, 5.4, '#eadcc0'); for (const e of [-1, 1]) k.box('pietra', e * (w / 2 - .4), 3.5, rF + 2, .8, 7, 4.6, '#eadcc0');
-    for (let x = -w / 2 + .3; x < w / 2; x += .75) k.cyl('pietra', x, 7.95, rF - .4, .13, .1, 1, '#f5ecd9', 6); k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
+    LOGGE.push([am, w, rF]); for (let x = -w / 2 + .3; x < w / 2; x += .75) k.cyl('pietra', x, 7.95, rF - .4, .13, .1, 1, '#f5ecd9', 6); k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
     k.box('insegna', 0, 6.55, rF - .45, 0, 0, 0); k.pan('insegna', 0, 6.35, rF - .72, Math.min(w - 1, 12), .95 * Math.min(w - 1, 12) / 7.6, sign(PALAZZI[i]), Math.PI);
     const loc = (x, z) => V(0, 0, 0).addScaledVector(s, x).addScaledVector(d, z), w2 = 2 * 84 * Math.sin(Math.PI / 16) - 9.6;
     edificio([loc(-w / 2, rF + 4.5), loc(w / 2, rF + 4.5), loc(w2 / 2, 84), loc(-w2 / 2, 84)], 3, pick(['#f0d7a8', '#e8bd93', '#efe0c0', '#e3a988', '#ecd2b0']), { base: 7.4 });
@@ -134,12 +137,17 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   for (let j = 0; j < 4; j++) W.cyl('pietra', 0, .2 + j * .38, 0, 11.4 - j * .8, 11.4 - j * .8, .4, j % 2 ? '#efe4cd' : '#fbf5e8', 64);
   for (let j = 0; j < 16; j++) { const a = ang(j + .5); W.colonna(Math.sin(a) * 7.8, Math.cos(a) * 7.8, 7.2, .42, '#fbf4e6', 1.6); }
   W.add('pietra', lathe([[6.7, 0], [8.7, 0], [8.7, .5], [8.5, .6], [8.5, 1.3], [9.1, 1.6], [9.2, 1.9], [6, 2]], 64), TR(0, 9.1, 0), '#fbf4e6');
-  W.add('pietra', lathe([[5, 0], [5, 9.4], [5.1, 13.4], [5.5, 13.7], [5.5, 14], [4.9, 14.1]], 48), TR(0, 1.6, 0), '#f3dfc0');
-  for (let j = 0; j < 8; j++) { const a = ang(j * 2 + 1), r = 5.06; W.box('vetro', Math.sin(a) * r, 13.2, Math.cos(a) * r, 1.1, 2, .2, '#6b7d88', a); if (j % 2 || 1) { const b = ang(j * 2); W.box(j % 2 ? 'pietra' : 'vetro', Math.sin(b) * r, 4.6, Math.cos(b) * r, 2, 5.4, .2, j % 2 ? '#e5cfa9' : '#5b4634', b); } }
+  // la cella è aperta sui quattro assi: ci si entra
+  W.add('pietra', lathe([[5, 7.4], [5, 9.4], [5.1, 13.4], [5.5, 13.7], [5.5, 14], [4.9, 14.1]], 48), TR(0, 1.6, 0), '#f3dfc0');
+  { const seg = (a0, a1, r, y0, y1, dr) => surf((u, v) => { const a = a0 + (a1 - a0) * u; return [Math.sin(a) * (r + (dr || 0) * v), y0 + (y1 - y0) * v, Math.cos(a) * r]; }, 12, 1), ap = .3; for (let j = 0; j < 4; j++) { const c = j * TAU / 4, a0 = c + ap, a1 = c + TAU / 4 - ap; for (const r of [4.72, 5]) W.add('pietra', seg(a0, a1, r, 1.5, 9.1), TR(), '#f3dfc0'); for (const a of [a0, a1]) W.box('pietra', Math.sin(a) * 4.86, 4.4, Math.cos(a) * 4.86, .12, 5.8, .3, '#fbf4e6', a); for (const r of [4.72, 5]) W.add('pietra', surf((u, v) => { const a = c - ap + 2 * ap * u, y = 5.6 + Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)) * 1.5; return [Math.sin(a) * r, y + (9.1 - y) * v, Math.cos(a) * r]; }, 20, 1), TR(), '#f3dfc0'); W.add('pietra', surf((u, v) => { const a = c - ap + 2 * ap * u, y = 5.6 + Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)) * 1.5, r = 4.72 + .28 * v; return [Math.sin(a) * r, y, Math.cos(a) * r]; }, 20, 1), TR(), '#fbf4e6'); const m = c + TAU / 8; W.quadro(Math.sin(m) * 4.55, 3.9, Math.cos(m) * 4.55, 1.7, 1.7, j, m + Math.PI, 0, .14); W.box('pietra', Math.sin(m) * 4.1, 1.95, Math.cos(m) * 4.1, 2.4, .16, .7, '#fbf4e6', m); }
+    // volta stellata, pavimento, globo d'oro
+    const cielo = new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: (() => { const [c, x] = K.canvas(1024, 512); const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#0d1c4a'); g.addColorStop(1, '#2a4a8c'); x.fillStyle = g; x.fillRect(0, 0, 1024, 512); const r = K.rng(3); for (let i = 0; i < 420; i++) { x.fillStyle = '#f2c65e'; const X = r() * 1024, Y = r() * 512, s = 2 + r() * 4; x.beginPath(); for (let k = 0; k < 16; k++) x[k ? 'lineTo' : 'moveTo'](X + Math.cos(k * TAU / 16) * (k % 2 ? s * .4 : s), Y + Math.sin(k * TAU / 16) * (k % 2 ? s * .4 : s)); x.fill(); } return K.tex(c, true, false); })() }); const v = new THREE.Mesh(new THREE.SphereGeometry(4.8, 48, 20, 0, TAU, 0, Math.PI / 2), cielo); v.position.y = 9; scene.add(v); for (let j = 0; j < 16; j++) for (let q = 0; q < 6; q++) { const f = (a, r) => V(Math.sin(a) * r, 1.6, Math.cos(a) * r), a = j * TAU / 16, b = a + TAU / 16, r0 = q * .78, r1 = r0 + .78; B.piazza.quad(f(a, r0), f(b, r0), f(b, r1), f(a, r1), null, ['#fbf5e8', '#b9563a', '#93a097'][(j + q) % 2 ? 0 : 1 + q % 2], up); }
+    W.cyl('pietra', 0, 2.1, 0, .7, .55, 1, '#fbf4e6', 24); const gl = new THREE.Group(), mo = new THREE.MeshBasicMaterial({ color: '#ffd27a' }), p = []; const r = K.rng(8); for (let i = 0; i < 1400; i++) { const w = V(r() - .5, r() - .5, r() - .5).normalize().multiplyScalar(.82); p.push(w.x, w.y, w.z); } const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gl.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffe2a6', size: .035 })), new THREE.Mesh(new THREE.IcosahedronGeometry(.84, 2), new THREE.MeshBasicMaterial({ color: '#c98f2e', wireframe: true, transparent: true, opacity: .5 })), new THREE.Mesh(new THREE.SphereGeometry(.26, 24, 16), mo)); gl.position.y = 3.6; scene.add(gl); CITTA.anima.push(t => { gl.rotation.y = t * .3; gl.position.y = 3.6 + Math.sin(t) * .05; }); }
+  for (let j = 0; j < 8; j++) { const a = ang(j * 2 + 1), r = 5.06; W.box('vetro', Math.sin(a) * r, 13.2, Math.cos(a) * r, 1.1, 2, .2, '#6b7d88', a);  }
   W.add('tetto', lathe(Array.from({ length: 15 }, (_, i) => { const t = i / 14 * Math.PI / 2; return [5.4 * Math.cos(t) + .02, 5.7 * Math.sin(t)]; }), 48), TR(0, 15.6, 0), '#dfe6e2', 7);
   for (let j = 0; j < 16; j++) W.add('oro', new THREE.TorusGeometry(5.5, .07, 6, 14, Math.PI / 2), TR(0, 15.6, 0, 0, ang(j), 0));
   W.cyl('pietra', 0, 21.9, 0, 1, .9, 1.6, '#fbf4e6', 16); W.cyl('oro', 0, 23.3, 0, 1.2, .05, 1.4, '#fff', 16); W.cyl('oro', 0, 25, 0, .05, .03, 2.6, '#fff', 8); W.sph('oro', 0, 24.3, 0, .32);
-  CITTA.cerchi.push([0, 0, 5.4]); W.tor('oro', 0, .14, 0, 12, .12, '#fff', Math.PI / 2);
+  GAL.zone.push({ x: 0, z: 0, r: 12.4, S: { w: 9, d: 9 }, tempio: true, suolo: (x, z, y) => { const r = Math.hypot(x, z), h = r < 9 ? 1.54 : r < 9.8 ? 1.16 : r < 10.6 ? .78 : r < 11.4 ? .4 : 0; return h; }, blocca: (x, z, m, y) => { const r = Math.hypot(x, z), a = Math.atan2(x, z); if (r < .95) return true; if (Math.abs(r - 7.8) < .8) { const k = Math.round(a / TAU * 16 - .5) + .5, b = ang(k); if ((x - Math.sin(b) * 7.8) ** 2 + (z - Math.cos(b) * 7.8) ** 2 < .4) return true; } if (Math.abs(r - 4.86) < .42) { const d = Math.abs(((a / (TAU / 4)) % 1 + 1.5) % 1 - .5) * TAU / 4; return d > .225; } return false; } }); W.tor('oro', 0, .14, 0, 12, .12, '#fff', Math.PI / 2);
   // fontane
   const acqua = []; for (const [fx, fz] of [[27, 0], [-27, 0]]) { const k = kit(TR(fx, 0, fz)); k.add('pietra', lathe([[5.6, 0], [5.8, .8], [5.5, .95], [5.1, .9], [5, .3], [0, .3]], 40), TR(), '#f0e6d3'); k.add('pietra', lathe([[.8, .3], [.5, 1.4], [.45, 2.2], [2.6, 2.7], [2.7, 2.9], [.4, 2.75], [.35, 4.1], [1.4, 4.5], [1.4, 4.65], [.1, 4.55], [.2, 5.6], [0, 5.9]], 32), TR(), '#f0e6d3'); acqua.push([fx, .78, fz, 5.05], [fx, 2.86, fz, 2.5], [fx, 4.62, fz, 1.25]); CITTA.cerchi.push([fx, fz, 6.2]);
     const n = 260, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = R(); a[i * 3 + 1] = R(); a[i * 3 + 2] = R(); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.boundingSphere = new THREE.Sphere(V(0, 3, 0), 8);
@@ -230,7 +238,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
   // ---------- le città sorelle e i viali d'arte ----------
   await progress(74, 'Unisco le altre città');
-  const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
+  const segni = {}; CITTA.segno = (t, f, b) => segni[t + f] || (segni[t + f] = sign(t, f, b)); 
+  GAL.c = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U }; GAL.prepara(GAL.c); NATURA.materiali({ mat, B, U });
+  GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
+  LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
+  GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); acqua.push(...extra.acqua);
   MONDO.vie({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R });
 
   // ---------- la Porta d'Oro ----------
@@ -244,7 +256,8 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
   // ---------- lampioni, alberi, vasi, barche ----------
   await progress(80, 'Pianto gli alberi e accendo i lampioni');
-  const inst = (g, m, ms, cols, cast = true) => { const im = new THREE.InstancedMesh(g, m, ms.length); ms.forEach((x, i) => { im.setMatrixAt(i, x); if (cols) im.setColorAt(i, col(cols[i])); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); return im; };
+  // le copie (alberi, lampioni, fiori) sono divise per zona, così si disegna solo ciò che si vede
+  const inst = (g, m, ms, cols, cast = true) => { const zone = {}; ms.forEach((x, i) => { const e = x.elements, k = ms.length < 60 ? 0 : Math.round(e[12] / 170) + ',' + Math.round(e[14] / 170); (zone[k] = zone[k] || []).push(i); }); const L = Object.values(zone).map(z => { const im = new THREE.InstancedMesh(g, m, z.length); z.forEach((i, j) => { im.setMatrixAt(j, ms[i]); if (cols) im.setColorAt(j, col(cols[i])); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); return im; }); return { set castShadow(v) { L.forEach(m => m.castShadow = v); }, set receiveShadow(v) { L.forEach(m => m.receiveShadow = v); } }; };
   const lamp = []; for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 70; r < (i ? 142 : 258); r += 18) for (const s of [-1, 1]) lamp.push(d.clone().multiplyScalar(r).addScaledVector(n, s * 4.3)); const e = dir(ang(i + .5)); lamp.push(e.clone().multiplyScalar(56)); if (i % 2) lamp.push(e.clone().multiplyScalar(40)); if (i && i !== 8) for (const a of [1.2, 2.6, 3.7, 5.1]) lamp.push(LL[i].c.clone().add(dir(a + ang(i)).multiplyScalar(22))); }
   lamp.push(...extra.lamp); const ferro = new THREE.MeshStandardMaterial({ color: '#22251f', roughness: .5, metalness: .6 }), lb = new K.Batch(ferro); const lk = (g, t) => lb.geo(g, t, '#fff'); lk(lathe([[.26, 0], [.28, .4], [.1, .7], [.07, 3.6], [.1, 3.8], [0, 3.8]], 10), TR()); lk(new THREE.CylinderGeometry(.34, .2, .1, 6), TR(0, 3.85, 0)); lk(new THREE.ConeGeometry(.38, .35, 6), TR(0, 4.75, 0)); const dummy = new THREE.Group(), lg = lb.build(dummy).geometry; inst(lg, ferro, lamp.map(p => TR(p.x, 0, p.z)));
   const bulbo = CITTA.bulbo = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }); inst(new THREE.CylinderGeometry(.3, .19, .7, 6), bulbo, lamp.map(p => TR(p.x, 4.24, p.z)), null, false);
@@ -252,22 +265,24 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const m2 = CITTA.pozze = new THREE.MeshBasicMaterial({ map: gl, color: '#ff9d45', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); const im = inst(new THREE.PlaneGeometry(15, 15), m2, lamp.map(p => TR(p.x, .16, p.z, -Math.PI / 2)), null, false); im.receiveShadow = false; }
   const dentro = (r, a) => { const k = ((a / TAU * 16) % 2 + 2) % 2, t = k > 1 ? 2 - k : k; return r < K.lerp(255, 206, Math.min(1, t * 1.02)) - 3 - 9 * Math.sin(t * Math.PI); };
   const sfuma = g => { const p = g.attributes.position, n = g.attributes.normal, m = {}; g.computeVertexNormals(); const kk = i => p.getX(i).toFixed(2) + p.getY(i).toFixed(2) + p.getZ(i).toFixed(2); for (let i = 0; i < p.count; i++) { const k = kk(i); (m[k] || (m[k] = V(0, 0, 0))).add(V(n.getX(i), n.getY(i), n.getZ(i))); } for (let i = 0; i < p.count; i++) { const v = m[kk(i)].clone().normalize(); n.setXYZ(i, v.x, v.y, v.z); } };
-  const foglia = (r, sy, seed, seg = 9) => { const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position, rr = K.rng(seed), h = {}; for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(), f = h[key] || (h[key] = .8 + rr() * .36); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * sy, p.getZ(i) * f); } sfuma(g); return g; };
+  const foglia = (r, sy, seed, seg = 9) => { const g = new THREE.IcosahedronGeometry(r, K.HD > 1 ? 2 : 1), p = g.attributes.position, rr = K.rng(seed), h = {}; for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(), f = h[key] || (h[key] = .8 + rr() * .36); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * sy, p.getZ(i) * f); } sfuma(g); return g; };
   const fm = new THREE.MeshStandardMaterial({ roughness: 1, map: K.noiseTex('#ffffff', '#5a6a40', 9000) }), tm = new THREE.MeshStandardMaterial({ color: '#6a4f38', roughness: 1 }), cip = [], pin = [], aiu = [];
-  for (let i = 0; i < 1500; i++) { const a = R() * TAU, r = 144 + R() * 114; if (!dentro(r, a) || Math.abs(r - 166) < 6 || LL.some(l => l.i && Math.hypot(Math.sin(a) * r - l.c.x, Math.cos(a) * r - l.c.z) < l.raggio + 2.5) || CITTA.blocca(Math.sin(a) * Math.min(r, 195), Math.cos(a) * Math.min(r, 195), 2.5) || Math.abs(Math.sin(a) * r) < 8 && Math.cos(a) > 0 || SORELLE.some(o => Math.abs(Math.sin(a - ang(o.i)) * r) < 7.5 && Math.cos(a - ang(o.i)) > 0)) continue; const p = [Math.sin(a) * r, Math.cos(a) * r]; (R() < .6 ? cip : pin).push(p); } mur.forEach(c => { pin.push([c.x, c.z]); CITTA.cerchi.push([c.x, c.z, 1]); }); [...cip, ...pin].forEach(p => CITTA.cerchi.push([p[0], p[1], .8]));
+  for (let i = 0; i < 1500; i++) { const a = R() * TAU, r = 144 + R() * 114; if (!dentro(r, a) || Math.abs(r - 166) < 6 || LL.some(l => l.i && Math.hypot(Math.sin(a) * r - l.c.x, Math.cos(a) * r - l.c.z) < l.raggio + 2.5) || CITTA.blocca(Math.sin(a) * Math.min(r, 195), Math.cos(a) * Math.min(r, 195), 2.5) || Math.abs(Math.sin(a) * r) < 8 && Math.cos(a) > 0 || [{ i: 1 }, ...SORELLE].some(o => Math.abs(Math.sin(a - ang(o.i)) * r) < 7.5 && Math.cos(a - ang(o.i)) > 0)) continue; const p = [Math.sin(a) * r, Math.cos(a) * r]; (R() < .6 ? cip : pin).push(p); } mur.forEach(c => { pin.push([c.x, c.z]); CITTA.cerchi.push([c.x, c.z, 1]); }); [...cip, ...pin].forEach(p => CITTA.cerchi.push([p[0], p[1], .8]));
   cip.push(...extra.cip); pin.push(...extra.pin); const cg = foglia(1, 1, 4), cy = cg.attributes.position; for (let i = 0; i < cy.count; i++) { const y = cy.getY(i), f = Math.pow(Math.max(0, 1 - (y + 1) / 2.25), .6) * 1.2; cy.setXYZ(i, cy.getX(i) * f, y * 6 + 6.4, cy.getZ(i) * f); } sfuma(cg);
   inst(cg, fm, cip.map(p => { const s = .7 + R() * .6; return TR(p[0], 0, p[1], 0, R() * 6, 0, 1.25 * s, s, 1.25 * s); }), cip.map(() => pick(['#40582f', '#4b6334', '#37502c'])));
-  const chi = [], chc = []; pin.forEach(p => { const s = .8 + R() * .5; for (let j = 0; j < 4; j++) { chi.push(TR(p[0] + (R() - .5) * 4.4 * s, (7.2 + R() * 1.3) * s, p[1] + (R() - .5) * 4.4 * s, 0, R() * 6, 0, 2.6 * s, 1.35 * s, 2.6 * s)); chc.push(pick(['#5d7a3a', '#6b8540', '#4f6d36'])); } p.s = s; }); inst(foglia(1, 1, 9), fm, chi, chc); inst(new THREE.CylinderGeometry(.18, .34, 7.4, 7), tm, pin.map(p => TR(p[0], 3.6 * p.s, p[1], 0, 0, 0, 1, p.s, 1)));
+  const chi = [], chc = []; pin.forEach(p => { const s = .8 + R() * .5; for (let j = 0; j < 4; j++) { chi.push(TR(p[0] + (R() - .5) * 4.4 * s, (7.2 + R() * 1.3) * s, p[1] + (R() - .5) * 4.4 * s, 0, R() * 6, 0, 2.45 * s, 1.3 * s, 2.45 * s)); chc.push(pick(['#5d7a3a', '#6b8540', '#4f6d36'])); } p.s = s; }); inst(foglia(1, 1, 9), fm, chi, chc); inst(new THREE.CylinderGeometry(.18, .34, 7.4, 7), tm, pin.map(p => TR(p[0], 3.6 * p.s, p[1], 0, 0, 0, 1, p.s, 1)));
   for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 61; r < (i ? 142 : 186); r += 18) for (const s of [-1, 1]) aiu.push(d.clone().multiplyScalar(r + (r === 61 ? 0 : 0)).addScaledVector(n, s * 4.4)); } inst(lathe([[.4, 0], [.62, .9], [.7, 1], [.55, 1]], 14), new THREE.MeshStandardMaterial({ color: '#b9653f', roughness: .9 }), aiu.map(p => TR(p.x, 0, p.z))); inst(foglia(.95, 1, 21), fm, aiu.map(p => TR(p.x, 2.35, p.z, 0, R() * 6)), aiu.map(() => pick(['#4f7a35', '#5d8a3c']))); const ar = []; aiu.forEach(p => { for (let j = 0; j < 7; j++) { const a = R() * TAU, y = R() * 1.4 - .6; ar.push(TR(p.x + Math.cos(a) * .9, 2.35 + y, p.z + Math.sin(a) * .9)); } CITTA.cerchi.push([p.x, p.z, .6]); }); inst(new THREE.SphereGeometry(.13, 6, 4), new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), ar);
   { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(3.2, 3, .2, 9); sh.lineTo(0, 0); const vs = [], hs = []; for (let i = 0; i < 26; i++) { const a = R() * TAU, r = 340 + R() * 420; vs.push(TR(Math.sin(a) * r, -5.6, Math.cos(a) * r, 0, R() * 6, .06, .9 + R() * .6)); hs.push(vs[i].clone()); } inst(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#fff7e8', side: THREE.DoubleSide }), vs); inst(new THREE.SphereGeometry(1, 12, 8).scale(2.8, .8, .9), new THREE.MeshStandardMaterial({ color: '#6b3a22' }), hs); }
+
+  NATURA.crea({ scene, U, TR, col, inst, LL, verdi: { chi, chc, aiu, cip } });
 
   // cornici sospese che girano piano sopra i viali
   const gfr = new K.Batch(mat.oro), ghost = B.oro, gar = B.arte; CITTA.sospese = [];
   for (let i = 0; i < 8; i++) { const bo = B.oro, ba = B.arte; B.oro = new K.Batch(mat.oro); B.arte = new K.Batch(mat.arte); kit(new M4()).quadro(0, 0, 0, 4.4, 4.4, [8, 0, 9, 4, 14, 2, 11, 5][i], 0, 0, .4); const g = new THREE.Group(); B.oro.build(g); B.arte.build(g); B.oro = bo; B.arte = ba; const a = ang(i * 2 + 1), r = 52 + (i % 2) * 40; g.position.set(Math.sin(a) * r, 23 + (i % 3) * 4, Math.cos(a) * r); scene.add(g); CITTA.sospese.push(g); g.traverse(o => o.castShadow = false); }
 
   await progress(88, 'Faccio entrare gli abitanti');
-  for (const k in B) B[k].build(scene);
-  signTex.needsUpdate = true;
+  { const G = new THREE.Group(); G.matrixAutoUpdate = false; scene.add(G); CITTA.tasselli = []; for (const k in B) B[k].griglia(G, 130, CITTA.tasselli, k); }
+  MUSEO.crea({ kit, TR, B, mat, scene, surf, lathe, uvArt, U }); signTex.needsUpdate = true; CITTA.segniUsati = () => sn;
   CITTA.insegna = (t, fg, bg) => sign(t, fg, bg); CITTA.kit = kit; CITTA.TR = TR; CITTA.B = B;
 
   // ---------- acqua ----------
@@ -286,7 +301,8 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   await progress(94, 'Regolo il cielo');
 };
 // true se il punto è dentro un edificio o un'opera
-CITTA.blocca = (x, z, m = .45) => {
+CITTA.blocca = (x, z, m = .45, y = 0) => {
+  if (GAL.blocca(x, z, m, y)) return true; if (MONDO.interno || y > .6) return false;
   for (const [a, b, r] of CITTA.cerchi) if ((x - a) ** 2 + (z - b) ** 2 < (r + m * .5) ** 2) return true;
   for (const p of CITTA.ostacoli) { const dx = p[0][0] - x, dz = p[0][1] - z; if (dx * dx + dz * dz > 1600) continue; let s = 0, ok = true; for (let i = 0; i < 4 && ok; i++) { const a = p[i], b = p[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])) / L, g = d > 0 ? 1 : -1; if (Math.abs(d) < m) continue; if (!s) s = g; else if (s !== g) ok = false; } if (ok && s) return true; if (ok && !s) return true; }
   const r = Math.hypot(x, z), e = MONDO.terra(x, z); if (e !== undefined) return e; if (Math.abs(x) < 4.4 && z > 200 && z < 290) return false; if (Math.hypot(x, z - 304) < 18) return false; if (r < 200) return false;

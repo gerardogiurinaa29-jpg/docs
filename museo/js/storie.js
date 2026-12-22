@@ -2,13 +2,13 @@
 const PORTE = ['spazi', 'galleria', 'caffe', 'collezione', 'scuola', 'studio', 'recensioni', 'aste', 'libri', 'oggetti', 'riuso', 'piero', 'scuola', 'certificati', 'eredita', 'critici'];
 // le città sorelle: raggiungibili a piedi dai ponti (i = punta della stella). Nomi di prova, da confermare.
 const SORELLE = [
-  { i: 2, id: 'vetro', nome: 'Città del Vetro', txt: 'Sfere e steli di vetro soffiato grandi come alberi. Con il sole basso le strade si colorano.', tinte: ['#e9d8c0', '#cfe0dc', '#e6bfa0', '#dcd2e2'] },
-  { i: 4, id: 'mosaico', nome: 'Città del Mosaico', txt: 'Al centro una cupola rivestita di maioliche. Ogni bottega aggiunge una tessera.', tinte: ['#f0dcae', '#e3a36e', '#f3ead6', '#c9b27e'] },
+  { i: 2, id: 'vetro', nome: 'Città della Scienza', txt: 'Costole bianche, volte di vetro e specchi d’acqua. Al centro un occhio che guarda il cielo.', tinte: ['#e9d8c0', '#cfe0dc', '#e6bfa0', '#dcd2e2'] },
+  { i: 4, id: 'mosaico', nome: 'Città Classica', txt: 'Colonne, timpani e pietra chiara. Al centro un tempio rotondo con la cupola di maioliche.', tinte: ['#f0dcae', '#e3a36e', '#f3ead6', '#c9b27e'] },
   { i: 6, id: 'legno', nome: 'Città del Legno', txt: 'Una torre d’assi intrecciate, senza un chiodo in vista. È la casa di ebanisti e intagliatori.', tinte: ['#d9b07a', '#b98352', '#e8d2a8', '#a86d48'] },
-  { i: 8, id: 'luce', nome: 'Città della Luce', txt: 'Anelli luminosi che si accendono al tramonto. Qui l’opera è la luce stessa.', tinte: ['#e6e3dc', '#c9cfd6', '#efe6d2', '#b7bfc9'] },
-  { i: 10, id: 'seta', nome: 'Città della Seta', txt: 'Vele di tessuto tese sopra la piazza. Il vento cambia i colori delle strade.', tinte: ['#f0d2c2', '#dba39a', '#f3e4cf', '#c79ab0'] },
-  { i: 12, id: 'collezionisti', nome: 'Città dei Collezionisti', txt: 'Una torre a spirale di stanze delle meraviglie. Ognuno decide se la sua collezione è pubblica, privata o solo su invito.', tinte: ['#e3cfa6', '#c98f6c', '#efe2c8', '#a9b09a'] },
-  { i: 14, id: 'giovani', nome: 'Città dei Giovani Artisti', txt: 'Cubi colorati, muri da dipingere e il primo spazio della vita. Si comincia da qui.', tinte: ['#f4c95d', '#ec8a5e', '#7fb7b0', '#f3e6c8'] }
+  { i: 8, id: 'luce', nome: 'Città Contemporanea', txt: 'Torri che ruotano piano dopo piano, volumi sfalsati, tetti verdi. Al centro gli anelli di luce che si accendono al tramonto.', tinte: ['#e6e3dc', '#c9cfd6', '#efe6d2', '#b7bfc9'] },
+  { i: 10, id: 'seta', nome: 'Città Liberty', txt: 'Frontoni curvi, maioliche, bovindi e cupole a bulbo. Sopra la piazza le vele di seta si muovono nel vento.', tinte: ['#f0d2c2', '#dba39a', '#f3e4cf', '#c79ab0'] },
+  { i: 12, id: 'collezionisti', nome: 'Città dei Grattacieli', txt: 'Torri a gradoni, taxi gialli e opere grandi come facciate. In cima agli attici si sale, si guardano le opere e ci si affaccia. Al centro la spirale dei collezionisti. Ognuno decide se la sua collezione è pubblica, privata o solo su invito.', tinte: ['#e3cfa6', '#c98f6c', '#efe2c8', '#a9b09a'] },
+  { i: 14, id: 'giovani', nome: 'Città dei Giovani Artisti', txt: 'Tre quartierini in uno: mansarde grigie e caffè, una piazza porticata rossa, vicoli color ocra con i panni stesi. Al centro i cubi colorati, il primo spazio della vita.', tinte: ['#f4c95d', '#ec8a5e', '#7fb7b0', '#f3e6c8'] }
 ];
 const FONTI = {
   nomisma: { n: 'Nomisma con Intesa Sanpaolo, 27 marzo 2025', d: '1.618 gallerie attive in Italia: il loro numero e il fatturato reale diminuiscono. Fra le cause indicate, i costi e l’IVA, allora al 22% e oggi al 5%.', u: 'https://www.nomisma.it/focus/mercato-arte-italia-aliquota-iva-piu-alta-in-europa/' },
@@ -22,77 +22,97 @@ const VOCI = {
  "ciao": {
   "t": "Benvenuto",
   "x": "Benvenuto. È un piacere averti qui. Io sono Senecio, la guida di I-Piero. Porto il nome di un quadro di Paul Klee, e il mio mestiere è ascoltare: gli artisti, i collezionisti, chi l’arte la guarda per la prima volta. Se vuoi, ti accompagno.",
-  "d": 19.7
+  "d": 15.5
  },
  "mondo": {
   "t": "Un mondo da abitare",
   "x": "Le piattaforme digitali si sfogliano. I-Piero si abita. Qui cammini per le strade, entri nelle botteghe, incontri le persone. Tante città, ognuna con il suo carattere, formeranno una città sola. Gli spazi sono cinquantamila, e non ne verranno creati altri.",
-  "d": 20.3
+  "d": 16.7
  },
  "ecosistema": {
   "t": "L’infosfera dell’arte",
   "x": "Ora guarda la città dall’alto. Non è una vetrina: è un ecosistema, un’infosfera digitale. Ogni luce è uno spazio. Artisti, collezionisti, visitatori, curatori, scuole, musei e mostre reali sono collegati fra loro, e quello che accade in un punto fa bene a tutti gli altri.",
-  "d": 22.2
+  "d": 18.1
  },
  "crisi": {
   "t": "Perché serve un sistema nuovo",
   "x": "Ti parlo con sincerità, e con le fonti. Nomisma, con Intesa Sanpaolo, nel 2025 ha contato 1.618 gallerie in Italia e scrive che il loro numero e il loro fatturato reale diminuiscono. Il rapporto Art Basel e UBS del 2026 dice che nel 2025 le vendite sono scese del 2% in Italia e del 10% in Germania, mentre alle gallerie le fiere sono costate il 9% in più. The Art Newspaper, a novembre 2026, ha raccontato gallerie che chiudono a Vienna.",
-  "d": 43.3
+  "d": 35.2
  },
  "esclusi": {
   "t": "Chi resta fuori",
   "x": "Il punto non è la bravura dei galleristi. È lo spazio che manca, il tempo che manca, il denaro che manca. A Berlino, una delle capitali dell’arte in Europa, l’associazione degli artisti bbk ha chiesto a chi ci lavora: solo il 5,3% ha una galleria che lo rappresenta. E gli altri? Per loro nasce I-Piero.",
-  "d": 25.7
+  "d": 20.0
  },
  "possibilita": {
   "t": "Una possibilità per tutti",
   "x": "I-Piero non pretende di dire chi entrerà nella storia dell’arte. Vuole dare a tutti gli artisti la possibilità di mostrare le proprie opere a quanti più visitatori possibile, e di aumentare così le probabilità di vendere. La vendita non te la promette nessuno. La possibilità, sì.",
-  "d": 21.9
+  "d": 17.7
  },
  "recensioni": {
   "t": "Il tuo giudizio conta",
   "x": "Qui la recensione del visitatore conta come il giudizio di critici e curatori, che in città ci saranno. Non serve un titolo per emozionarsi davanti a un’opera. Guardi, scrivi quello che senti, e la tua voce accompagna il percorso dell’artista.",
-  "d": 19.6
+  "d": 15.0
  },
  "incontro": {
   "t": "Senecio presenta",
   "x": "Mi piace far incontrare le persone. Imparo i tuoi gusti, ti presento gli artisti che cercavi e forse non conoscevi. Poi mi faccio da parte: artista e collezionista si stringono la mano, e fra loro non c’è nessuno.",
-  "d": 17.4
+  "d": 13.8
  },
  "aste": {
   "t": "La Casa d’Aste",
   "x": "Questa è la Casa d’Aste di I-Piero. Puoi partecipare in sala, oppure collegarti da qualunque parte del mondo. E quando l’asta è finita, il Market resta aperto: giorno e notte.",
-  "d": 13.7
+  "d": 11.4
  },
  "piero": {
   "t": "Guadagnare Piero",
   "x": "In città il tempo ha un valore, e la moneta si chiama Piero. La guadagni frequentando la città, scrivendo recensioni, andando alle inaugurazioni, giocando, invitando gli amici. E quando trovi l’opera che ami, puoi pagarne fino a metà con i tuoi Piero. Non si cambiano in denaro: servono a vivere l’arte.",
-  "d": 24.3
+  "d": 18.9
  },
  "semplice": {
   "t": "Comprare arte, con semplicità",
   "x": "Oggi prenoti un viaggio con pochi tocchi. Vogliamo che acquistare un’opera sia altrettanto semplice, e più vantaggioso. Il prezzo non sarà un mistero: la quotazione terrà conto delle mostre, degli anni di attività, dei cataloghi, e anche delle ore di lavoro che l’artista ha dedicato a quell’opera.",
-  "d": 23.8
+  "d": 18.4
  },
  "certificati": {
   "t": "Autentico, per sempre",
   "x": "Ogni opera porta con sé la sua storia. Il certificato di autenticità con la firma dell’artista, la registrazione su blockchain, e per fotografie e sculture stampabili il numero di copie deciso dall’artista. Prima di acquistare, provi l’opera sulla parete di casa, a misura reale.",
-  "d": 23.0
+  "d": 17.9
  },
  "galleria": {
   "t": "La tua galleria, aperta sempre",
   "x": "Il tuo spazio è una galleria aperta ventiquattro ore su ventiquattro. Mandi l’invito all’inaugurazione dal telefono e arriva in tutto il mondo. Quando un visitatore entra, l’app ti avvisa, e puoi parlargli. E se hai una mostra reale, con un codice QR continua qui, anche dopo la chiusura.",
-  "d": 23.2
+  "d": 17.9
  },
  "spazi": {
   "t": "Gli spazi, oggi",
   "x": "Gli spazi si possono acquistare già oggi. Venti metri quadrati digitali costano mille euro più IVA, e puoi anche fermarli con metà della somma. È un diritto d’uso nella città digitale: si può lasciare in eredità, affittare a un artista, rivendere. Non è un investimento con un rendimento garantito: è una casa per la tua arte.",
-  "d": 27.7
+  "d": 20.8
  },
  "saluto": {
   "t": "La città è tua",
-  "x": "Adesso cammina, vola, scegli la musica che ti fa stare bene. Quando hai bisogno di me, mi trovi al Tempietto, al centro della piazza. Buona passeggiata.",
-  "d": 12.8
+  "x": "Adesso cammina, vola, scegli la musica che ti fa stare bene. Quando hai bisogno di me, chiamami: ti accompagno dove vuoi. Buona passeggiata.",
+  "d": 9.0
+ },
+ "gallerie": {
+  "t": "Spazi in cui entrare",
+  "x": "Entra pure, la porta è aperta. Qui trovi spazi di ogni misura: venti, trenta, sessanta e novanta metri quadrati, e due palazzi da cinquecento. Contemporanei, liberty, classici con la boiserie, anche su due piani. Cammina, guarda, e immagina le tue opere alle pareti.",
+  "d": 17.2
+ },
+ "gioco": {
+  "t": "Tesori e giochi",
+  "x": "In città ci sono tesori nascosti. Segui gli indizi, apri i forzieri, gioca con le opere: ogni scoperta vale qualche Piero. E mentre giochi, impari a guardare.",
+  "d": 10.4
+ },
+ "agenzia": {
+  "t": "I-Piero Art Estate",
+  "x": "Benvenuto all’agenzia I-Piero Art Estate. Un consulente ti aiuta a scegliere il tuo spazio, dalla prima galleria al palazzo. Indica il giorno e l’ora che preferisci, e prepara la tua richiesta di appuntamento.",
+  "d": 13.3
+ },
+ "edicola": {
+  "t": "L’edicola",
+  "x": "Questa è l’edicola. Qui arriveranno le riviste d’arte, di design e di cultura. Intanto puoi già sfogliare i cataloghi delle nostre fiere.",
+  "d": 8.8
  }
 };
 const GIRO = [

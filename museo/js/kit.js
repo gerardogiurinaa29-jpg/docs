@@ -6,7 +6,7 @@ K.pick = (a, r = K.R) => a[Math.floor(r() * a.length)];
 K.V = (x, y, z) => new THREE.Vector3(x, y, z);
 K.lerp = (a, b, t) => a + (b - a) * t;
 const colCache = {};
-K.col = c => colCache[c] || (colCache[c] = new THREE.Color(c));
+K.col = c => c && c.isColor ? c : colCache[c] || (colCache[c] = new THREE.Color(c));
 
 // Un Batch raccoglie migliaia di pezzi in un'unica mesh: poche chiamate di disegno, fluido anche su telefono.
 class Batch {
@@ -38,6 +38,12 @@ class Batch {
     g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.t, 2)); g.setAttribute('color', f(this.c, 3));
     const m = new THREE.Mesh(g, this.mat); m.castShadow = this.opt.cast !== false; m.receiveShadow = true; scene.add(m);
     this.tris = this.p.length / 9; this.p = this.n = this.t = this.c = []; return m;
+  }
+  // come build, ma a riquadri: ciò che è dietro o troppo lontano non si disegna
+  griglia(gruppo, lato, lista, nome) {
+    const n = this.p.length / 9, celle = new Map(); for (let i = 0; i < n; i++) { const j = i * 9, x = (this.p[j] + this.p[j + 3] + this.p[j + 6]) / 3, z = (this.p[j + 2] + this.p[j + 5] + this.p[j + 8]) / 3, id = Math.floor(x / lato + .5) + ',' + Math.floor(z / lato + .5); let c = celle.get(id); if (!c) celle.set(id, c = []); c.push(i); }
+    for (const [id, c] of celle) { const g = new THREE.BufferGeometry(); for (const [a, dove, d] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.t, 2], ['color', this.c, 3]]) { const s = d * 3, v = new Float32Array(c.length * s); for (let q = 0; q < c.length; q++) { const o = c[q] * s; for (let e = 0; e < s; e++) v[q * s + e] = dove[o + e]; } g.setAttribute(a, new THREE.BufferAttribute(v, d)); } const m = new THREE.Mesh(g, this.mat); m.castShadow = this.opt.cast !== false; m.receiveShadow = true; m.matrixAutoUpdate = false; g.computeBoundingSphere(); gruppo.add(m); lista.push({ m, c: g.boundingSphere.center, r: g.boundingSphere.radius, nome }); }
+    this.p = this.n = this.t = this.c = [];
   }
 }
 K.Batch = Batch;
