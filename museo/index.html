@@ -129,7 +129,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
 <script>
 // PC: tutta la città. Telefoni e tablet: prima la versione leggera, il 3D solo se lo si chiede.
 (function () {
-  var V = '?v=1797943209', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
+  var V = '?v=1797943526', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
   var BASE = ["opere", "dati", "storie", "aa29", "guida", "leggera"], TRE = ["three.min", "kit", "resa", "stili", "vetri", "mondo", "interni", "gallerie", "museo", "stanze", "natura", "gente", "citta", "gioco", "vita", "gadget", "chiave", "app"];
   var carica = function (nomi, poi) { nomi.forEach(function (n, i) { var s = document.createElement('script'); s.src = 'js/' + n + '.js' + V; s.async = false; if (poi && i === nomi.length - 1) s.onload = poi; document.body.appendChild(s); }); };
   if (PC) carica(BASE.concat(TRE)); else carica(BASE, function () { LEGGERA.avvia(function () { carica(TRE); }); });
