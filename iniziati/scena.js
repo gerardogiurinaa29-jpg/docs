@@ -153,7 +153,7 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
   const qA = new T3.Quaternion(), qB = new T3.Quaternion(), eu = new T3.Euler();
   const posa = () => larga ? { p: V(-.3, -.1, 0), e: [-.24, 0, .3], c: V(0, 0, 25) } : { p: V(-.15, .62, 0), e: [.46, 0, .11], c: V(0, 0, 27.5) };
   const passo = dt => {
-    dt = Math.min(dt, .05); t += dt; mx += (ix - mx) * Math.min(1, dt * 5); my += (iy - my) * Math.min(1, dt * 5);
+    dt = Math.min(dt, apre < 0 ? .05 : .12); t += dt; mx += (ix - mx) * Math.min(1, dt * 5); my += (iy - my) * Math.min(1, dt * 5);
     const P = posa(), entra = quieto ? 1 : dolce(t / 2.6);
     polvere.material.uniforms.t.value = fine.uniforms.t.value = t;
     if (apre < 0) {
@@ -166,13 +166,15 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
         const arrivo = fermo < 0 ? vicinoVolta : vicino;
         if (Math.abs(vel) <= .4) giro += (arrivo + (quieto ? 0 : Math.sin(t * .75) * .30) - giro) * (1 - Math.exp(-dt * (fermo < 0 ? 2.6 : 1.7)));
       }
+      { const n = Math.round(giro / (20 * rad)); if (n !== passoTic) { passoTic = n; if (alTic && (tocco || Math.abs(vel) > .5)) alTic(); } }
       asse.rotation.y = giro + mx * .5; eu.set(P.e[0] + my * .28 + (quieto ? 0 : Math.sin(t * .6) * .035), P.e[1], P.e[2] + mx * .06); chiave.quaternion.setFromEuler(eu);
       chiave.position.copy(P.p); chiave.position.y += quieto ? 0 : Math.sin(t * .9) * .12; chiave.position.z = (1 - entra) * -9;
       cam.position.set(P.c.x + mx * 1.5, P.c.y - my * 1.2, P.c.z); cam.lookAt(0, 0, PORTA * .4);
       l1.position.set(Math.sin(t * .8) * 7 + mx * 6, 5 + Math.cos(t * .55) * 4, 8); l2.position.set(-Math.sin(t * .5) * 8, -6, 5);
       fine.uniforms.espo.value = entra; fessura.material.uniforms.f.value = .13 + .05 * Math.sin(t * 1.3); sole.material.uniforms.f.value = .04 * entra; sposta(1); raggi.material.uniforms.f.value = .014 * entra;
     } else if (!finito) {
-      const a = apre += dt;
+      // tempo vero e tempo dell'azione: avvicinamento lento, un attimo sospeso con la chiave nella toppa, poi tutto si apre
+      const vero = apre += dt, a = vero < 3.2 ? vero * 1.72 / 3.2 : vero < 3.45 ? 1.72 + (vero - 3.2) * .84 : vero < 4.2 ? 1.93 + (vero - 3.45) * .02667 : vero - 2.25;
       const va = dolce(tratto(a, 0, 1.25)), dentro = tratto(a, 1.2, 1.75), spinta = dentro * dentro * (3 - 2 * dentro), gira = dolce(tratto(a, 1.95, 2.75)), ap = dolce(tratto(a, 2.95, 5.6)), vola = dolce(tratto(a, 2.8, 7.2)), prima = tratto(a, 2.65, 3.3);
       // la punta della chiave verso la serratura: il suo "giù" diventa il fondo della scena
       const s = ante[1]; if (partenza.lib && a > 2.9) { partenza.lib = false; s.userData.a.attach(chiave); }
@@ -191,8 +193,8 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
       mondo.visible = a > 2.6; l3.intensity = 700 * prima; l3.position.set(0, 6, PORTA - 14); l1.position.lerp(V(3, 5, PORTA + 8), va * .1); l2.position.lerp(V(-5, -3, PORTA + 6), va * .1);
       fessura.material.uniforms.f.value = mix(.13, 6, prima) * (1 - tratto(a, 3.05, 3.7)); sole.material.uniforms.f.value = (.04 + .75 * prima) * (1 - tratto(a, 3.3, 5)); raggi.material.uniforms.f.value = (.014 + .42 * prima) * (1 - tratto(a, 3.6, 5.6)); raggi.rotation.z = a * .05;
       polvere.material.uniforms.vento.value = Math.max(0, a - 2.9) * 3.2; polvere.material.uniforms.f.value = 1 + prima;
-      fine.uniforms.espo.value = 1; fine.uniforms.bianco.value = dolce(tratto(a, 6.3, 7.1));
-      while (suoni.length && a >= suoni[0][0]) suoni.shift()[1]();
+      fine.uniforms.espo.value = 1 - .5 * dolce(tratto(vero, .6, 3.6)) * (1 - tratto(a, 2.68, 2.85)); if (vero < 4.2) fessura.material.uniforms.f.value += .5 * Math.max(...[.3, 1.15, 1.9, 2.5, 3.5, 3.85].map(b => vero < b ? 0 : Math.exp((b - vero) * 6))); fine.uniforms.bianco.value = dolce(tratto(a, 6.3, 7.1));
+      while (suoni.length && vero >= suoni[0][0]) suoni.shift()[1]();
       if (a > 7.15) { const f = partenza.poi; finito = true; f(); }
     }
     scatta();
@@ -205,6 +207,7 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
     if (tocco) { const d = (e.clientX - tocco.u) * .011, ora = performance.now(); giro += d; vel = mix(vel, d / Math.max(.008, (ora - tocco.q) / 1000), .4); tocco.u = e.clientX; tocco.q = ora; iy = clamp((e.clientY - tocco.y) / 260, -1, 1); }
     else if (e.pointerType === 'mouse') { ix = e.clientX / innerWidth * 2 - 1; iy = e.clientY / innerHeight * 2 - 1; }
   });
+  let alTic = null, passoTic = 0;   // una tacca ogni 20 gradi, solo se è la mano a farla girare
   const lascia = () => { if (!tocco) return; if (performance.now() - tocco.q > 90) vel = 0; vel = clamp(vel, -14, 14); tocco = null; fermo = 0; if (!matchMedia('(hover:hover)').matches) iy = 0; };
   tela.addEventListener('pointerup', lascia); tela.addEventListener('pointercancel', lascia);
   let zero = null; const inclina = e => { if (e.gamma == null || tocco) return; zero = zero || { g: e.gamma, b: e.beta }; zero.g += (e.gamma - zero.g) * .004; zero.b += (e.beta - zero.b) * .004; ix = clamp((e.gamma - zero.g) / 24, -1, 1); iy = clamp((e.beta - zero.b) / 24, -1, 1); };
@@ -220,7 +223,7 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
   rend.compile(scena, cam); if (!window.CHIAVE_FERMA) requestAnimationFrame(ciclo);
 
   return {
-    passo, chiediInclinazione: () => addEventListener('deviceorientation', inclina),
+    passo, tacca: f => { alTic = f; }, chiediInclinazione: () => addEventListener('deviceorientation', inclina),
     mostra: (g, e = 3) => { t = e; giro = g; fermo = 0; vicinoVolta = null; },
     apri(poi, note = []) {
       if (apre >= 0) { poi(); return; }
