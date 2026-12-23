@@ -29,6 +29,6 @@ const pagina = (titolo, testo, img, [w, h], url, vai, script) => `<!DOCTYPE html
 </html>
 `;
 const scrivi = (d, s) => { fs.mkdirSync(path.join(R, d), { recursive: true }); fs.writeFileSync(path.join(R, d, 'index.html'), s); };
-let n = 0; for (const a of ARTISTI) a.o.forEach((o, i) => { const k = `${a.id}-${i}`, vai = `../../museo/?opera=${k}`; scrivi('opera/' + k, pagina(`${o[0]}, ${a.n}`, 'Un’opera da guardare a I-Piero, la città dell’arte.', `${DOCS}museo/opere/${k}.jpg`, lato(path.join(R, `museo/opere/${k}.jpg`)), `${DOCS}opera/${k}/`, vai, `location.replace('${vai}')`)); n++; });
+let n = 0; for (const a of ARTISTI) a.o.forEach((o, i) => { const k = `${a.id}-${i}`, vai = `../../museo/?opera=${k}`; scrivi('opera/' + k, pagina(`${o[0]}, ${a.n}`, 'Un’opera da guardare a I-Piero, la città dell’arte.', `${DOCS}museo/opere/hd/${k}.jpg`, lato(path.join(R, `museo/opere/hd/${k}.jpg`)), `${DOCS}opera/${k}/`, vai, `location.replace('${vai}')`)); n++; });
 scrivi('mostra', pagina('Una mostra per te a I-Piero', 'Opere scelte e appese per te nella città dell’arte. Tocca per visitarla.', DOCS + 'museo/og.jpg', [1200, 630], DOCS + 'mostra/', '../museo/', `document.getElementById('vai').href='../museo/'+location.search;location.replace('../museo/'+location.search)`));
 console.log(n + ' pagine delle opere e la pagina della mostra');

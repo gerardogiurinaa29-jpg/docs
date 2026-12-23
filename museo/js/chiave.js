@@ -21,7 +21,7 @@ const CHIAVE = { attesa: /[?&]chiave\b/.test(location.search) };
   // la mostra scelta da un visitatore: da una a nove opere, la sala si allunga quanto serve
   STANZE.tipi.mostra = { ...STANZE.tipi.personale, n: 'Mostra', w: 7.4 };
   CHIAVE.sala = async (m, A) => {
-    const op = (await Promise.all(m.o.map(({ a, n, img }) => foto(img).then(im => ({ a, n, im }))))).filter(o => o.im); if (!op.length) return A.suggerisci('Le opere non si sono caricate. Controlla la connessione e riprova.');
+    const op = (await Promise.all(m.o.map(({ a, n, hd }) => foto(hd).then(im => ({ a, n, im }))))).filter(o => o.im); if (!op.length) return A.suggerisci('Le opere non si sono caricate. Controlla la connessione e riprova.');
     const T = STANZE.tipi.mostra, file = Math.ceil((op.length - 1) / 2); T.d = 4.8 + 3.1 * Math.max(1, file); T.p = [0, T.d - 1.5, 'Crea la tua mostra', 'mostra'];
     const posti = [['fondo', 0, 1.85, 2.3]]; for (let i = 0; i < op.length - 1; i++) posti.push([i % 2 ? 'dx' : 'sx', 3.4 + 3.1 * (i / 2 | 0), 1.8, 2.2]);
     const seme = [...m.t + m.o.map(o => o.k)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1e8, 7) + 1; A.chiudi();
@@ -32,7 +32,7 @@ const CHIAVE = { attesa: /[?&]chiave\b/.test(location.search) };
   };
   // il visitatore entra; uscendo si ritrova sul viale, davanti alle opere dell'artista
   CHIAVE.entra = async (a, { io }) => {
-    const op = (await Promise.all(a.o.map((_, n) => foto(`opere/${a.id}-${n}.jpg`).then(im => ({ a, n, im }))))).filter(o => o.im), v = MONDO.opere.find(o => o.a === a && o.via != null);
+    const op = (await Promise.all(a.o.map((_, n) => foto(OPERA_HD(`${a.id}-${n}`)).then(im => ({ a, n, im }))))).filter(o => o.im), v = MONDO.opere.find(o => o.a === a && o.via != null);
     if (v) { const p = v.p.clone().addScaledVector(v.n, 3.1); Object.assign(io, { x: p.x, z: p.z, y: 0, yaw: Math.atan2(v.p.x - p.x, v.p.z - p.z) }); }
     VITA.entraStanza({ tipo: 'personale', seme: ARTISTI.indexOf(a) + 1, nome: 'La galleria di ' + a.n, artista: a, opere: op });
   };

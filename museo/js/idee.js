@@ -10,12 +10,12 @@ const IDEE = (() => {
   const I = { attesa: null }; let H = null;
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-  const trova = k => { const i = String(k).lastIndexOf('-'), a = ARTISTI.find(a => a.id === k.slice(0, i)), n = +k.slice(i + 1); return a && a.o[n] ? { k: a.id + '-' + n, a, n, t: a.o[n][0], img: `opere/${a.id}-${n}.jpg` } : null; };
+  const trova = k => { const i = String(k).lastIndexOf('-'), a = ARTISTI.find(a => a.id === k.slice(0, i)), n = +k.slice(i + 1); return a && a.o[n] ? { k: a.id + '-' + n, a, n, t: a.o[n][0], img: `opere/${a.id}-${n}.jpg`, hd: OPERA_HD(`${a.id}-${n}`) } : null; };
   const pulito = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n), leggi = s => [...new Set(String(s || '').split('.'))].map(trova).filter(Boolean).slice(0, MAX);
   const foglio = (id, html, largo = true) => { const s = el('section', 'foglio' + (largo ? ' largo' : '')); s.id = id; s.hidden = true; s.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button>' + html; document.body.append(s); return q => s.querySelector(q); };
   const wa = t => 'https://wa.me/?text=' + encodeURIComponent(t);
   const copia = async (b, t) => { const prima = b.dataset.t = b.dataset.t || b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Link copiato'; } catch (e) { prompt('Copia il link', t); } setTimeout(() => b.textContent = prima, 2200); };
-  const miniatura = (o, f, sotto) => { const b = el('button', 'mini'), m = el('img'); m.src = o.img; m.alt = ''; m.loading = 'lazy'; b.append(m, el('b', '', o.t), el('span', '', sotto || o.a.n)); b.onclick = f; return b; };
+  const miniatura = (o, f, sotto, hd) => { const b = el('button', 'mini'), m = el('img'); m.src = hd ? o.hd : o.img; m.alt = ''; m.loading = 'lazy'; b.append(m, el('b', '', o.t), el('span', '', sotto || o.a.n)); b.onclick = f; return b; };
   const scheda = o => { H.artista(o.a, o.n); const c = $('#oTre').children[o.n]; if (o.n && c) c.click(); };
 
   // ---------- l'opera del giorno: 276 giorni senza ripetizioni, uguale per tutti (ora italiana) ----------
@@ -26,10 +26,10 @@ const IDEE = (() => {
   let corrente = null;
   const opera = I.opera = (o, g) => {
     corrente = o; const oggi = giorno(); G('.chi').textContent = g === undefined ? (delGiorno(oggi).k === o.k ? 'Opera del giorno, ' + data(oggi) : 'Un’opera per te') : (g === oggi ? 'Opera del giorno, ' : 'L’opera di ') + data(g);
-    G('.opera').src = o.img; G('.opera').alt = o.t; G('h2').textContent = o.t; G('.di').textContent = o.a.n; G('.tec').textContent = o.a.o[o.n].slice(1).filter(Boolean).join(', '); G('.bio').textContent = o.a.b;
+    G('.opera').src = o.hd; G('.opera').alt = o.t; G('h2').textContent = o.t; G('.di').textContent = o.a.n; G('.tec').textContent = o.a.o[o.n].slice(1).filter(Boolean).join(', '); G('.bio').textContent = o.a.b;
     G('.wa').href = wa(`${delGiorno(oggi).k === o.k ? 'L’opera del giorno a I-Piero' : 'Guarda quest’opera'}: ${o.t}, di ${o.a.n}\n${DOCS}opera/${o.k}/`);
     const au = G('.au'); au.hidden = !SITO; au.textContent = 'Ascolta l’audioguida'; au.onclick = () => { if (SUONO.voc.paused) { SUONO.guida(o.a.id); au.textContent = 'Ferma l’audioguida'; } else { SUONO.zitto(); au.textContent = 'Ascolta l’audioguida'; } };
-    G('.co').onclick = () => cambia(o.k); G('.ca').onclick = () => cartolina({ img: o.img, titolo: o.t, sotto: o.a.n }); G('.sc').onclick = () => scheda(o); G('.mia').onclick = () => collezione();
+    G('.co').onclick = () => cambia(o.k); G('.ca').onclick = () => cartolina({ img: o.hd, titolo: o.t, sotto: o.a.n }); G('.sc').onclick = () => scheda(o); G('.mia').onclick = () => collezione();
     const L = G('.ieri'); L.replaceChildren(); for (let i = 1; i < 5; i++) { const p = delGiorno(oggi - i); L.append(miniatura(p, () => opera(p, oggi - i), data(oggi - i, { day: 'numeric', month: 'long' }))); }
     etichette(); H.apri('#giornoF');
   };
@@ -56,7 +56,7 @@ const IDEE = (() => {
 
   // ---------- la mostra ricevuta ----------
   const M = foglio('mostraF', '<p class="chi"></p><h2></h2><div class="griglia grandi"></div><div class="az"><button class="pr sa">Entra nella sala 3D</button><button class="sec cr">Crea la tua mostra</button></div>');
-  const mostra = m => { M('.chi').textContent = m.di ? 'Una mostra di ' + m.di : 'Una mostra per te'; M('h2').textContent = m.t; M('.grandi').replaceChildren(...m.o.map(o => miniatura(o, () => scheda(o)))); M('.sa').onclick = () => sala(m); M('.cr').onclick = collezione; H.apri('#mostraF'); };
+  const mostra = m => { M('.chi').textContent = m.di ? 'Una mostra di ' + m.di : 'Una mostra per te'; M('h2').textContent = m.t; M('.grandi').replaceChildren(...m.o.map(o => miniatura(o, () => scheda(o), '', true))); M('.sa').onclick = () => sala(m); M('.cr').onclick = collezione; H.apri('#mostraF'); };
   const sala = m => { if (!m.o.length) return; if (H.tre) { I.attesa = { sala: m }; H.tre(); } else CHIAVE.sala(m, H); };
 
   // ---------- la cartolina ----------
@@ -84,7 +84,7 @@ const IDEE = (() => {
   const quando = () => vI.toLocaleString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (ora italiana)';
   const vernissage = I.vernissage = () => {
     const t = Date.now(), manca = giorno(vI) - giorno(); V_('.chi').textContent = t > vF ? 'Il vernissage è passato, la mostra resta aperta' : t > vI - 9e5 ? 'Vernissage in corso' : manca === 0 ? 'Vernissage, oggi' : manca === 1 ? 'Vernissage, domani' : `Vernissage, fra ${manca} giorni`;
-    V_('h2').textContent = Ve.titolo; V_('.di').textContent = `${vA.n}, ${quando()}`; V_('.testo').textContent = Ve.testo || ''; V_('.grandi').replaceChildren(...vA.o.map((_, n) => trova(vA.id + '-' + n)).map(o => miniatura(o, () => scheda(o))));
+    V_('h2').textContent = Ve.titolo; V_('.di').textContent = `${vA.n}, ${quando()}`; V_('.testo').textContent = Ve.testo || ''; V_('.grandi').replaceChildren(...vA.o.map((_, n) => trova(vA.id + '-' + n)).map(o => miniatura(o, () => scheda(o), '', true)));
     const en = V_('.en'); en.hidden = !Ve.link || t > vF; if (Ve.link) en.href = Ve.link; V_('.wa').href = wa(`Un invito per te: ${Ve.titolo}, vernissage di ${vA.n} a I-Piero\n${quando()}\n${DOCS}museo/?vernissage`); V_('.ic').hidden = t > vF; V_('.sa').onclick = () => sala({ t: Ve.titolo, di: vA.n, o: vA.o.map((_, n) => trova(vA.id + '-' + n)) });
     V_('.ic').onclick = () => { const z = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), e = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), a = el('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//I-Piero//Vernissage//IT', 'BEGIN:VEVENT', `UID:vernissage-${z(vI)}@i-piero`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(vI)}`, `DTEND:${z(vF)}`, `SUMMARY:${e('Vernissage I-Piero: ' + Ve.titolo)}`, `DESCRIPTION:${e(vA.n + '\n' + DOCS + 'museo/?vernissage')}`, `URL:${Ve.link || DOCS + 'museo/?vernissage'}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' })); a.download = 'vernissage-i-piero.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     H.apri('#vernissageF');
