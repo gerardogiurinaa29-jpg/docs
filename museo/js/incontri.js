@@ -1,13 +1,13 @@
 // Incontrarsi in città: chi apre lo stesso link si vede camminare accanto, da dispositivi diversi.
 // Le posizioni passano da Firebase Realtime Database (regole in strumenti/firebase-regole.json) e spariscono quando si esce.
-// Solo su invito: entra chi ha il link con il codice scritto nelle regole del database, al posto di CODICE-INVITO. Il codice non va mai scritto in questo sito, che è pubblico.
+// La pagina da mandare agli amici è docs/iniziati/?CODICE. Solo su invito: entra chi ha il link con il codice scritto nelle regole del database, al posto di CODICE-INVITO. Il codice non va mai scritto in questo sito, che è pubblico.
 // Chi non ha aperto un link d'invito non vede nessun pulsante. Per chiudere un invito si cambia il codice nelle regole.
 // Finché FIREBASE è null gli incontri sono spenti e in città non compare nulla. Per accenderli si incolla qui la configurazione
 // web del progetto: { apiKey: '…', authDomain: '…', databaseURL: 'https://…', projectId: '…', appId: '…' }. Non è un segreto: chi può scrivere lo decidono le regole.
 const FIREBASE = { apiKey: 'AIzaSyCEf4whx3ug4Bj_AqtP2TMss4wWIjnr6NE', authDomain: 'i-piero-incontri.firebaseapp.com', databaseURL: 'https://i-piero-incontri-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'i-piero-incontri', appId: '1:749869166146:web:07a874b2eb18703f4907db' };
 
 const INCONTRI = (() => {
-  const DOCS = 'https://gerardogiurinaa29-jpg.github.io/docs/', Q = new URLSearchParams(location.search), CODICE = /^[a-z0-9]{12}$/, MAX = 12, PASSO = 200;
+  const Q = new URLSearchParams(location.search), CODICE = /^[a-z0-9]{12}$/, MAX = 12, PASSO = 200;
   const SALUTI = ['Ciao!', 'Vieni con me', 'Guarda che bello', 'Dove andiamo?', 'Grazie', 'A presto'];
   const I = { acceso: !!FIREBASE, ospiti: [], quanti: () => 0, vicino: () => null, anima: () => { }, monta: () => { }, apri: () => { } }; if (!FIREBASE) return I;
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
@@ -19,19 +19,17 @@ const INCONTRI = (() => {
 
   // ---------- la pagina dell'incontro ----------
   const f = el('section', 'foglio'); f.id = 'incontroF'; f.hidden = true;
-  f.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><h2></h2><p class="t"></p><p class="stato" role="status"></p><div class="chi2"></div><div class="dentro2"><h3>Di’ qualcosa</h3><div class="az saluti"></div></div><div class="invito"><h3>Invita</h3><div class="az"><a class="pr wa" target="_blank" rel="noopener">Manda il link su WhatsApp</a><button class="sec li">Copia il link</button></div></div><div class="az"><button class="pr en"></button><button class="sec av">Il tuo avatar</button><button class="sec es">Esci dall’incontro</button></div><p class="nota">Chi ha il link vede il nome del tuo avatar, il suo aspetto e dove ti trovi in città, finché resti nell’incontro. I dati passano da Firebase, un servizio di Google, e si cancellano quando esci. Se preferisci, usa un nome d’arte.</p>';
+  f.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><h2></h2><p class="t"></p><p class="stato" role="status"></p><div class="chi2"></div><div class="dentro2"><h3>Di’ qualcosa</h3><div class="az saluti"></div></div><div class="az"><button class="pr en"></button><button class="sec av">Il tuo avatar</button><button class="sec es">Esci dall’incontro</button></div><p class="nota">Chi ha la chiave vede il nome del tuo avatar, il suo aspetto e dove ti trovi in città, finché resti nell’incontro. I dati passano da Firebase, un servizio di Google, e si cancellano quando esci. Se preferisci, usa un nome d’arte.</p>';
   document.body.append(f); const q = s => f.querySelector(s);
   SALUTI.forEach((t, i) => { const b = el('button', 'sec', t); b.onclick = () => { saluta(i); H.chiudi(); }; q('.saluti').append(b); });
-  const link = () => `${DOCS}museo/?incontro=${codice}&da=${encodeURIComponent(AVATAR.nome)}`;
   const mostra = () => {
-    const on = !!nodo, wa = q('.wa'); q('h2').textContent = invitato && !on ? (chiama ? chiama + ' ti aspetta in città' : 'Ti aspettano in città') : on ? 'Siete insieme' : 'Incontra qualcuno'; if (on && !persone.size) q('h2').textContent = 'In attesa';
-    q('.t').textContent = on ? (persone.size ? '' : 'Manda il link: chi lo apre compare accanto a te. Tieni aperta questa pagina.') : invitato ? 'Entra con il tuo avatar: vi vedrete camminare e potrete salutarvi, ognuno dal suo dispositivo.' : 'Entri in città, mandi un link e chi lo apre compare accanto a te, dal suo telefono o dal suo computer.';
-    q('.stato').textContent = stato; q('.invito').hidden = !on; q('.dentro2').hidden = !on || !persone.size; q('.es').hidden = q('.av').hidden = !on; q('.en').hidden = on; q('.en').textContent = (H.tre ? 'Entra in 3D' : 'Entra') + (AVATAR.nome ? ' come ' + AVATAR.nome : ' in città'); if (on) wa.href = 'https://wa.me/?text=' + encodeURIComponent(`Ci vediamo a I-Piero, la città dell’arte? Apri il link e vieni accanto a me.\n${link()}`);
+    const on = !!nodo; q('h2').textContent = invitato && !on ? (chiama ? chiama + ' ti aspetta in città' : 'Ti aspettano in città') : on ? 'Siete insieme' : 'Incontra qualcuno'; if (on && !persone.size) q('h2').textContent = 'In attesa';
+    q('.t').textContent = on ? (persone.size ? '' : 'Chi apre la sua chiave compare accanto a te. Tieni aperta questa pagina.') : invitato ? 'Entra con il tuo avatar: vi vedrete camminare e potrete salutarvi, ognuno dal suo dispositivo.' : 'Entri in città e ritrovi gli altri iniziati, ognuno dal suo telefono o dal suo computer.';
+    q('.stato').textContent = stato; q('.dentro2').hidden = !on || !persone.size; q('.es').hidden = q('.av').hidden = !on; q('.en').hidden = on; q('.en').textContent = (H.tre ? 'Entra in 3D' : 'Entra') + (AVATAR.nome ? ' come ' + AVATAR.nome : ' in città');
     q('.chi2').replaceChildren(...[...persone.values()].map(o => { const r = el('div', 'riga2'), t = el('div'), b = el('button', 'sec', 'Raggiungi'); t.append(el('b', '', o.n), el('span', '', dove(o))); b.hidden = o.z === 'v' || o.z === 'p' || o.z.startsWith('s:mostra:'); b.onclick = () => raggiungi(o); r.append(t, b); return r; }));
   };
   const dove = o => o.z === 'p' ? 'In pausa' : o.z === 'v' ? 'Guarda la città dall’alto' : o.d || 'In città';
   I.apri = () => { mostra(); H.apri('#incontroF'); };
-  q('.li').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(link()); b.textContent = 'Link copiato'; } catch (x) { prompt('Copia il link', link()); } setTimeout(() => b.textContent = 'Copia il link', 2200); };
   q('.av').onclick = () => H.apri('#avatar'); q('.es').onclick = () => { esci(); H.chiudi(); H.suggerisci('Hai lasciato l’incontro'); };
   // serve un avatar registrato; dalla versione leggera si passa prima al 3D
   const inizia = I.inizia = () => { if (!AVATAR.nome) return AVATAR.apri(inizia); if (H.tre) { I.attesa = true; H.chiudi(); return H.tre(); } entra(); }; q('.en').onclick = inizia;
@@ -97,7 +95,7 @@ const INCONTRI = (() => {
   // ---------- si aggancia alla città ----------
   let P = null; const porta = el('button', 'sec', 'Incontra qualcuno in città'); porta.id = 'pInc'; porta.onclick = I.apri;
   I.monta = h => { H = h; if (!codice) return; $('#pReg').after(porta); if (h.tre) { if (invitato && !h.caduta) I.apri(); return; }
-    P = new THREE.Vector3(); const L = $('#perTe'), v = el('button', 'voce'); v.append(el('b', '', 'Incontra qualcuno'), el('span', '', 'Manda un link e passeggiate insieme')); v.onclick = I.apri; L.prepend(v); const b = el('button', 'sec', 'Incontra qualcuno'); b.onclick = I.apri; $('#vOcchi').after(b);
+    P = new THREE.Vector3(); const L = $('#perTe'), v = el('button', 'voce'); v.append(el('b', '', 'Incontra qualcuno'), el('span', '', 'Solo per chi ha la chiave segreta')); v.onclick = I.apri; L.prepend(v); const b = el('button', 'sec', 'Incontra qualcuno'); b.onclick = I.apri; $('#vOcchi').after(b);
     AVATAR.suCambio = () => { if (nodo) nodo.update(io0()).catch(() => { }); }; addEventListener('pagehide', () => { if (nodo) nodo.remove(); }); addEventListener('pageshow', e => { if (e.persisted && nodo) nodo.set({ ...io0(), ...qui(), e: firebase.database.ServerValue.TIMESTAMP }).catch(() => { }); });
     if (I.attesa) { I.attesa = false; entra(); } else if (invitato) I.apri(); };
   return I;

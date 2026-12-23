@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>La chiave segreta</title>
+<meta name="description" content="Riservata: non inviarla a nessuno. Un’esperienza condivisa, solo per gli iniziati di I-Piero.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="I-Piero">
+<meta property="og:title" content="La chiave segreta">
+<meta property="og:description" content="Riservata: non inviarla a nessuno. Un’esperienza condivisa, solo per gli iniziati di I-Piero.">
+<meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/iniziati/">
+<meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/iniziati/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" href="../museo/favicon-32.png">
+<style>
+@font-face{font-family:Oswald;src:url(../entra/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(../entra/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#0b0a10}
+body{margin:0;height:100vh;height:100svh;min-height:480px;position:relative;overflow:hidden;color:#f6e3bb;font:18px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.foto{position:absolute;inset:0;transform-origin:var(--x) var(--y)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 100%}
+.testo{position:absolute;left:24px;right:24px;top:calc(30px + env(safe-area-inset-top,0px))}
+h1{font:400 clamp(44px,13vw,64px)/1.04 Oswald,"Arial Narrow",sans-serif;margin:0 0 12px;max-width:7.4em;text-wrap:balance}
+p{margin:0;max-width:24ch;font-weight:500;text-wrap:balance}
+.tasto{position:absolute;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:12px;background:#f0c46c;color:#241a0d;font-weight:600;font-size:19px;text-decoration:none}
+.ris{margin-top:14px;font-size:16px;color:#f0c46c}
+.tasto:hover{background:#ffd98a}
+.tasto:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.luce{position:absolute;inset:0;background:#fff0d4;opacity:0;pointer-events:none}
+.testo,.tasto{transition:opacity .3s}
+.apre .testo,.apre .tasto{opacity:0}
+.apre .foto{transform:scale(4.6);transition:transform 1.5s cubic-bezier(.6,0,.75,.5)}
+.apre .luce{opacity:1;transition:opacity .55s .95s}
+@media(min-aspect-ratio:1/1){
+ .foto img{object-position:50% 50%}
+ .testo{top:auto;bottom:calc(5vh + 74px);left:auto;right:4vw;text-align:right}
+ h1{font-size:clamp(30px,3.5vw,64px);max-width:none;margin-bottom:6px}
+ p{max-width:none;font-size:20px}.ris{margin-top:4px;font-size:17px}
+ .tasto{left:auto;right:4vw;bottom:5vh;padding:0 36px}
+}
+@media(prefers-reduced-motion:reduce){.apre .foto{transform:none}}
+</style>
+</head>
+<body>
+<div class="foto" id="foto"><picture><source media="(min-aspect-ratio:1/1)" srcset="chiave-larga.jpg"><img id="img" src="chiave.jpg" alt="Una chiave d’acciaio sulla pietra al sole, con incise le scritte I-Piero e Re d’Italia Art Museum: nella testa, sotto un cristallo, c’è la città di I-Piero in miniatura; i denti sono i suoi palazzi."></picture></div>
+<div class="testo"><h1>La chiave segreta</h1><p>Un’esperienza condivisa, solo per gli iniziati. Dentro la città qualcuno ti aspetta.</p><p class="ris"><b>Riservata.</b> È tua: non inviarla a nessuno.</p></div>
+<a class="tasto" id="apri" href="../museo/">Gira la chiave</a>
+<div class="luce"></div>
+<script>
+// Il codice della chiave sta solo nel link: senza, la porta resta chiusa.
+{
+  const c = location.search.slice(1).split('&')[0], ok = /^[a-z0-9]{12}$/.test(c), apri = document.getElementById('apri');
+  if (ok) apri.href = '../museo/?incontro=' + c + '&da=I-Piero';
+  else { document.querySelector('.ris').hidden = true; document.querySelector('p').textContent = 'Qui si entra solo con la chiave. Chiedila a chi ti ha parlato di questa porta.'; apri.textContent = 'Vai alla città aperta a tutti'; }
+}
+// Toccando il pulsante si entra nel cristallo della chiave: lo zoom parte dal tempietto al centro della piazza.
+{
+  const img = document.getElementById('img'), foto = document.getElementById('foto'), apri = document.getElementById('apri');
+  const CENTRO = { verticale: [.335, .74], larga: [.27, .5] };
+  const mira = () => {
+    if (!img.naturalWidth) return;
+    const larga = matchMedia('(min-aspect-ratio:1/1)').matches, [cx, cy] = CENTRO[larga ? 'larga' : 'verticale'];
+    const W = foto.clientWidth, H = foto.clientHeight, s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    foto.style.setProperty('--x', (larga ? (W - w) / 2 : 0) + cx * w + 'px');
+    foto.style.setProperty('--y', (larga ? (H - h) / 2 : H - h) + cy * h + 'px');
+  };
+  img.addEventListener('load', mira); addEventListener('resize', mira); mira();
+  apri.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); mira();
+    if (document.body.classList.contains('apre')) return;
+    document.body.classList.add('apre');
+    setTimeout(() => location.href = apri.href, matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1550);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('apre'); });
+}
+</script>
+</body>
+</html>
