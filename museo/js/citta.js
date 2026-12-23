@@ -19,7 +19,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
   // ---------- materiali ----------
   await progress(20, 'Impasto intonaci, pietra e tegole');
-  const F = K.facade(), S = K.shops(), T = K.roof(), P = K.paving(), st = (o) => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .85 }, o));
+  await MATERIA.carica(K.HD > 1).catch(e => console.warn('materia', e)); const FO = MATERIA.pronta, niente = { map: null, bump: null }, F = K.facade(), S = K.shops(), T = FO ? niente : K.roof(), P = FO ? niente : K.paving(), st = (o) => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .85 }, o));
   const marmoT = K.noiseTex('#ffffff', '#b9ad9c'), warm = '#ffffff';
   const mat = CITTA.mat = {
     muro: st({ map: F.map, bumpMap: F.bump, bumpScale: 2.2, emissive: warm, emissiveMap: F.em, emissiveIntensity: 0 }),
@@ -36,13 +36,15 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     luce: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     selciato: st({ map: P.map, bumpMap: P.bump, bumpScale: 2, roughness: .82 }),
     piazza: st({ map: marmoT, roughness: .42 }),
-    prato: st({ map: K.noiseTex('#7d8f4e', '#3c4a1e', 26000), roughness: 1 }),
+    prato: st({ map: FO ? null : K.noiseTex('#7d8f4e', '#3c4a1e', 26000), roughness: 1 }),
+    lastre: st({ map: P.map, bumpMap: P.bump, bumpScale: 2, roughness: .82 }),
     rame: st({ map: K.noiseTex('#8fc0ae', '#4f8577', 9000), roughness: .6, metalness: .2 }),
     verde: st({ map: K.noiseTex('#ffffff', '#5a6a40', 9000), roughness: 1 }),
     stoffa: st({ side: THREE.DoubleSide, roughness: .75 })
   };
+  if (FO) { MATERIA.riveste(mat.tetto, 'coppi', [1.5, 1.5], { media: .15, macro: .5, rilievo: 1.2, colore: '#fff' }); MATERIA.riveste(mat.selciato, 'sampietrini', [2.6, 2.6], { media: .155, macro: .6, rilievo: 1.1, colore: [3, 3, 3.05] }); MATERIA.riveste(mat.lastre, 'lastre', [1.6, 1.6], { media: .39, macro: .8, rilievo: 1, colore: [1.3, 1.27, 1.22] }); MATERIA.riveste(mat.prato, 'erba', [3.4, 3.4], { media: .1, macro: 1.1, rilievo: 1, colore: [1.5, 1.5, 1.4] }); }
   VETRI.applica(mat.muro, 'muro'); VETRI.applica(mat.bottega, 'bottega');
-  const B = {}; for (const k in mat) B[k] = new K.Batch(mat[k], { cast: !['luce', 'selciato', 'piazza', 'prato'].includes(k) });
+  const B = {}; for (const k in mat) B[k] = new K.Batch(mat[k], { cast: !['luce', 'selciato', 'lastre', 'piazza', 'prato'].includes(k) });
   mat.stoffa.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position; float k=sin(uv.x*3.1416); transformed.y+=k*(sin(uv.x*9.+t*1.7+position.x*.15)*.55+sin(uv.x*4.-t*1.1+position.z*.2)*.6); transformed.x+=k*sin(t*1.3+uv.x*7.)*.25;`); };
 
   // aggiunge una geometria in un sistema locale (Matrix4 L)
@@ -80,7 +82,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   { const n = 64, q0 = 1 + TAU / n; let r = 11.5, k = 0; const c = ['#f7f0e3', '#c07a5c', '#f1e7d4', '#93a097']; while (r < 64) { const r1 = Math.min(r * q0, 64); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + 1) / n * TAU, p = [[r, a], [r, e], [r1, e], [r1, a]].map(([m, t]) => V(Math.sin(t) * m, .06, Math.cos(t) * m)); const w = (i + k) % 2 ? c[1 + 2 * ((k >> 1) % 2)] : c[0]; B.piazza.quad(p[0], p[1], p[2], p[3], [0, 0, 1, 1], w, up); } r = r1; k++; } }
   for (let i = 0; i < 16; i++) { // viali chiari e linea d'oro verso il punto di fuga
     const a = ang(i), d = dir(a), s = V(d.z, 0, -d.x), pt = (r, x, y) => d.clone().multiplyScalar(r).addScaledVector(s, x).setY(y), end = i ? 143 : 262;
-    B.selciato.quad(pt(63.5, -4, .07), pt(63.5, 4, .07), pt(end, 4, .07), pt(end, -4, .07), [0, 0, 1.1, (end - 63) / 7], '#fff6e6', up);
+    B.lastre.quad(pt(63.5, -4, .07), pt(63.5, 4, .07), pt(end, 4, .07), pt(end, -4, .07), [0, 0, 1.1, (end - 63) / 7], '#fff6e6', up);
     B.oro.quad(pt(12, -.09, .1), pt(12, .09, .1), pt(end, .09, .1), pt(end, -.09, .1), null, '#fff', up); B.luce.quad(pt(12, -.03, .115), pt(12, .03, .115), pt(end, .03, .115), pt(end, -.03, .115), null, '#ffc861', up);
   }
 
@@ -243,7 +245,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
   LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
   GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); acqua.push(...extra.acqua);
-  { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); TORRE.prepara(); TORRE.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); K.dettaglia(mat); }
+  { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); TORRE.prepara(); TORRE.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); MATERIA.citta(mat); }
   MONDO.vie({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R });
 
   // ---------- la Porta d'Oro ----------
@@ -269,10 +271,10 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   const foglia = (r, sy, seed, seg = 9) => { const g = new THREE.IcosahedronGeometry(r, K.HD > 1 ? 2 : 1), p = g.attributes.position, rr = K.rng(seed), h = {}; for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(), f = h[key] || (h[key] = .8 + rr() * .36); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * sy, p.getZ(i) * f); } sfuma(g); return g; };
   const fm = new THREE.MeshStandardMaterial({ roughness: 1, map: K.noiseTex('#ffffff', '#5a6a40', 9000) }), tm = new THREE.MeshStandardMaterial({ color: '#6a4f38', roughness: 1 }), cip = [], pin = [], aiu = [];
   for (let i = 0; i < 1500; i++) { const a = R() * TAU, r = 144 + R() * 114; if (!dentro(r, a) || Math.abs(r - 166) < 6 || LL.some(l => l.i && Math.hypot(Math.sin(a) * r - l.c.x, Math.cos(a) * r - l.c.z) < l.raggio + 2.5) || CITTA.blocca(Math.sin(a) * Math.min(r, 195), Math.cos(a) * Math.min(r, 195), 2.5) || Math.abs(Math.sin(a) * r) < 8 && Math.cos(a) > 0 || [{ i: 1 }, { i: 9 }, ...SORELLE].some(o => Math.abs(Math.sin(a - ang(o.i)) * r) < 7.5 && Math.cos(a - ang(o.i)) > 0)) continue; const p = [Math.sin(a) * r, Math.cos(a) * r]; (R() < .6 ? cip : pin).push(p); } mur.forEach(c => { pin.push([c.x, c.z]); CITTA.cerchi.push([c.x, c.z, 1]); }); for (const L of [cip, pin]) { const v = L.filter(p => !INSTALLA.sgombro(p[0], p[1], 1.5)); L.length = 0; L.push(...v); } [...cip, ...pin].forEach(p => CITTA.cerchi.push([p[0], p[1], .8]));
-  cip.push(...extra.cip); pin.push(...extra.pin); const cg = foglia(1, 1, 4), cy = cg.attributes.position; for (let i = 0; i < cy.count; i++) { const y = cy.getY(i), f = Math.pow(Math.max(0, 1 - (y + 1) / 2.25), .6) * 1.2; cy.setXYZ(i, cy.getX(i) * f, y * 6 + 6.4, cy.getZ(i) * f); } sfuma(cg);
-  inst(cg, fm, cip.map(p => { const s = .7 + R() * .6; return TR(p[0], 0, p[1], 0, R() * 6, 0, 1.25 * s, s, 1.25 * s); }), cip.map(() => pick(['#40582f', '#4b6334', '#37502c'])));
-  const chi = [], chc = []; pin.forEach(p => { const s = .8 + R() * .5; for (let j = 0; j < 4; j++) { chi.push(TR(p[0] + (R() - .5) * 4.4 * s, (7.2 + R() * 1.3) * s, p[1] + (R() - .5) * 4.4 * s, 0, R() * 6, 0, 2.45 * s, 1.3 * s, 2.45 * s)); chc.push(pick(['#5d7a3a', '#6b8540', '#4f6d36'])); } p.s = s; }); inst(foglia(1, 1, 9), fm, chi, chc); inst(new THREE.CylinderGeometry(.18, .34, 7.4, 7), tm, pin.map(p => TR(p[0], 3.6 * p.s, p[1], 0, 0, 0, 1, p.s, 1)));
-  for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 61; r < (i ? 142 : 186); r += 18) for (const s of [-1, 1]) { const p = d.clone().multiplyScalar(r).addScaledVector(n, s * 4.4); if (!soglia(p)) aiu.push(p); } } inst(lathe([[.4, 0], [.62, .9], [.7, 1], [.55, 1]], 14), new THREE.MeshStandardMaterial({ color: '#b9653f', roughness: .9 }), aiu.map(p => TR(p.x, 0, p.z))); inst(foglia(.95, 1, 21), fm, aiu.map(p => TR(p.x, 2.35, p.z, 0, R() * 6)), aiu.map(() => pick(['#4f7a35', '#5d8a3c']))); const ar = []; aiu.forEach(p => { for (let j = 0; j < 7; j++) { const a = R() * TAU, y = R() * 1.4 - .6; ar.push(TR(p.x + Math.cos(a) * .9, 2.35 + y, p.z + Math.sin(a) * .9)); } CITTA.cerchi.push([p.x, p.z, .6]); }); inst(new THREE.SphereGeometry(.13, 14, 10), new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), ar);
+  cip.push(...extra.cip); pin.push(...extra.pin); const cg = foglia(1, 1, 4), cy = cg.attributes.position; for (let i = 0; i < cy.count; i++) { const y = cy.getY(i), f = Math.pow(Math.max(0, 1 - (y + 1) / 2.25), .6) * 1.2; cy.setXYZ(i, cy.getX(i) * f, y * 6 + 6.4, cy.getZ(i) * f); } sfuma(cg); if (MATERIA.pronta) cg.scale(.5, .9, .5);
+  inst(cg, fm, cip.map(p => { const s = .7 + R() * .6; return TR(p[0], 0, p[1], 0, R() * 6, 0, 1.25 * s, s, 1.25 * s); }), cip.map(() => pick(MATERIA.pronta ? ['#1f2a15', '#232f18', '#1b2613'] : ['#40582f', '#4b6334', '#37502c'])));
+  const chi = [], chc = [], VERI = MATERIA.pronta; if (VERI) { mur.forEach(c => { const p = pin.find(q => q[0] === c.x && q[1] === c.z); if (p) p.tipo = 'pino'; }); NATURA.bosco(TR, inst, pin); } else pin.forEach(p => { const s = .8 + R() * .5; for (let j = 0; j < 4; j++) { chi.push(TR(p[0] + (R() - .5) * 4.4 * s, (7.2 + R() * 1.3) * s, p[1] + (R() - .5) * 4.4 * s, 0, R() * 6, 0, 2.45 * s, 1.3 * s, 2.45 * s)); chc.push(pick(['#5d7a3a', '#6b8540', '#4f6d36'])); } p.s = s; }); if (!VERI) { inst(foglia(1, 1, 9), fm, chi, chc); inst(new THREE.CylinderGeometry(.18, .34, 7.4, 7), tm, pin.map(p => TR(p[0], 3.6 * p.s, p[1], 0, 0, 0, 1, p.s, 1))); }
+  for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 61; r < (i ? 142 : 186); r += 18) for (const s of [-1, 1]) { const p = d.clone().multiplyScalar(r).addScaledVector(n, s * 4.4); if (!soglia(p)) aiu.push(p); } } inst(lathe([[.4, 0], [.62, .9], [.7, 1], [.55, 1]], 14), MATERIA.pronta ? MATERIA.stendi(new THREE.MeshStandardMaterial({ color: '#a9684a', roughness: .95 }), 'intonaco', { metri: .8, tinta: 2, macro: 3, rilievo: .7, terra: true }) : new THREE.MeshStandardMaterial({ color: '#b9653f', roughness: .9 }), aiu.map(p => TR(p.x, 0, p.z))); inst(foglia(MATERIA.pronta ? .8 : .95, 1, 21), fm, aiu.map(p => TR(p.x, 2.35, p.z, 0, R() * 6)), aiu.map(() => pick(MATERIA.pronta ? ['#3a5426', '#425d2a'] : ['#4f7a35', '#5d8a3c']))); const ar = []; aiu.forEach(p => { for (let j = 0; j < 7; j++) { const a = R() * TAU, y = R() * 1.4 - .6; ar.push(TR(p.x + Math.cos(a) * .9, 2.35 + y, p.z + Math.sin(a) * .9)); } CITTA.cerchi.push([p.x, p.z, .6]); }); inst(new THREE.SphereGeometry(.13, 14, 10), new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), ar);
   { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(3.2, 3, .2, 9); sh.lineTo(0, 0); const vs = [], hs = []; for (let i = 0; i < 26; i++) { const a = R() * TAU, r = 340 + R() * 420; const g = R() * 6, s = .9 + R() * .6, x = Math.sin(a) * r, z = Math.cos(a) * r; if (PONTI.sgombro(x, z, 14) || Math.hypot(x - TORRE.luogo.c.x, z - TORRE.luogo.c.z) < 80 || TORRE.sgombro(x, z, 12) || INSTALLA.lista.some(o => Math.hypot(o.c.x - x, o.c.z - z) < o.raggio + 12)) continue; vs.push(TR(x, -5.6, z, 0, g, .06, s)); hs.push(vs[vs.length - 1].clone()); } inst(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#fff7e8', side: THREE.DoubleSide }), vs); inst(new THREE.SphereGeometry(1, 12, 8).scale(2.8, .8, .9), new THREE.MeshStandardMaterial({ color: '#6b3a22' }), hs); }
 
   NATURA.crea({ scene, U, TR, col, inst, LL, verdi: { chi, chc, aiu, cip } });
@@ -295,7 +297,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   { const n = 240, g = surf((u, v) => { const a = u * TAU, h = 1.9 * Math.max(0, 60 * Math.sin(a * 3 + 1) + 40 * Math.sin(a * 7 + 2) + 22 * Math.sin(a * 17) + 10 * Math.sin(a * 41 + 1) + 40) * (Math.cos(a) > .93 ? 0 : 1); return [Math.sin(a) * (4300 - v * -260), -8 + h * Math.sin(v * 1.57), Math.cos(a) * (4300 - v * -260)]; }, n, 5); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#6f7a6a', roughness: 1, side: THREE.DoubleSide })); scene.add(m); }
 
   // ---------- abitanti ----------
-  CITTA.dirVia = i => dir(ang(i)); GENTE.crea(scene, U);
+  CITTA.dirVia = i => dir(ang(i)); await UMANI.carica(U, K.HD > 1).catch(e => console.warn('persone', e)); GENTE.crea(scene, U);
 
   await progress(94, 'Regolo il cielo');
 };

@@ -1,0 +1,30 @@
+// Materiali fotografati: intonaco, travertino, marmo, sampietrini, lastre, coppi, erba e corteccia veri, in pubblico dominio (CC0: ambientCG e Poly Haven).
+const MATERIA = { t: {} };
+{
+MATERIA.carica = async HD => { const su = HD ? '' : '-t', v = window.V_FILE || '', nomi = ['intonaco', 'travertino', 'marmo', 'sampietrini', 'lastre', 'coppi', 'erba', 'corteccia'];
+  const una = (n, col) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); if (col) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = K.AN || 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(n)); im.src = 'materia/' + n + su + '.jpg' + v; });
+  const L = await Promise.all(nomi.flatMap(n => [una(n, true), una(n + '-n')])); nomi.forEach((n, i) => { MATERIA.t[n] = [L[i * 2], L[i * 2 + 1]]; });
+  const q = f => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(f)); im.src = 'materia/' + f + v; });
+  const [al, fo, sc, pi] = await Promise.all([q('alberi' + su + '.webp'), q('fogliame' + su + '.webp'), q('scoglio' + su + '.jpg'), fetch('materia/piante.json' + v).then(r => r.json())]); Object.assign(MATERIA, { alberi: al, fogliame: fo, scoglio: sc, piante: pi }); MATERIA.pronta = true; };
+const concatena = (m, nome, f) => { const g = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { g.call(m, s, r); f(s); }; m.customProgramCacheKey = () => k + '|' + nome; return m; };
+const PUNTO = `vec4 gq=vec4(transformed,1.); vec3 gn=objectNormal;
+#ifdef USE_INSTANCING
+gq=instanceMatrix*gq; gn=mat3(instanceMatrix)*gn;
+#endif
+vGp=(modelMatrix*gq).xyz; vGn=mat3(modelMatrix)*gn;`;
+// una foto stesa sul mondo, in metri: cambia tono, rilievo e lucentezza ma lascia il colore scelto per ogni palazzo
+MATERIA.stendi = (m, nome, o) => { const [c, n] = MATERIA.t[nome], uc = { value: c }, un = { value: n }, sc = (1 / o.metri).toFixed(4), ma = (1 / o.metri * .137).toFixed(4); return concatena(m, 'foto' + nome + JSON.stringify(o), s => { s.uniforms.uFc = uc; s.uniforms.uFn = un;
+  s.vertexShader = 'varying vec3 vGp,vGn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + PUNTO);
+  s.fragmentShader = 'uniform sampler2D uFc,uFn; varying vec3 vGp,vGn; vec3 gG=vec3(0.); float gK=0.,gR=1.;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{ gK=1.; ${o.vetro ? 'gK*=1.-step(.02,texture2D(emissiveMap,vMapUv).r);' : ''} vec3 an=abs(vGn); vec2 gu=an.y>max(an.x,an.z)?vGp.xz:an.x>an.z?vGp.zy:vGp.xy; ${o.giro ? 'gu=gu.yx;' : ''} vec3 f1=texture2D(uFc,gu*${sc}).rgb*(1./.45), f2=texture2D(uFc,gu*${ma}+.31).rgb*(1./.45); vec3 fn=texture2D(uFn,gu*${sc}).rgb; gG=vec3(fn.rg*2.-1.,0.); gR=.62+fn.b*.6;
+ vec3 fo=pow(f1,vec3(${(o.tinta || 1).toFixed(2)}))*pow(f2,vec3(${(o.macro || .6).toFixed(2)})); ${o.terra ? 'fo*=mix(vec3(.66,.61,.55),vec3(1.),smoothstep(-.1,1.1,vGp.y+(f1.r-1.)*2.5+(f2.g-1.)*3.));' : ''} diffuseColor.rgb*=mix(vec3(1.),fo,gK); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*mix(1.,gR,gK),.05,1.);').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec3 an=abs(vGn),o=an.y>max(an.x,an.z)?vec3(gG.x,0.,gG.y):an.x>an.z?vec3(0.,gG.y,gG.x):vec3(gG.x,gG.y,0.); normal=normalize(normal+(viewMatrix*vec4(o,0.)).xyz*${o.rilievo.toFixed(3)}*gK); }`); }); };
+// una foto intera al posto del disegno, con le sue coordinate
+MATERIA.riveste = (m, nome, rip, o = {}) => { const [c, n] = MATERIA.t[nome].map(t => { const q = t.clone(); q.needsUpdate = true; q.repeat.set(rip[0], rip[1]); return q; }); m.map = c; m.normalMap = n; m.bumpMap = null; m.normalScale = new THREE.Vector2(o.rilievo || 1, o.rilievo || 1); m.needsUpdate = true; if (o.colore) Array.isArray(o.colore) ? m.color.setRGB(...o.colore) : m.color.set(o.colore);
+  return concatena(m, 'veste' + nome + JSON.stringify(o), s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{ vec3 a=texture2D(map,vMapUv*.113+.27).rgb,b=texture2D(map,vMapUv*.031+.61).rgb; float l=dot(a+b,vec3(.33,.33,.33)); diffuseColor.rgb*=clamp(1.+(l/${(o.media * 2).toFixed(3)}-1.)*${(o.macro || .8).toFixed(2)},.5,1.6); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.55+.75*texture2D(normalMap,vNormalMapUv).b),.05,1.);').replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('normal = normalize( tbn * mapN );', 'mapN.z=sqrt(max(.04,1.-dot(mapN.xy,mapN.xy))); normal = normalize( tbn * mapN );')); }); };
+MATERIA.citta = mat => { if (!MATERIA.pronta) return K.dettaglia(mat); const M = MATERIA;
+  M.stendi(mat.muro, 'intonaco', { metri: 2.6, tinta: 1.5, macro: 2.2, rilievo: .55, vetro: true }); M.stendi(mat.bottega, 'intonaco', { metri: 1.9, tinta: 1.4, macro: 1.6, rilievo: .5, vetro: true, terra: true });
+  M.stendi(mat.pietra, 'travertino', { metri: 2.2, tinta: .8, macro: .7, rilievo: .8, terra: true }); M.stendi(mat.piazza, 'marmo', { metri: 2.4, tinta: .9, macro: .5, rilievo: .35 });
+  if (mat.verde) K.grana(mat.verde, .8, .7, .6); };
+}
