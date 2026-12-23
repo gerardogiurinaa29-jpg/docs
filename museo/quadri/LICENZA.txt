@@ -5,3 +5,9 @@ Dipinto di pubblico dominio (autore morto nel 1891). Riproduzione fotografica da
 file "A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg", pubblico dominio.
 Le figure (seurat-figure*.webp) sono ritagliate da quella riproduzione; la tavolozza (seurat-tavolozza.png) raccoglie colori presi dallo stesso dipinto.
 Il resto della scena tridimensionale è una ricostruzione ispirata al quadro.
+
+Vincent van Gogh, De sterrennacht (Notte stellata), 1889.
+Dipinto di pubblico dominio (autore morto nel 1890). Riproduzione fotografica da Wikimedia Commons,
+file "Van Gogh - Starry Night - Google Art Project.jpg", pubblico dominio.
+Il cielo (gogh-cielo*.webp) viene da quella riproduzione: dove nel quadro ci sono il cipresso, il campanile e le colline, e oltre i bordi, le pennellate sono state completate.
+Girasoli, iris e mandorli sono ricostruzioni ispirate ai suoi dipinti di fiori.
