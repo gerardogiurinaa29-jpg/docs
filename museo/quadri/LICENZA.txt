@@ -14,3 +14,6 @@ Girasoli, iris e mandorli sono ricostruzioni ispirate ai suoi dipinti di fiori.
 
 La Città ideale: ricostruzione tridimensionale originale, ispirata alle vedute di città ideale del Quattrocento.
 Non contiene fotografie dei dipinti: ideale.webp è una veduta della scena stessa.
+
+La grande onda: ricostruzione tridimensionale originale, ispirata alla xilografia di Katsushika Hokusai (morto nel 1849), di pubblico dominio.
+Non contiene fotografie della stampa: onda.webp è una veduta della scena stessa.

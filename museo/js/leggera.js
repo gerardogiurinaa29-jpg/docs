@@ -6,6 +6,8 @@ const LEGGERA = (() => {
   const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const caduta = !!leggi(CHI); if (caduta) scrivi(KO, Math.min(2, (+leggi(KO) || 0) + 1)); scrivi(CHI, null);
+  // le misure di prima scambiavano i caricamenti per lentezza: si riparte una volta da capo
+  if (leggi('ipiero-3d-misura') !== '2') { if (!caduta && leggi(KO) === '1') scrivi(KO, null); scrivi('ipiero-3d-misura', 2); }
   // se la grafica ricca scorre a fatica, la volta dopo si parte da quella misurata
   L.modesta = () => { if (!leggi(KO)) scrivi(KO, 1); };
   L.torna = () => { scrivi(CHI, 1); via = true; location.reload(); }; let via = false, attivo = false;
