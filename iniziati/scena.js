@@ -167,9 +167,9 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
         if (Math.abs(vel) <= .4) giro += (arrivo + (quieto ? 0 : Math.sin(t * .75) * .30) - giro) * (1 - Math.exp(-dt * (fermo < 0 ? 2.6 : 1.7)));
       }
       { const n = Math.round(giro / (20 * rad)); if (n !== passoTic) { passoTic = n; if (alTic && (tocco || Math.abs(vel) > .5)) alTic(); } }
-      asse.rotation.y = giro + mx * .5; eu.set(P.e[0] + my * .28 + (quieto ? 0 : Math.sin(t * .6) * .035), P.e[1], P.e[2] + mx * .06); chiave.quaternion.setFromEuler(eu);
+      asse.rotation.y = giro + mx * .8; eu.set(P.e[0] + my * .42 + (quieto ? 0 : Math.sin(t * .6) * .035), P.e[1], P.e[2] + mx * .06); chiave.quaternion.setFromEuler(eu);
       chiave.position.copy(P.p); chiave.position.y += quieto ? 0 : Math.sin(t * .9) * .12; chiave.position.z = (1 - entra) * -9;
-      cam.position.set(P.c.x + mx * 1.5, P.c.y - my * 1.2, P.c.z); cam.lookAt(0, 0, PORTA * .4);
+      cam.position.set(P.c.x - mx * 1.6, P.c.y + my * 1.3, P.c.z); cam.lookAt(0, 0, PORTA * .4);
       l1.position.set(Math.sin(t * .8) * 7 + mx * 6, 5 + Math.cos(t * .55) * 4, 8); l2.position.set(-Math.sin(t * .5) * 8, -6, 5);
       fine.uniforms.espo.value = entra; fessura.material.uniforms.f.value = .13 + .05 * Math.sin(t * 1.3); sole.material.uniforms.f.value = .04 * entra; sposta(1); raggi.material.uniforms.f.value = .014 * entra;
     } else if (!finito) {
@@ -210,7 +210,13 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
   let alTic = null, passoTic = 0;   // una tacca ogni 20 gradi, solo se è la mano a farla girare
   const lascia = () => { if (!tocco) return; if (performance.now() - tocco.q > 90) vel = 0; vel = clamp(vel, -14, 14); tocco = null; fermo = 0; if (!matchMedia('(hover:hover)').matches) iy = 0; };
   tela.addEventListener('pointerup', lascia); tela.addEventListener('pointercancel', lascia);
-  let zero = null; const inclina = e => { if (e.gamma == null || tocco) return; zero = zero || { g: e.gamma, b: e.beta }; zero.g += (e.gamma - zero.g) * .004; zero.b += (e.beta - zero.b) * .004; ix = clamp((e.gamma - zero.g) / 24, -1, 1); iy = clamp((e.beta - zero.b) / 24, -1, 1); };
+  // L'inclinazione si misura rispetto a come si tiene il telefono, in piedi o sdraiato: la chiave resta ferma nello spazio e se ne vedono i lati.
+  let zero = null, arrivano = null; const qT = new T3.Quaternion(), qR = new T3.Quaternion(), eT = new T3.Euler();
+  const inclina = e => {
+    if (e.beta == null || e.gamma == null) return; if (arrivano) { arrivano(); arrivano = null; }
+    qT.setFromEuler(eT.set(e.beta * rad, e.gamma * rad, (e.alpha || 0) * rad, 'ZXY')); if (!zero) zero = qT.clone(); if (tocco) return;
+    qR.copy(zero).invert().multiply(qT); if (qR.w < 0) qR.set(-qR.x, -qR.y, -qR.z, -qR.w); ix = clamp(-2 * qR.y / .42, -1, 1); iy = clamp(-2 * qR.x / .42, -1, 1); zero.slerp(qT, .0015);
+  };
 
   misura(); addEventListener('resize', misura);
   // avvio, con meno pixel se il dispositivo fatica
@@ -223,7 +229,7 @@ float d_=length(vR),q_=onda-d_;totalEmissiveRadiance+=vec3(1.,.58,.2)*(step(0.,q
   rend.compile(scena, cam); if (!window.CHIAVE_FERMA) requestAnimationFrame(ciclo);
 
   return {
-    passo, tacca: f => { alTic = f; }, chiediInclinazione: () => addEventListener('deviceorientation', inclina),
+    passo, tacca: f => { alTic = f; }, segui: f => { arrivano = f; addEventListener('deviceorientation', inclina); },
     mostra: (g, e = 3) => { t = e; giro = g; fermo = 0; vicinoVolta = null; },
     apri(poi, note = []) {
       if (apre >= 0) { poi(); return; }

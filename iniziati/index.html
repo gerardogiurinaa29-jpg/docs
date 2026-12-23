@@ -42,6 +42,7 @@ h1 span{display:block;font-size:.56em;line-height:1.25;margin-top:.12em}
 .tasto:hover{background:#e9bf6d;color:#140d02}
 .tasto:focus-visible,.muovi:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .muovi{appearance:none;border:0;background:none;color:#d9b36a;font:500 15px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 12px;margin:4px 0 -16px;text-decoration:underline;text-underline-offset:4px}
+.muovi:disabled{text-decoration:none;opacity:1}
 [hidden]{display:none!important}
 .testo,.piede{transition:opacity .45s}
 .attesa .testo,.attesa .piede{opacity:0}
@@ -66,11 +67,11 @@ h1 span{display:block;font-size:.56em;line-height:1.25;margin-top:.12em}
 <noscript><img id="ferma" src="chiave.jpg" alt="Una chiave d’oro nel buio, davanti a un portale nero intarsiato d’oro."><style>.attesa .testo,.attesa .piede{opacity:1}</style></noscript>
 <div class="testo"><h1 class="oro">Lounge VIP<span>Re d’Italia</span></h1></div>
 <div class="piede"><p id="frase">La chiave segreta per un’esperienza condivisa, solo per gli iniziati.</p><p class="ris"><b>Riservata.</b> È tua: non inviarla a nessuno.</p>
-<a class="tasto" id="apri" href="../museo/">Gira la chiave</a><br><button class="muovi" id="muovi" type="button" hidden>Muovila inclinando il telefono</button></div>
+<a class="tasto" id="apri" href="../museo/">Gira la chiave</a><br><button class="muovi" id="muovi" type="button" hidden>Girala col dito</button></div>
 <div class="luce"></div>
 <script src="../museo/js/three.min.js"></script>
-<script src="suono.js?v=1"></script>
-<script src="scena.js?v=2"></script>
+<script src="suono.js?v=2"></script>
+<script src="scena.js?v=3"></script>
 <script>
 // Il codice della chiave sta solo nel link: senza, la porta resta chiusa.
 {
@@ -85,10 +86,15 @@ h1 span{display:block;font-size:.56em;line-height:1.25;margin-top:.12em}
     if (document.fonts) await Promise.race([document.fonts.ready, new Promise(f => setTimeout(f, 1500))]);
     chiave = window.chiave = await CHIAVE.crea(document.getElementById('tela'));
     ['pointerdown', 'touchend', 'click'].forEach(t => document.addEventListener(t, SUONI.sveglia, { passive: true })); chiave.tacca(SUONI.tacca);
-    const DO = window.DeviceOrientationEvent;
-    if (DO && matchMedia('(pointer:coarse)').matches && !CHIAVE.quieto) {
-      if (DO.requestPermission) { muovi.hidden = false; muovi.onclick = async () => { try { if (await DO.requestPermission() === 'granted') chiave.chiediInclinazione(); } catch (e) {} muovi.hidden = true; }; dispatchEvent(new Event('resize')); }
-      else chiave.chiediInclinazione();
+    // Il movimento del telefono: su iPhone va permesso con un tocco. La scritta promette solo ciò che funziona davvero.
+    const DO = window.DeviceOrientationEvent, dito = 'Girala col dito', scrivi = t => { muovi.textContent = t; muovi.hidden = false; };
+    if (matchMedia('(pointer:coarse)').matches && !CHIAVE.quieto) {
+      let attivo = false; const ascolta = () => { chiave.segui(() => { attivo = true; muovi.disabled = true; scrivi('Inclina il telefono: la chiave ti segue'); }); setTimeout(() => { if (!attivo) { muovi.disabled = true; scrivi(dito); } }, 1500); };
+      if (DO && DO.requestPermission) {
+        let chiesto = false; const chiedi = async () => { if (chiesto || D.classList.contains('apre')) return; chiesto = true; try { if (await DO.requestPermission() === 'granted') return ascolta(); } catch (e) { if (e && e.name === 'NotAllowedError') { chiesto = false; return; } } muovi.disabled = true; scrivi(dito); };
+        scrivi('Tocca qui per muoverla col telefono'); muovi.onclick = chiedi; document.getElementById('tela').addEventListener('click', chiedi);
+      } else if (DO) ascolta(); else { muovi.disabled = true; scrivi(dito); }
+      dispatchEvent(new Event('resize'));
     }
   } catch (e) { // niente 3D: resta la fotografia della chiave
     const i = new Image(); i.id = 'ferma'; i.alt = 'Una chiave d’oro nel buio, davanti a un portale nero intarsiato d’oro.'; i.src = innerWidth > innerHeight ? 'chiave-larga.jpg' : 'chiave.jpg'; document.getElementById('tela').replaceWith(i);
