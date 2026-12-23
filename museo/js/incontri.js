@@ -23,8 +23,8 @@ const INCONTRI = (() => {
   document.body.append(f); const q = s => f.querySelector(s);
   SALUTI.forEach((t, i) => { const b = el('button', 'sec', t); b.onclick = () => { saluta(i); H.chiudi(); }; q('.saluti').append(b); });
   const mostra = () => {
-    const on = !!nodo; q('h2').textContent = invitato && !on ? (chiama ? chiama + ' ti aspetta in città' : 'Ti aspettano in città') : on ? 'Siete insieme' : 'Incontra qualcuno'; if (on && !persone.size) q('h2').textContent = 'In attesa';
-    q('.t').textContent = on ? (persone.size ? '' : 'Chi apre la sua chiave compare accanto a te. Tieni aperta questa pagina.') : invitato ? 'Entra con il tuo avatar: vi vedrete camminare e potrete salutarvi, ognuno dal suo dispositivo.' : 'Entri in città e ritrovi gli altri iniziati, ognuno dal suo telefono o dal suo computer.';
+    const on = !!nodo; q('h2').textContent = on ? 'Siete insieme' : 'Lounge VIP Re d’Italia'; if (on && !persone.size) q('h2').textContent = 'In attesa';
+    q('.t').textContent = on ? (persone.size ? '' : 'Chi apre la sua chiave compare accanto a te. Tieni aperta questa pagina.') : invitato ? (chiama ? chiama + ' ti aspetta. ' : '') + 'Entra con il tuo avatar: vi vedrete camminare e potrete salutarvi, ognuno dal suo dispositivo.' : 'Entri in città e ritrovi gli altri iniziati, ognuno dal suo telefono o dal suo computer.';
     q('.stato').textContent = stato; q('.dentro2').hidden = !on || !persone.size; q('.es').hidden = q('.av').hidden = !on; q('.en').hidden = on; q('.en').textContent = (H.tre ? 'Entra in 3D' : 'Entra') + (AVATAR.nome ? ' come ' + AVATAR.nome : ' in città');
     q('.chi2').replaceChildren(...[...persone.values()].map(o => { const r = el('div', 'riga2'), t = el('div'), b = el('button', 'sec', 'Raggiungi'); t.append(el('b', '', o.n), el('span', '', dove(o))); b.hidden = o.z === 'v' || o.z === 'p' || o.z.startsWith('s:mostra:'); b.onclick = () => raggiungi(o); r.append(t, b); return r; }));
   };
@@ -93,9 +93,9 @@ const INCONTRI = (() => {
   };
 
   // ---------- si aggancia alla città ----------
-  let P = null; const porta = el('button', 'sec', 'Incontra qualcuno in città'); porta.id = 'pInc'; porta.onclick = I.apri;
+  let P = null; const porta = el('button', 'sec', 'Lounge VIP Re d’Italia'); porta.id = 'pInc'; porta.onclick = I.apri;
   I.monta = h => { H = h; if (!codice) return; $('#pReg').after(porta); if (h.tre) { if (invitato && !h.caduta) I.apri(); return; }
-    P = new THREE.Vector3(); const L = $('#perTe'), v = el('button', 'voce'); v.append(el('b', '', 'Incontra qualcuno'), el('span', '', 'Solo per chi ha la chiave segreta')); v.onclick = I.apri; L.prepend(v); const b = el('button', 'sec', 'Incontra qualcuno'); b.onclick = I.apri; $('#vOcchi').after(b);
+    P = new THREE.Vector3(); const L = $('#perTe'), v = el('button', 'voce'); v.append(el('b', '', 'Lounge VIP Re d’Italia'), el('span', '', 'Solo per chi ha la chiave segreta')); v.onclick = I.apri; L.prepend(v); const b = el('button', 'sec', 'Lounge VIP'); b.onclick = I.apri; $('#vOcchi').after(b);
     AVATAR.suCambio = () => { if (nodo) nodo.update(io0()).catch(() => { }); }; addEventListener('pagehide', () => { if (nodo) nodo.remove(); }); addEventListener('pageshow', e => { if (e.persisted && nodo) nodo.set({ ...io0(), ...qui(), e: firebase.database.ServerValue.TIMESTAMP }).catch(() => { }); });
     if (I.attesa) { I.attesa = false; entra(); } else if (invitato) I.apri(); };
   return I;
