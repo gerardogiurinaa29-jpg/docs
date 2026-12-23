@@ -6,6 +6,9 @@ const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, V = window.
 const leggi = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array }, o = { h }; for (const k in h.a) { const [t, da, l] = h.a[k]; o[k] = new T[t](b.slice(4 + n + da, 4 + n + da + l * T[t].BYTES_PER_ELEMENT)); } return o; };
 const prendi = async u => { const r = await fetch(u + V); if (!r.ok) throw new Error(u + ' ' + r.status); return leggi(await r.arrayBuffer()); };
 const immagine = (u, srgb, W) => new Promise((ok, ko) => { const im = new Image(); im.onload = () => { let c = im; if (W) { c = document.createElement('canvas'); c.width = W; c.height = Math.round(W * im.height / im.width); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } const t = new THREE.Texture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = () => ko(new Error(u)); im.src = u + V; });
+// le persone della città hanno abito e viso in due immagini grandi: qui diventano una sola, larga W
+const figura = u => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error(u)); im.src = u + V; });
+const unita = async (base, W) => { const H = Math.round(W * .4), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; let im = await figura(base + '.webp'); x.drawImage(im, 0, 0, W, H); for (const [k, a] of [['-abito', 0], ['-viso', .4]]) { im = await figura(base + k + '.webp'); x.clearRect(W * a, 0, W * .4, H); x.drawImage(im, W * a, 0, W * .4, H); } const t = new THREE.Texture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.needsUpdate = true; return t; };
 let moti = null; const O = { BACINO: 0, S0: 1, S1: 2, S2: 3, COLLO: 4, TESTA: 5, CLSX: 9, BSX: 10, ASX: 11, MSX: 12, CLDX: 13, BDX: 14, ADX: 15, MDX: 16, CSX: 17, GSX: 18, PSX: 19, DSX: 20, CDX: 21, GDX: 22, PDX: 23, DDX: 24 }; CORPO.O = O;
 // colori scelti da chi gioca: camicia, pantaloni e scarpe si tingono separati, senza toccare la pelle
 const veste = (m, U) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'attribute float zona; varying float vZo; varying vec3 vPi;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vZo=zona; vPi=position;');
@@ -14,11 +17,30 @@ const veste = (m, U) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, U
  float lu=dot(tx.rgb,vec3(.3,.59,.11))/lm; tx.rgb=mix(tx.rgb,co*clamp(.25+.75*lu,.2,1.9),c.a*(1.-gPe)); } else gPe=1.; tx.a=1.; diffuseColor*=tx;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(zo>.8?.6:mix(.87,.5,gPe),.3,uMet);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=uMet*.75;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(.12),vec3(.3,.11,.06),gPe)*bo*.8; }`); }; m.customProgramCacheKey = () => 'corpo'; return m; };
 const q1 = new Q4(), q2 = new Q4(), q3 = new Q4(), a1 = new V3(), a2 = new V3(), a3 = new V3(), a4 = new V3(), a5 = new V3(), m1 = new M4(), IDE = new Q4();
-CORPO.crea = async (id, HD, T, W) => { // T: una persona già caricata dalla città, per non tenere due volte la stessa immagine
+// forme piu morbide: ogni triangolo diventa quattro e i punti nuovi seguono la curva delle normali. I ciuffi di capelli (figurine piatte) restano come sono
+const affina = (P, N, uv, bi, bw, zona, I) => {
+  const n = P.length / 3, m = new Map(), key = i => Math.round(P[i * 3] * 8192 + 32768) * 4294967296 + Math.round(P[i * 3 + 1] * 8192 + 8192) * 65536 + Math.round(P[i * 3 + 2] * 8192 + 32768), media = new Float32Array(n * 3), capo = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { const k = key(i); let c = m.get(k); if (c === undefined) m.set(k, c = i); capo[i] = c; for (let j = 0; j < 3; j++) media[c * 3 + j] += N[i * 3 + j]; }
+  for (let i = 0; i < n; i++) if (capo[i] === i) { const l = Math.hypot(media[i * 3], media[i * 3 + 1], media[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) media[i * 3 + j] /= l; }
+  const oP = Array.from(P), oN = Array.from(N), oU = Array.from(uv), oB = Array.from(bi), oW = Array.from(bw), oZ = Array.from(zona), oI = [], lati = new Map(), pesi = new Map(); let q = n;
+  const mezzo = (a, b) => {
+    const k = a < b ? a * 1048576 + b : b * 1048576 + a; let c = lati.get(k); if (c !== undefined) return c; lati.set(k, c = q++);
+    const A = capo[a] * 3, B = capo[b] * 3, d = [0, 1, 2].map(j => P[b * 3 + j] - P[a * 3 + j]), L = Math.hypot(...d); let w1 = 0, w2 = 0, l = 0; for (let j = 0; j < 3; j++) { w1 += d[j] * media[A + j]; w2 -= d[j] * media[B + j]; } const lim = L * .5; w1 = Math.max(-lim, Math.min(lim, w1)); w2 = Math.max(-lim, Math.min(lim, w2));
+    const nn = [0, 1, 2].map(j => N[a * 3 + j] + N[b * 3 + j]); l = Math.hypot(...nn) || 1; for (let j = 0; j < 3; j++) { oP.push((P[a * 3 + j] + P[b * 3 + j]) / 2 - (w1 * media[A + j] + w2 * media[B + j]) / 8); oN.push(nn[j] / l); }
+    oU.push((uv[a * 2] + uv[b * 2]) >> 1, (uv[a * 2 + 1] + uv[b * 2 + 1]) >> 1); oZ.push(zona[a]);
+    pesi.clear(); for (const v of [a, b]) for (let j = 0; j < 4; j++) { const o = bi[v * 4 + j], w = bw[v * 4 + j]; if (w) pesi.set(o, (pesi.get(o) || 0) + w); } const s = [...pesi].sort((x, y) => y[1] - x[1]).slice(0, 4); while (s.length < 4) s.push([0, 0]); const t = s.reduce((x, y) => x + y[1], 0); let r = 255; const e = s.map(x => Math.round(x[1] / t * 255)); e.forEach(x => r -= x); e[0] += r; for (let j = 0; j < 4; j++) { oB.push(s[j][0]); oW.push(e[j]); }
+    return c;
+  };
+  for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (uv[a * 2] > 52600 && (uv[a * 2 + 1] < 32768 || I.length > 60000)) { oI.push(a, b, c); continue; } const x = mezzo(a, b), y = mezzo(b, c), z = mezzo(c, a); oI.push(a, x, z, x, b, y, z, y, c, x, y, z); }
+  return [new Float32Array(oP), new Float32Array(oN), new Uint16Array(oU), new Uint8Array(oB), new Uint8Array(oW), new Float32Array(oZ), new Uint32Array(oI)];
+};
+// alta: larghezza dell'immagine grande (solo per chi gioca). La figura appare subito con quella piccola, poi si affina
+CORPO.crea = async (id, HD, T, W, alta) => { // T: una persona già caricata dalla città, per non tenere due volte la stessa immagine
   const pers = CORPO.nuovi && CORPO.nuovi.has(id), base = (pers ? 'personaggi/' : 'umani/') + id; moti = moti || prendi('umani/moti.bin').catch(e => { moti = null; throw e; });
   const [A, C, map, nor] = await Promise.all([moti, T ? T.C : prendi(base + '.bin'), T && T.map ? T.map : immagine(base + (HD || pers ? '' : '-t') + '.webp', true, W), HD && !(T && T.nor) ? immagine(base + '-n.jpg').catch(() => null) : T && T.nor || null]);
   const h = C.h, n = C.q.length / 4, P = new Float32Array(n * 3), N = new Float32Array(n * 3), zona = new Float32Array(n), g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { P[i * 3 + j] = h.lo[j] + C.q[i * 4 + j] / 65535 * (h.hi[j] - h.lo[j]); N[i * 3 + j] = C.n[i * 4 + j] / 127; } let b = 0, w = -1; for (let j = 0; j < 4; j++) if (C.bw[i * 4 + j] > w) { w = C.bw[i * 4 + j]; b = C.bi[i * 4 + j]; } zona[i] = b === 19 || b === 20 || b > 22 ? 2 : b > 16 || b < 2 && P[i * 3 + 1] < h.bacino + .1 ? 1 : 0; }
-  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(C.uv, 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(C.bi, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(C.bw, 4, true)); g.setAttribute('zona', new THREE.BufferAttribute(zona, 1)); const da = !HD && !pers && h.lod.length > 1 ? h.lod[0] : 0; g.setIndex(new THREE.BufferAttribute(C.i.slice(da, da + h.lod[da ? 1 : 0]), 1));
+  const da = !HD && !pers && !alta && h.lod.length > 1 ? h.lod[0] : 0, I = C.i.slice(da, da + h.lod[da ? 1 : 0]), F = alta ? affina(P, N, C.uv, C.bi, C.bw, zona, I) : [P, N, C.uv, C.bi, C.bw, zona, I];
+  g.setAttribute('position', new THREE.BufferAttribute(F[0], 3)); g.setAttribute('normal', new THREE.BufferAttribute(F[1], 3)); g.setAttribute('uv', new THREE.BufferAttribute(F[2], 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(F[3], 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(F[4], 4, true)); g.setAttribute('zona', new THREE.BufferAttribute(F[5], 1)); g.setIndex(new THREE.BufferAttribute(F[6], 1));
   const nb = h.par.length, ossa = [], gr = new THREE.Group(), inv = []; for (let i = 0; i < nb; i++) { const b = new THREE.Bone(), e = C.inv.subarray(i * 12, i * 12 + 12); b.position.set(C.off[i * 3], C.off[i * 3 + 1], C.off[i * 3 + 2]); inv.push(new M4().set(...e, 0, 0, 0, 1)); ossa.push(b); (h.par[i] < 0 ? gr : ossa[h.par[i]]).add(b); }
   const bind = inv.map(m => m.clone().invert()), sk = new THREE.Skeleton(ossa, inv);
   // luminosità media delle stoffe, per ricolorarle senza perdere le pieghe
@@ -38,6 +60,8 @@ CORPO.crea = async (id, HD, T, W) => { // T: una persona già caricata dalla cit
     arto: (a, b, c, meta, polo) => { const A0 = K.dove(a, new V3()), B0 = K.dove(b, new V3()), C0 = K.dove(c, new V3()), l1 = A0.distanceTo(B0), l2 = B0.distanceTo(C0), D = new V3().subVectors(meta, A0), d = Math.min(l1 + l2 - .004, Math.max(.06, D.length())); D.normalize(); const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = polo.clone().addScaledVector(D, -polo.dot(D)).normalize(), G = A0.clone().addScaledVector(D, x).addScaledVector(p, y), F = A0.clone().addScaledVector(D, d); K.punta(a, B0.sub(A0), G.clone().sub(A0)); K.punta(b, K.dove(c, new V3()).sub(K.dove(b, a3)), F.sub(K.dove(b, a3))); },
     mano: (dx, meta, polo) => K.arto(dx ? O.BDX : O.BSX, dx ? O.ADX : O.ASX, dx ? O.MDX : O.MSX, meta, polo || a1.set(dx ? -.6 : .6, -.7, -.5).clone()),
     piede: (dx, meta, polo) => { K.arto(dx ? O.CDX : O.CSX, dx ? O.GDX : O.GSX, dx ? O.PDX : O.PSX, meta, polo || new V3(0, .3, 1)); },
+    // la suola piatta a terra, con la punta girata di y radianti
+    pianta: (dx, y) => { const b = dx ? O.PDX : O.PSX; q1.setFromRotationMatrix(bind[b]); K.giraQ(b, new Q4().setFromAxisAngle(a1.set(0, 1, 0), y || 0).multiply(q1).multiply(q2.setFromRotationMatrix(mondo[b]).invert())); },
     // t: secondi, p: { fase, passo, inc, sem }, dopo: aggiusta la posa (mezzi, oggetti in mano, balli)
     anima: (t, p, dopo) => { const k = Math.max(0, Math.min(1, p.passo)); posa(p.saluta ? clip[3] : clip[1], t * clip[1][2] * .9, 1); if (k > .01) posa(clip[0], p.fase * .1591549 * clip[0][1], k); agg(); let giu = Math.min(...piede.map((b, i) => mondo[b].elements[13] - suolo[i])); if (giu !== 0) { ossa[0].position.y -= giu; agg(); }
       if (h.curva) { K.giraOsso(O.S1, h.curva, 0, 0); K.giraOsso(O.S2, h.curva * .6, 0, 0); K.giraOsso(O.TESTA, -h.curva * 1.2, 0, 0); } if (h.braccia) { K.giraOsso(O.BSX, 0, 0, h.braccia); K.giraOsso(O.BDX, 0, 0, -h.braccia); }
@@ -45,5 +69,13 @@ CORPO.crea = async (id, HD, T, W) => { // T: una persona già caricata dalla cit
     // un oggetto rigido attaccato a un osso; o è nel sistema del corpo in posa di base
     appendi: (o, b) => { const w = new THREE.Group(); w.matrixAutoUpdate = false; w.matrix.copy(inv[b]); w.add(o); ossa[b].add(w); return w; },
     colora: (su, giu, pie, dis) => { const f = (u, c) => { if (c) { const q = new THREE.Color(c); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; f(U.uSu, su); f(U.uGiu, giu); f(U.uPie, pie); U.uDis.value = su ? dis || 0 : 0; },
-    via: () => { gr.removeFromParent(); g.dispose(); mat.dispose(); sk.dispose(); if (!(T && T.map === map)) map.dispose(); if (nor && !(T && T.nor === nor)) nor.dispose(); } }; return K; };
+    via: () => { finito = true; gr.removeFromParent(); g.dispose(); mat.dispose(); sk.dispose(); if (!(T && T.map === map)) map.dispose(); if (nor && !(T && T.nor === nor)) nor.dispose(); for (const t of nitide) t.dispose(); } };
+  let finito = false; const nitide = [];
+  const togli = t => { t.onUpdate = () => { if (t.image && t.image.getContext) { t.image.width = t.image.height = 1; } t.onUpdate = null; }; return t; }; // la copia su tela non serve piu, una volta passata alla scheda grafica
+  if (alta) K.nitida = (async () => {
+    const m = pers ? await immagine(base + '-g.webp', true, alta) : await unita(base, alta), n = nor && nor.image && nor.image.width > 1500 ? null : await immagine(base + '-n.jpg', false, Math.min(2560, alta * .625 | 0)).catch(() => null);
+    for (const t of [m, n]) if (t) { t.anisotropy = 8; if (finito) t.dispose(); else nitide.push(t); } if (finito) return;
+    togli(m); mat.map = m; if (n) { togli(n); mat.normalMap = n; } mat.needsUpdate = true; if (!(T && T.map === map)) map.dispose();
+  })().catch(e => console.warn('definizione', id, e));
+  return K; };
 }
