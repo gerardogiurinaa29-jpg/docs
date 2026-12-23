@@ -48,11 +48,12 @@ reg('monopattino', 'strada', 'Monopattino', { vel: 1.5, colori: ['#c8242b', '#17
 const surf0 = (P, t, v, y, w) => {
   const k = clamp(v / 5, 0, 1), b = S(t * 1.7) * .5;
   inPiedi(P, [0, y, 0], { giro: 1.25, giu: .07 + .05 * k + .02 * b, piedi: [[-.07, y + .115, -w], [-.05, y + .115, w]], punte: [1.35, .95], pol: [[.9, .2, -.35], [.8, .2, .6]] });
+  gx(P, O.S1, 0, -.35, 0); gx(P, O.S2, 0, -.4, 0); // il busto si apre verso la strada: le braccia si vedono intere anche da dietro
   for (const dx of [false, true]) {
     const a = P.dove(dx ? O.BDX : O.BSX, V(0, 0, 0)), g = P.dove(dx ? O.ADX : O.ASX, V(0, 0, 0)), m = P.dove(dx ? O.MDX : O.MSX, V(0, 0, 0)), l = a.distanceTo(g) + g.distanceTo(m);
-    P.mano(dx, V(dx ? .3 : .22, dx ? -.3 - .08 * b : -.38 + .08 * b, dx ? .9 : -.9).normalize().multiplyScalar(l * .96).add(a), V(-.5, -.8, 0));
+    P.mano(dx, V(dx ? -.78 : .84, dx ? -.24 - .08 * b : -.32 + .08 * b, dx ? .62 : -.3).normalize().multiplyScalar(l * .96).add(a), V(0, -.8, -.5));
   }
-  gx(P, O.TESTA, 0, -1.05, 0);
+  gx(P, O.TESTA, 0, -.42, 0);
 };
 reg('skate', 'strada', 'Skateboard d’artista', { vel: 1.6, crea: () => { const g = new THREE.Group(), k = off(); k.sup('arte', (u, v) => { const z = (u - .5) * .82, x = (v - .5) * 2, e = Math.sqrt(Math.max(0, 1 - Math.max(0, (Math.abs(z) - .3) / .11) ** 2)); return [x * .105 * e, .098 + Math.max(0, Math.abs(z) - .27) ** 1.4 * .7 + .008 * x * x, z]; }, '#fff', 40, 8); k.sup('opaco', (u, v) => { const z = (u - .5) * .82, x = (v - .5) * 2, e = Math.sqrt(Math.max(0, 1 - Math.max(0, (Math.abs(z) - .3) / .11) ** 2)); return [x * .105 * e, .11 + Math.max(0, Math.abs(z) - .27) ** 1.4 * .7 + .008 * x * x, z]; }, '#222226', 40, 8); for (const z of [.22, -.22]) { k.cil('metallo', 0, .05, z, .011, .011, .2, '#cfd2d6', 0, 0, PI / 2); k.box('metallo', 0, .075, z, .06, .04, .07, '#cfd2d6'); } k.fatto(g); const r = []; for (const z of [.22, -.22]) due(s => { const w = off(); w.cil('lucido', 0, 0, 0, .031, .031, .034, '#f2b51d', 0, 0, PI / 2, 20); w.cil('metallo', 0, 0, 0, .013, .013, .036, '#444', 0, 0, PI / 2, 12); const m = w.fatto(); m.position.set(s * .088, .032, z); g.add(m); r.push(m); }); return { g, anima: (t, dt, v, d) => r.forEach(w => w.rotation.x += d / .032), posa: (P, t, v) => surf0(P, t, v, .11, .22) }; } });
 reg('pattini', 'strada', 'Pattini a rotelle', { vel: 1.45, colori: ['#c8242b', '#1f6f78', '#f2b51d', '#e58aa5'], crea: c => { const g = new THREE.Group(), pie = [1, -1].map(() => { const w = new THREE.Group(); g.add(w); return w; }); [1, -1].forEach((s, i) => { const k = off(); k.box('metallo', 0, -.075, .06, .06, .018, .25, '#d8dade'); for (const z of [-.03, .15]) { k.cil('metallo', 0, -.105, z, .007, .007, .1, '#aaa', 0, 0, PI / 2, 8); due(q => k.cil('lucido', q * .042, -.105, z, .029, .029, .03, c, 0, 0, PI / 2, 18)); } k.cil('lucido', 0, -.095, .2, .017, .02, .03, c); k.fatto(pie[i]); });
