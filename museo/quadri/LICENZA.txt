@@ -21,3 +21,6 @@ Non contiene fotografie della stampa: onda.webp è una veduta della scena stessa
 
 Il ponte giapponese e le ninfee: ricostruzione tridimensionale originale, ispirata ai dipinti di Claude Monet (morto nel 1926), di pubblico dominio.
 Non contiene fotografie dei dipinti: ninfee.webp è una veduta della scena stessa.
+
+Caronte attraversa lo Stige: ricostruzione tridimensionale originale, ispirata al dipinto di Joachim Patinir (morto nel 1524), di pubblico dominio.
+Non contiene fotografie del dipinto: stige.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
