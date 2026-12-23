@@ -176,25 +176,7 @@ const MUSICHE = [
   ['suite-violoncello', 'Suite n. 1 per violoncello, preludio', 'Johann Sebastian Bach', '1685–1750', 'corde'], ['arabesque-1', 'Arabesque n. 1, per arpa', 'Claude Debussy', '1862–1918', 'corde'], ['berceuse-dolly', 'Berceuse da Dolly', 'Gabriel Fauré', '1845–1924', 'corde'], ['siciliana', 'Siciliana, per chitarra', 'Gabriel Fauré', '1845–1924', 'corde'], ['lagrima', 'Lágrima', 'Francisco Tárrega', '1852–1909', 'corde'], ['greensleeves', 'Greensleeves', 'Tradizionale inglese', 'XVI secolo', 'corde'], ['sanz', 'Preludio per chitarra', 'Gaspar Sanz', '1640–1710', 'corde'],
   // canzoni d'epoca: file, titolo, autori, interprete e anno, gruppo, nome del file su Wikimedia Commons. Tutti gli autori morti entro il 1955; incisioni pubblicate prima del 1926 oppure donate al pubblico dominio.
   ['funiculi', 'Funiculì funiculà', 'Luigi Denza e Peppino Turco', 'canta Francesco Daddi, 1906', 'napoli', 'Funiculì Funiculà Daddi 3569e.ogg'],
-  ['core-ngrato', 'Core ’ngrato', 'Salvatore Cardillo e Riccardo Cordiferro', 'cantano i Singing Sergeants, 1995', 'napoli', 'Core \'ngrato - Singing Sergeants - United States Air Force Band.mp3'],
-  ['la-danza', 'La danza, tarantella napoletana', 'Gioachino Rossini e Carlo Pepoli', 'canta Enrico Caruso, 1912', 'napoli', 'Caruso-Rossini-LaDanza.ogg'],
   ['donna-mobile', 'La donna è mobile', 'Giuseppe Verdi e Francesco Maria Piave', 'canta Enrico Caruso, 1908', 'napoli', 'La Donna E Mobile Rigoletto.ogg'],
-  ['vesti-la-giubba', 'Vesti la giubba', 'Ruggero Leoncavallo', 'canta Enrico Caruso, 1907', 'napoli', 'Vesti La Giubba.ogg'],
-  ['avalon', 'Avalon', 'Vincent Rose, Al Jolson e Buddy DeSylva', 'canta Al Jolson, 1920', 'jazz', 'Al Jolson - Avalon (1920).ogg'],
-  ['silver-lining', 'Look for the Silver Lining', 'Jerome Kern e Buddy DeSylva', 'cantano Elsie Baker e Charles Harrison, 1921', 'jazz', 'Look for the silver lining (1921 recording).mp3'],
-  ['japanese-sandman', 'The Japanese Sandman', 'Richard Whiting e Raymond Egan', 'canta Nora Bayes, 1920', 'jazz', '"The Japanese Sandman" (1920), by Nora Bayes.oga'],
-  ['nobodys-business', '’Tain’t Nobody’s Bus’ness If I Do', 'Porter Grainger e Everett Robbins', 'Sara Martin con Fats Waller al piano, 1922', 'blues', '\'tain\'t Nobody\'s Bus\'ness If I Do.ogg'],
-  ['some-changes', 'There’ll Be Some Changes Made', 'Benton Overstreet e Billy Higgins', 'canta Ethel Waters, 1921', 'blues', 'Ethel Waters & The Jazz Masters - There \'ll Be Some Changes Made (78RPM ON BLACK SWAN 2021-A).opus'],
-  ['swing-low', 'Swing Low, Sweet Chariot', 'Tradizionale, Wallace Willis', 'cantano i Fisk Jubilee Singers, 1909', 'blues', 'Swing Low, Sweet Chariot - Fisk Jubilee Singers (1909).mp3'],
-  ['go-down-moses', 'Go Down, Moses', 'Tradizionale, arrangiamento di Harry Burleigh', 'canta Marian Anderson, 1924', 'blues', 'Go down Moses-Victor 19370-Marian Anderson.mp3'],
-  ['amazing-grace', 'Amazing Grace, versione jazz', 'Tradizionale, testo di John Newton', 'banda dell’Aeronautica USA', 'blues', 'Amazing Grace (USAFB jazz vocal).ogg'],
-  ['nini', 'Nini peau d’chien', 'Aristide Bruant', 'canta Aristide Bruant, 1905', 'parigi', 'Aristide Bruant Nini, peau d\'chien 1905.ogg'],
-  ['charleston', 'Charleston', 'James P. Johnson e Cecil Mack', 'Arthur Gibbs and His Gang, 1923', 'strum', 'Arthur Gibbs and His Gang - Charleston.mp3'],
-  ['rhapsody-in-blue', 'Rhapsody in Blue, per pianoforte', 'George Gershwin', 'esecuzione al computer di hmscomp, 2018', 'strum', 'George Gershwin\'s "Rhapsody in Blue" piano solo.ogg'],
-  ['torna-a-surriento', 'Torna a Surriento', 'Ernesto e Giambattista De Curtis', 'versione strumentale al computer di Pracchia-78', 'strum', 'Ernesto e Giambattista De Curtis - Torna a Surriento.ogg'],
-  ['reginella', 'Reginella', 'Gaetano Lama e Libero Bovio', 'versione strumentale al computer di Pracchia-78', 'strum', 'Libero Bovio, Gaetano Lama - Reginella.ogg'],
-  ['santa-lucia', 'Santa Lucia', 'Tradizionale, raccolta da Teodoro Cottrau', 'al pianoforte Sabbe e CarinaT, 2007', 'strum', 'Santa Lucia (song).ogg'],
-  ['jazzin-babies', 'Jazzin’ Babies Blues', 'Richard M. Jones', 'al piano Richard M. Jones, 1923', 'strum', 'Jazzin\' Babies Blues - Richard M Jones (1923).mp3'],
-  ['st-james', 'St. James Infirmary', 'Tradizionale americano', 'ottoni dell’Accademia aeronautica USA, 2011', 'strum', 'St. James Infirmary - Stellar Brass - United States Air Force Academy Band.mp3']
+  ['charleston', 'Charleston', 'James P. Johnson e Cecil Mack', 'Arthur Gibbs and His Gang, 1923', 'strum', 'Arthur Gibbs and His Gang - Charleston.mp3']
 ];
-const UMORI = { napoli: 'Napoli e la voce di Caruso', jazz: 'Canzoni americane', blues: 'Blues e spiritual', parigi: 'Parigi', strum: 'Jazz, blues e Napoli, solo strumentali', calma: 'Per passeggiare', cuore: 'Per emozionarsi', festa: 'Barocco e festa', corde: 'Arpa, chitarra, violoncello' };
+const UMORI = { napoli: 'Napoli e Caruso', jazz: 'Canzoni americane', blues: 'Blues e spiritual', parigi: 'Parigi', strum: 'Solo strumentali', calma: 'Per passeggiare', cuore: 'Per emozionarsi', festa: 'Barocco e festa', corde: 'Arpa, chitarra, violoncello' };
