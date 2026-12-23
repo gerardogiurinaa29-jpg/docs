@@ -15,6 +15,15 @@ const SUONO = (() => {
   return S;
 })();
 
+// il foglio della musica, lo stesso nella versione leggera e in 3D
+const MUSICA = { monta() {
+  const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; }, lista = $('#mLista'), fonti = $('#mFonti'); lista.replaceChildren(); fonti.replaceChildren();
+  for (const u in UMORI) { lista.append(el('h3', '', UMORI[u])); MUSICHE.forEach((m, i) => { if (m[4] !== u) return; const b = el('button', 'brano'), d = el('div'); d.append(m[1], el('span', '', `${m[2]}, ${m[3]}`)); b.append(d); b.dataset.n = i; b.onclick = () => SUONO.suona(i); lista.append(b); }); }
+  MUSICHE.forEach(m => { if (!m[5]) return; const a = el('a', '', `${m[1]}, ${m[3]}`), li = el('li'); a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(m[5].replace(/ /g, '_')); a.target = '_blank'; a.rel = 'noopener'; li.append(a); fonti.append(li); });
+  SUONO.suCambio = () => { const m = MUSICHE[SUONO.i], s = SUONO.acceso; $('#mOra').textContent = s ? `In ascolto: ${m[1]}, ${m[2]}` : `Scegli un brano: sono ${MUSICHE.length}.`; $('#mPlay').textContent = s ? 'Ferma' : 'Suona'; $('#bMus').classList.toggle('suona', s); document.querySelectorAll('.brano').forEach(b => b.classList.toggle('on', s && +b.dataset.n === SUONO.i)); }; SUONO.suCambio();
+  $('#mPlay').onclick = SUONO.alterna; $('#mDopo').onclick = () => SUONO.suona(SUONO.i + 1); $('#mVolBox').hidden = !SUONO.regolabile; $('#mVol').oninput = e => SUONO.volume(e.target.value / 100);
+} };
+
 const FILM = (() => {
   const F = { attivo: false }, lento = matchMedia('(prefers-reduced-motion:reduce)').matches; let S = [], n = 0, fine = null, giro = false, vs, cor = 0, k = 0, t0 = 0, dur = 0, usato = 0, pausa = false, frasi = [], fr = -1, raf = 0, seq = [], tocca = 0;
   const CARTE = { amici: ['Invita un amico', 'e guadagni Piero'], artisti: ['Ti presento un artista', 'scelto sui tuoi gusti'], certificato: ['Certificato di autenticità', 'firma dell’artista e blockchain'], forziere: ['Hai trovato un tesoro', 'i Piero si vincono giocando'], prima: ['La tua prima opera, € 500', '€ 300 in euro e 200 in Piero'], recensione: ['★★★★★', 'il tuo giudizio conta'], inviti: ['Sei invitato', 'inaugurazione, da tutto il mondo'], invito: ['Nuovo invito', 'la mostra apre stasera'], libri: ['Cataloghi ed e-book', 'anche con i Piero'], eredita: ['Consulenza esperta', 'per la tua collezione'], galleria: ['La tua galleria', 'aperta 24 ore su 24'] };

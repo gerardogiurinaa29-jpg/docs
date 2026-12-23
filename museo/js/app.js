@@ -219,8 +219,7 @@ const avvia = async () => {
   const nomi = q => { $('#nomi').replaceChildren(); [...ARTISTI].filter(a => a.n.toLowerCase().includes(q)).sort((a, b) => a.n.localeCompare(b.n, 'it')).forEach(a => voce('#nomi', a.n, a.o[0][0], () => artista(a))); }; $('#cerca').oninput = e => nomi(e.target.value.trim().toLowerCase());
   for (let i = 1; i < 6; i++) { const b = el('button', '', '★'); b.type = 'button'; b.setAttribute('aria-label', i + ' su 5'); b.onclick = () => segnaVoto(i); $('#rStelle').append(b); }
   // musica
-  for (const u in UMORI) { $('#mLista').append(el('h3', '', UMORI[u])); MUSICHE.forEach((m, i) => { if (m[4] !== u) return; const b = el('button', 'brano'), d = el('div'); d.append(m[1], el('span', '', `${m[2]}, ${m[3]}`)); b.append(d); b.dataset.n = i; b.onclick = () => SUONO.suona(i); $('#mLista').append(b); }); }
-  SUONO.suCambio = () => { const m = MUSICHE[SUONO.i], s = SUONO.acceso; $('#mOra').textContent = s ? `In ascolto: ${m[1]}, ${m[2]}` : 'Scegli un brano: sono 34.'; $('#mPlay').textContent = s ? 'Ferma' : 'Suona'; $('#bMus').classList.toggle('suona', s); document.querySelectorAll('.brano').forEach(b => b.classList.toggle('on', s && +b.dataset.n === SUONO.i)); }; SUONO.suCambio(); $('#mPlay').onclick = SUONO.alterna; $('#mDopo').onclick = () => SUONO.suona(SUONO.i + 1); $('#mVolBox').hidden = !SUONO.regolabile; $('#mVol').oninput = e => SUONO.volume(e.target.value / 100); $('#bMus').onclick = () => apri('#musica');
+  MUSICA.monta(); $('#bMus').onclick = () => apri('#musica');
   // il tuo avatar
   $('#vOcchi').onclick = e => { terza = !terza; e.target.textContent = terza ? 'Guarda con i tuoi occhi' : 'Guarda il tuo avatar'; chiudi(); };
   segnaPiero(); $('#bPiero').onclick = () => GIOCO.apri(); $('#bCaccia').onclick = cacciaMonete; $('#bConto').onclick = () => azione('conto'); $('#cPrezzo').oninput = $('#cQuota').oninput = conto; $('#aNuova').onclick = asta;
