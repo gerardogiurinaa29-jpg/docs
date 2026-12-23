@@ -70,7 +70,7 @@ const INCONTRI = (() => {
     if (v.si !== o.si) { o.si = v.si; const t = SALUTI[v.s]; if (t) { o.detto = 5; o.el.firstChild.textContent = t; if (!vedo(o)) H.suggerisci(`${o.n}: ${t}`); } }
     if (nuovo && nodo) H.suggerisci(o.n + ' è in città con te'); if (nuovo || salto) aggiorna();
   };
-  const togli = id => { const o = persone.get(id); if (o) { o.el.remove(); persone.delete(id); } return o; }, partenza = id => { const o = togli(id); if (o) { H.suggerisci(o.n + ' ha lasciato l’incontro'); aggiorna(); } };
+  const togli = id => { const o = persone.get(id); if (o) { o.el.remove(); persone.delete(id); if (window.THREE) CORPO.viaOspite(o); } return o; }, partenza = id => { const o = togli(id); if (o) { H.suggerisci(o.n + ' ha lasciato l’incontro'); aggiorna(); } };
   const mia = () => MUSEO.dentro ? 'm' : MONDO.interno ? 's:' + (STANZE.qui ? STANZE.qui.id : '') : 'c', vedo = o => o.z === mia();
   // dove disegnarli: si scivola verso l'ultima posizione ricevuta
   I.anima = dt => {

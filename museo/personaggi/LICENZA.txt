@@ -1,0 +1,6 @@
+Personaggi della Città di I-Piero.
+Corpi e scheletri derivati da Microsoft Rocketbox Avatar Library
+(https://github.com/microsoft/Microsoft-Rocketbox), licenza MIT,
+Copyright (c) Microsoft Corporation. Abiti, volti, colori e accessori
+sono stati rielaborati per questo progetto.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction; the above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
