@@ -14,6 +14,9 @@ const IDEE = (() => {
   const pulito = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n), leggi = s => [...new Set(String(s || '').split('.'))].map(trova).filter(Boolean).slice(0, MAX);
   const foglio = (id, html, largo = true) => { const s = el('section', 'foglio' + (largo ? ' largo' : '')); s.id = id; s.hidden = true; s.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button>' + html; document.body.append(s); return q => s.querySelector(q); };
   const wa = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+  // Sul telefono si apre il foglio di condivisione, così si sceglie fra WhatsApp e WhatsApp Business; da computer si apre WhatsApp Web.
+  I.manda = async t => { const vai = () => { if (!open(wa(t), '_blank')) location.href = wa(t); }; if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return vai(); try { await navigator.share({ text: t }); } catch (e) { if (e.name !== 'AbortError') location.href = wa(t); } };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me/?text="]'); if (!a) return; e.preventDefault(); I.manda(new URL(a.href).searchParams.get('text')); });
   const copia = async (b, t) => { const prima = b.dataset.t = b.dataset.t || b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Link copiato'; } catch (e) { prompt('Copia il link', t); } setTimeout(() => b.textContent = prima, 2200); };
   const miniatura = (o, f, sotto, hd) => { const b = el('button', 'mini'), m = el('img'); m.src = hd ? o.hd : o.img; m.alt = ''; m.loading = 'lazy'; b.append(m, el('b', '', o.t), el('span', '', sotto || o.a.n)); b.onclick = f; return b; };
   const scheda = o => { H.artista(o.a, o.n); const c = $('#oTre').children[o.n]; if (o.n && c) c.click(); };
@@ -91,7 +94,7 @@ const IDEE = (() => {
   };
 
   // ---------- pulsanti nella scheda dell'opera: seguono l'opera mostrata in grande ----------
-  const inScheda = () => { const m = /opere\/(.+)\.jpg$/.exec($('#oGrande').getAttribute('src') || ''); return m && trova(m[1]); }, az = $('#artista .info > .az');
+  const inScheda = () => { const m = /([^/]+)\.jpg$/.exec($('#oGrande').getAttribute('src') || ''); return m && trova(m[1]); }, az = $('#artista .info > .az');
   const bCol = el('button', 'sec', 'Nella mia collezione'), aMan = el('a', 'sec', 'Manda su WhatsApp'); aMan.target = '_blank'; aMan.rel = 'noopener'; bCol.onclick = () => { const o = inScheda(); if (o) cambia(o.k); }; az.append(bCol, aMan);
   new MutationObserver(() => { const o = inScheda(); if (!o) return; aMan.href = wa(`Guarda quest’opera: ${o.t}, di ${o.a.n}\n${DOCS}opera/${o.k}/`); etichette(); }).observe($('#oGrande'), { attributes: true, attributeFilter: ['src'] });
 

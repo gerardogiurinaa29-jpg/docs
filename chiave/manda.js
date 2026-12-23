@@ -9,7 +9,8 @@
   const elenca = () => { const q = piano($('#nome').value.trim()), l = ARTISTI_CHIAVI.filter(a => piano(a.n).includes(q)); $('#nomi').replaceChildren(...l.map(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.n; b.onclick = () => scegli(a); return b; })); $('#nomi').hidden = !l.length; $('#nessuno').hidden = !!l.length; };
   $('#nome').oninput = () => { io = null; $('#passo').hidden = true; elenca(); }; $('#nome').onfocus = () => { if (!io) elenca(); else $('#nome').select(); };
   $('#per').oninput = aggiorna; $('#testo').oninput = () => scritto = true;
-  $('#manda').onclick = () => open('https://wa.me/?text=' + encodeURIComponent($('#testo').value.trim() + '\n' + link()), '_blank', 'noopener');
+  // sul telefono il foglio di condivisione lascia scegliere fra WhatsApp e WhatsApp Business
+  $('#manda').onclick = async () => { const t = $('#testo').value.trim() + '\n' + link(), u = 'https://wa.me/?text=' + encodeURIComponent(t); if (!navigator.share || !matchMedia('(pointer:coarse)').matches) return void open(u, '_blank', 'noopener'); try { await navigator.share({ text: t }); } catch (e) { if (e.name !== 'AbortError') location.href = u; } };
   $('#copia').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(link()); } catch (e) { ok = false; } $('#copia').textContent = ok ? 'Link copiato' : 'Tieni premuto sul link qui sotto'; setTimeout(() => $('#copia').textContent = 'Copia il link', 2600); };
   const h = location.hash.slice(1), a = ARTISTI_CHIAVI.find(a => a.s === h || a.id === h); if (a) scegli(a);
 }
