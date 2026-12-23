@@ -42,11 +42,11 @@ const LEGGERA = (() => {
     // il 3D, solo a richiesta
     const tre = () => {
       attivo = true; segna(true); L.livello = +leggi(KO) > 1 ? 1 : 0; L.ricca = !leggi(KO) && Math.min(screen.width, screen.height) >= 375 && Math.max(screen.width, screen.height) >= 780 && !(navigator.deviceMemory < 4); SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Esplora da solo';
-      B.classList.remove('leggera'); ['pArt', 'pBab', 'p3D', 'pNota'].forEach(i => document.getElementById(i).remove()); $('#eEntra').hidden = false; porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
+      B.classList.remove('leggera'); ['pArt', 'pBab', 'pMus', 'p3D', 'pNota'].forEach(i => document.getElementById(i).remove()); $('#eEntra').hidden = false; porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
     };
     const ko = !!leggi(KO), b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };
     $('#eVisita').textContent = 'Visita la città con Senecio'; $('#eVisita').onclick = visita; $('#eEntra').hidden = true;
-    BABELE.monta({ apri }); b('pBab', 'sec', 'La Babele dell’Arte e l’album', BABELE.apri); b('pArt', 'sec', qui ? 'Le opere di ' + qui.n : 'Guarda le opere dei 92 artisti', qui ? () => artista(qui) : elenco); b('p3D', 'sec', ko ? 'Riprova in 3D' : 'Prova la città in 3D', tre);
+    BABELE.monta({ apri }); b('pBab', 'sec', 'La Babele dell’Arte e l’album', BABELE.apri); b('pArt', 'sec', qui ? 'Le opere di ' + qui.n : 'Guarda le opere dei 92 artisti', qui ? () => artista(qui) : elenco); MUSICA.monta(); b('pMus', 'sec', 'Musica e canzoni d’epoca', () => apri('#musica')); b('p3D', 'sec', ko ? 'Riprova in 3D' : 'Prova la città in 3D', tre);
     const nota = el('p', '', caduta ? 'La città in 3D si è interrotta: è pesante per questo telefono. Con Senecio la visiti in video.' : 'Il 3D è pesante e su alcuni telefoni può chiudersi. Dal PC si vede al meglio.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); porte.append(nota); porte.hidden = false;
     IDEE.monta({ apri, chiudi, artista, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta });
     if (BABELE.arrivo()) return;
