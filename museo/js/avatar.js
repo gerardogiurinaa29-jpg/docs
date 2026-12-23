@@ -35,8 +35,8 @@ const AVATAR = (() => {
     if (poi) b('Continua', poi, 'pr'); else { b(H.tre ? 'Entra in città in 3D' : 'Entra in città', () => { H.chiudi(); H.tre ? H.tre() : H.cammina(); }, 'pr'); if (INCONTRI.acceso) b('Incontra qualcuno', () => INCONTRI.apri(), 'sec'); } };
 
   const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => A.apri();
-  const segna = A.segna = () => { porta.replaceChildren(io ? io.nome + ': cambia avatar' : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
-    const n = INCONTRI.quanti(), b = $('#bAvatar'); b.replaceChildren(...(n ? ['Insieme: ' + n] : io ? [io.nome] : [el('span', 'lungo', 'Registra il tuo avatar'), el('span', 'corto', 'Registrati')])); b.setAttribute('aria-label', n ? `Incontro, ${n} persone` : io ? 'Il tuo avatar, ' + io.nome : 'Registra il tuo avatar'); b.classList.toggle('pr', !io && !n);
+  const segna = A.segna = () => { porta.replaceChildren(io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
+    const n = INCONTRI.quanti(), b = $('#bAvatar'); b.replaceChildren(...(n ? ['Insieme: ' + n] : io ? [el('span', 'lungo', 'Cambia avatar'), el('span', 'corto', 'Avatar')] : [el('span', 'lungo', 'Registra il tuo avatar'), el('span', 'corto', 'Registrati')])); b.setAttribute('aria-label', n ? `Incontro, ${n} persone` : io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); b.classList.toggle('pr', !io && !n);
     $('#avatar h2').textContent = io ? io.nome : 'Il tuo avatar'; $('#vReg').textContent = io ? 'Cambia nome' : `Registra il tuo avatar e ricevi ${DONO} Piero`; };
   A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => INCONTRI.quanti() ? INCONTRI.apri() : io ? h.apri('#avatar') : A.apri(); $('#vReg').onclick = () => A.apri(); } segna(); };
   return A;

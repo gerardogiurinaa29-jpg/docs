@@ -1,10 +1,10 @@
 // Incontrarsi in città: chi apre lo stesso link si vede camminare accanto, da dispositivi diversi.
 // Le posizioni passano da Firebase Realtime Database (regole in strumenti/firebase-regole.json) e spariscono quando si esce.
-// Solo su invito: entra chi ha il link con un codice elencato in «aperti» nel database. Il codice non va mai scritto in questo sito, che è pubblico.
-// Chi non ha aperto un link d'invito non vede nessun pulsante. Per chiudere un invito si cancella il suo codice da «aperti».
+// Solo su invito: entra chi ha il link con il codice scritto nelle regole del database, al posto di CODICE-INVITO. Il codice non va mai scritto in questo sito, che è pubblico.
+// Chi non ha aperto un link d'invito non vede nessun pulsante. Per chiudere un invito si cambia il codice nelle regole.
 // Finché FIREBASE è null gli incontri sono spenti e in città non compare nulla. Per accenderli si incolla qui la configurazione
 // web del progetto: { apiKey: '…', authDomain: '…', databaseURL: 'https://…', projectId: '…', appId: '…' }. Non è un segreto: chi può scrivere lo decidono le regole.
-const FIREBASE = null;
+const FIREBASE = { apiKey: 'AIzaSyCEf4whx3ug4Bj_AqtP2TMss4wWIjnr6NE', authDomain: 'i-piero-incontri.firebaseapp.com', databaseURL: 'https://i-piero-incontri-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'i-piero-incontri', appId: '1:749869166146:web:07a874b2eb18703f4907db' };
 
 const INCONTRI = (() => {
   const DOCS = 'https://gerardogiurinaa29-jpg.github.io/docs/', Q = new URLSearchParams(location.search), CODICE = /^[a-z0-9]{12}$/, MAX = 12, PASSO = 200;

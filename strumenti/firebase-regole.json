@@ -1,23 +1,41 @@
 {
   "rules": {
-    ".read": false,
-    ".write": false,
     "incontri": {
-      "$codice": {
-        ".read": "auth != null && $codice.matches(/^[a-z0-9]{12}$/) && root.child('aperti').child($codice).exists()",
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid && $codice.matches(/^[a-z0-9]{12}$/) && root.child('aperti').child($codice).exists()",
-          ".validate": "newData.hasChildren(['n', 'k', 'p', 'z'])",
-          "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
-          "k": { ".validate": "newData.isString() && newData.val().length <= 30" },
-          "v": { ".validate": "newData.isString() && newData.val().length <= 7" },
-          "p": { ".validate": "newData.isString() && newData.val().length <= 60" },
-          "z": { ".validate": "newData.isString() && newData.val().length <= 40" },
-          "d": { ".validate": "newData.isString() && newData.val().length <= 60" },
-          "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20" },
-          "si": { ".validate": "newData.isNumber()" },
-          "e": { ".validate": "newData.isNumber()" },
-          "$altro": { ".validate": false }
+      "$c": {
+        ".read": "auth!=null&&$c==='CODICE-INVITO'",
+        "$u": {
+          ".write": "auth!=null&&$c==='CODICE-INVITO'&&auth.uid===$u",
+          ".validate": "newData.hasChildren(['n','k','p','z'])",
+          "n": {
+            ".validate": "newData.isString()&&newData.val().length<=20"
+          },
+          "k": {
+            ".validate": "newData.isString()&&newData.val().length<=30"
+          },
+          "v": {
+            ".validate": "newData.isString()&&newData.val().length<=7"
+          },
+          "p": {
+            ".validate": "newData.isString()&&newData.val().length<=60"
+          },
+          "z": {
+            ".validate": "newData.isString()&&newData.val().length<=40"
+          },
+          "d": {
+            ".validate": "newData.isString()&&newData.val().length<=60"
+          },
+          "s": {
+            ".validate": "newData.isNumber()"
+          },
+          "si": {
+            ".validate": "newData.isNumber()"
+          },
+          "e": {
+            ".validate": "newData.isNumber()"
+          },
+          "$x": {
+            ".validate": false
+          }
         }
       }
     }
