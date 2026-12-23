@@ -4,9 +4,9 @@
     ".write": false,
     "incontri": {
       "$codice": {
-        ".read": "auth != null && $codice.matches(/^[a-z0-9]{12}$/)",
+        ".read": "auth != null && $codice.matches(/^[a-z0-9]{12}$/) && root.child('aperti').child($codice).exists()",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && $codice.matches(/^[a-z0-9]{12}$/)",
+          ".write": "auth != null && auth.uid === $uid && $codice.matches(/^[a-z0-9]{12}$/) && root.child('aperti').child($codice).exists()",
           ".validate": "newData.hasChildren(['n', 'k', 'p', 'z'])",
           "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 20" },
           "k": { ".validate": "newData.isString() && newData.val().length <= 30" },

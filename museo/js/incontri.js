@@ -1,5 +1,7 @@
 // Incontrarsi in città: chi apre lo stesso link si vede camminare accanto, da dispositivi diversi.
 // Le posizioni passano da Firebase Realtime Database (regole in strumenti/firebase-regole.json) e spariscono quando si esce.
+// Solo su invito: entra chi ha il link con un codice elencato in «aperti» nel database. Il codice non va mai scritto in questo sito, che è pubblico.
+// Chi non ha aperto un link d'invito non vede nessun pulsante. Per chiudere un invito si cancella il suo codice da «aperti».
 // Finché FIREBASE è null gli incontri sono spenti e in città non compare nulla. Per accenderli si incolla qui la configurazione
 // web del progetto: { apiKey: '…', authDomain: '…', databaseURL: 'https://…', projectId: '…', appId: '…' }. Non è un segreto: chi può scrivere lo decidono le regole.
 const FIREBASE = null;
@@ -10,8 +12,9 @@ const INCONTRI = (() => {
   const I = { acceso: !!FIREBASE, ospiti: [], quanti: () => 0, vicino: () => null, anima: () => { }, monta: () => { }, apri: () => { } }; if (!FIREBASE) return I;
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const num = v => Number.isFinite(+v) ? +v : 0, giro = (a, b, k) => { let d = (b - a) % 6.28318; if (d > Math.PI) d -= 6.28318; if (d < -Math.PI) d += 6.28318; return a + d * k; };
-  let H = null, codice = CODICE.test(Q.get('incontro') || '') ? Q.get('incontro') : null, invitato = !!codice, chiama = AVATAR.pulito(Q.get('da')), nodo = null, stato = '', giri = 0, ultimo = '', orologio = 0;
-  const persone = new Map(), nuovoCodice = () => [...crypto.getRandomValues(new Uint8Array(12))].map(n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+  const CHIAVE_I = 'ipiero-invito', ricorda = v => { try { if (v === undefined) return localStorage.getItem(CHIAVE_I) || ''; v ? localStorage.setItem(CHIAVE_I, v) : localStorage.removeItem(CHIAVE_I); } catch (e) { return ''; } };
+  let H = null, invitato = CODICE.test(Q.get('incontro') || ''), codice = invitato ? Q.get('incontro') : CODICE.test(ricorda()) ? ricorda() : null, chiama = AVATAR.pulito(Q.get('da')), nodo = null, stato = '', giri = 0, ultimo = '', orologio = 0;
+  const persone = new Map(); I.acceso = !!codice;
   I.quanti = () => nodo ? persone.size + 1 : 0;
 
   // ---------- la pagina dell'incontro ----------
@@ -46,18 +49,18 @@ const INCONTRI = (() => {
   let entrando = false; const entra = async () => {
     if (nodo || entrando) return; entrando = true; stato = 'Mi collego'; mostra(); const inv = invitato;
     try {
-      await entro(collega(), 20000); if (!codice) codice = nuovoCodice(); const stanza = db.ref('incontri/' + codice), gia = await entro(stanza.once('value'), 15000); if (gia.numChildren() >= MAX && !gia.hasChild(uid)) throw new Error('pieno');
+      await entro(collega(), 20000); const stanza = db.ref('incontri/' + codice), gia = await entro(stanza.once('value'), 15000); if (gia.numChildren() >= MAX && !gia.hasChild(uid)) throw new Error('pieno');
       if (!document.body.classList.contains('dentro')) H.entra(); if (H.modo() !== 'cammina') await H.piazza(); const n = stanza.child(uid), entrata = Date.now(); giri = entrata % 1e6;
       const presente = () => { ultimo = ''; const u = qui(); ultimo = u.z + u.p + u.d; return n.onDisconnect().remove().then(() => n.set({ ...io0(), ...u, e: firebase.database.ServerValue.TIMESTAMP })); };
-      await entro(presente(), 15000); nodo = n;
+      await entro(presente(), 15000); nodo = n; ricorda(codice);
       const rete = db.ref('.info/connected'); let caduta = false; const suRete = rete.on('value', s => { if (!s.val()) { caduta = true; if (nodo) { stato = 'Connessione persa, riprovo'; aggiorna(); } } else if (caduta && nodo) { caduta = false; stato = ''; presente().catch(() => { }); aggiorna(); } });
       const c = s => s.key !== uid && arrivo(s.key, s.val() || {}); stanza.on('child_added', c); stanza.on('child_changed', c); stanza.on('child_removed', s => s.key !== uid && partenza(s.key));
       staccaRete = () => { rete.off('value', suRete); stanza.off(); }; orologio = setInterval(manda, PASSO); document.addEventListener('visibilitychange', manda); stato = ''; document.body.classList.add('insieme'); if (location.search.includes('incontro=')) history.replaceState(null, '', location.pathname);
       gia.forEach(s => { if (s.key !== uid && !persone.has(s.key)) arrivo(s.key, s.val() || {}); }); const primo = [...persone.values()].filter(o => 'cm'.includes(o.z) || o.z.startsWith('s:')).sort((a, b) => a.e - b.e)[0]; H.chiudi(); if (inv && primo) raggiungi(primo); else if (persone.size) aggiorna(); else I.apri(); aggiorna();
-    } catch (e) { console.error(e); nodo = null; if (db) db.goOffline(); stato = e.message === 'pieno' ? `Questo incontro è pieno: ci sono già ${MAX} persone.` : 'Non riesco a collegarmi. Controlla la connessione e riprova.'; I.apri(); }
+    } catch (e) { console.error(e); nodo = null; if (db) db.goOffline(); const no = /permission.denied/i.test(e.code + ' ' + e.message); if (no) ricorda(''); stato = no ? 'Questo invito non è valido o è stato chiuso.' : e.message === 'pieno' ? `Questo incontro è pieno: ci sono già ${MAX} persone.` : 'Non riesco a collegarmi. Controlla la connessione e riprova.'; I.apri(); }
     entrando = false;
   };
-  const esci = () => { if (!nodo) return; clearInterval(orologio); document.removeEventListener('visibilitychange', manda); staccaRete(); const n = nodo; nodo = null; n.onDisconnect().cancel(); n.remove().catch(() => { }).then(() => { if (!nodo && !entrando) db.goOffline(); }); [...persone.keys()].forEach(k => togli(k)); codice = null; invitato = false; chiama = ''; stato = ''; document.body.classList.remove('insieme'); aggiorna(); };
+  const esci = () => { if (!nodo) return; clearInterval(orologio); document.removeEventListener('visibilitychange', manda); staccaRete(); const n = nodo; nodo = null; n.onDisconnect().cancel(); n.remove().catch(() => { }).then(() => { if (!nodo && !entrando) db.goOffline(); }); [...persone.keys()].forEach(k => togli(k)); invitato = false; chiama = ''; stato = ''; document.body.classList.remove('insieme'); aggiorna(); };
   const aggiorna = () => { I.ospiti = [...persone.values()]; AVATAR.segna(); if (!f.hidden) mostra(); };
 
   // ---------- gli altri ----------
@@ -93,7 +96,7 @@ const INCONTRI = (() => {
 
   // ---------- si aggancia alla città ----------
   let P = null; const porta = el('button', 'sec', 'Incontra qualcuno in città'); porta.id = 'pInc'; porta.onclick = I.apri;
-  I.monta = h => { H = h; $('#pReg').after(porta); if (h.tre) { if (invitato && !h.caduta) I.apri(); return; }
+  I.monta = h => { H = h; if (!codice) return; $('#pReg').after(porta); if (h.tre) { if (invitato && !h.caduta) I.apri(); return; }
     P = new THREE.Vector3(); const L = $('#perTe'), v = el('button', 'voce'); v.append(el('b', '', 'Incontra qualcuno'), el('span', '', 'Manda un link e passeggiate insieme')); v.onclick = I.apri; L.prepend(v); const b = el('button', 'sec', 'Incontra qualcuno'); b.onclick = I.apri; $('#vOcchi').after(b);
     AVATAR.suCambio = () => { if (nodo) nodo.update(io0()).catch(() => { }); }; addEventListener('pagehide', () => { if (nodo) nodo.remove(); }); addEventListener('pageshow', e => { if (e.persisted && nodo) nodo.set({ ...io0(), ...qui(), e: firebase.database.ServerValue.TIMESTAMP }).catch(() => { }); });
     if (I.attesa) { I.attesa = false; entra(); } else if (invitato) I.apri(); };
