@@ -18,8 +18,15 @@ const AVATAR = (() => {
   Object.defineProperty(A, 'nome', { get: () => io ? io.nome : '' }); A.persona = () => Object.assign({ k: PERSONE[2][0], v: '' }, mem(PERSONA));
 
   const f = el('section', 'foglio'); f.id = 'registraF'; f.hidden = true;
-  f.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><form><h2></h2><p class="t"></p><h3>Chi vuoi essere</h3><div class="az volti"></div><label for="reNome">Come si chiama</label><input id="reNome" maxlength="20" autocomplete="off" placeholder="Il tuo nome, o un nome d’arte"><p class="err" role="alert"></p><div class="az"><button class="pr" type="submit"></button></div><p class="nota">Nome e avatar restano su questo dispositivo. Non servono email né password. I Piero sono di prova e non hanno valore.</p></form><div class="fatto" hidden><h2></h2><div class="grande"><strong></strong><span></span></div><div class="az"></div></div>';
+  f.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><form><h2></h2><p class="t"></p><label for="reNome">Il nome del tuo avatar</label><input id="reNome" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Il tuo nome, o un nome d’arte"><p class="err" role="alert"></p><h3>Chi vuoi essere</h3><div class="az volti"></div><div class="az"><button class="pr" type="submit"></button></div><p class="nota">Nome e avatar restano su questo dispositivo. Non servono email né password. I Piero sono di prova e non hanno valore.</p></form><div class="fatto" hidden><h2></h2><div class="grande"><strong></strong><span></span></div><div class="az"></div></div>';
   document.body.append(f); const q = s => f.querySelector(s);
+
+  // Mentre si scrive, la tastiera del telefono copre metà schermo: il foglio si stringe nella parte che resta visibile, con solo nome e pulsante.
+  const campo = q('#reNome'), vv = window.visualViewport;
+  const adatta = () => { const su = matchMedia('(pointer:coarse)').matches && !f.hidden && document.activeElement === campo; f.classList.toggle('scrive', su);
+    f.style.top = su && vv ? vv.offsetTop + 8 + 'px' : ''; f.style.maxHeight = su && vv ? vv.height - 16 + 'px' : ''; if (su) f.scrollTop = 0; };
+  campo.addEventListener('focus', adatta); campo.addEventListener('blur', adatta); if (vv) { vv.addEventListener('resize', adatta); vv.addEventListener('scroll', adatta); }
+  q('[type=submit]').addEventListener('pointerdown', e => e.preventDefault()); q('[type=submit]').addEventListener('mousedown', e => e.preventDefault());
 
   const volti = () => { const G = PERSONAGGI.slice(1).concat([[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
     q('.volti').replaceChildren(...G.flatMap(([t, , L]) => [el('h4', '', t), ...L.map(([k, t]) => { const b = el('button', 'viso'), m = new Image(); b.type = 'button'; m.loading = 'lazy'; m.alt = ''; m.src = VISO(k); b.append(m, el('span', '', t)); b.dataset.k = k; b.setAttribute('aria-pressed', k === scelto); b.onclick = () => { scelto = k; q('.volti').querySelectorAll('.viso').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); }; return b; })])); };
