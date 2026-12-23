@@ -2,15 +2,17 @@
 const GENTE = { io: { visibile: false, x: 0, z: 0, a: 0, fase: 0, passo: 0, incanto: 0 } };
 GENTE.crea = (scene, U) => {
   const V = K.V, V3 = THREE.Vector3, r = K.rng(909), N = CITTA.gente || 420, NF = CITTA.folla || 200, TAU = Math.PI * 2, scegli = a => a[r() * a.length | 0];
-  const BASE = K.BASE, figura = K.figura; // i corpi sono in figure.js
+  const BASE = K.BASE, figura = K.figura; figura(2, .8); // i corpi sono in figure.js
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72 }); mat.onBeforeCompile = s => { s.uniforms.t = U.t;
     s.fragmentShader = 'varying vec4 vFi; varying vec3 vPo;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 { float vd=length(vViewPosition), k=smoothstep(16.,4.,vd); diffuseColor.rgb*=1.25;
  if(k>.01){ if(vFi.x>.5&&vFi.x<1.5){ float a=atan(vPo.x,vPo.z)*.17, q=vFi.y*7.; vec2 u=vec2(a,vPo.y);
   float tr=sin(u.x*2600.+u.y*900.)*sin(u.y*2600.); diffuseColor.rgb*=1.+tr*.09*smoothstep(2.6,1.2,vd);
   if(q<1.) diffuseColor.rgb*=1.+.35*k*smoothstep(.86,.97,sin(u.x*230.)); else if(q<2.) diffuseColor.rgb*=1.-.2*k*(smoothstep(.55,.7,sin(u.x*110.))+smoothstep(.55,.7,sin(u.y*110.))); else if(q<3.) diffuseColor.rgb*=1.+.14*k*sign(sin((u.y+abs(fract(u.x*22.)-.5)*.05)*420.)); }
-  else if(vFi.x>1.5&&vFi.x<2.5){ float po=fract(sin(dot(floor(vPo*900.),vec3(12.9,78.2,37.7)))*43758.5); diffuseColor.rgb*=1.+(po-.5)*.05*smoothstep(4.,1.,vd); } } }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
- roughnessFactor=vFi.x>2.5?.46:vFi.x>1.5?.52:vFi.x>.5?.86:.55;`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  else if(vFi.x>1.5&&vFi.x<2.5){ float po=fract(sin(dot(floor(vPo*900.),vec3(12.9,78.2,37.7)))*43758.5); diffuseColor.rgb*=1.+(po-.5)*.05*smoothstep(4.,1.,vd); float le=step(.7,fract(vFi.y*13.7)); vec3 lc=floor(vPo*330.); float lh=fract(sin(dot(lc,vec3(41.3,17.9,63.1)))*2741.3); diffuseColor.rgb*=1.-le*step(.93,lh)*.2*smoothstep(.055,.03,abs(vPo.x))*step(vPo.y,1.65)*step(1.6,vPo.y)*step(.05,vPo.z)*smoothstep(5.,2.,vd); }
+  else if(vFi.x>2.5){ float ca=atan(vPo.x,vPo.z+.03),s1=sin(ca*150.+sin(vPo.y*70.)*2.4+vPo.y*120.),s2=sin(ca*330.-vPo.y*210.); diffuseColor.rgb*=1.+(s1*.16+s2*.1)*smoothstep(7.,2.,vd); } } }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+ roughnessFactor=vFi.x>2.5?.46:vFi.x>1.5?.52:vFi.x>.5?.86:.55;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { float vd=length(vViewPosition),k=smoothstep(5.,1.5,vd); if(k>.01){ vec3 o=vec3(0.); if(vFi.x>.5&&vFi.x<1.5){ float a=atan(vPo.x,vPo.z)*.17; o=vec3(cos(a*2600.+vPo.y*900.),cos(vPo.y*2600.),0.)*.09*smoothstep(2.6,1.2,vd); } else if(vFi.x>2.5) o=vec3(cos(atan(vPo.x,vPo.z+.03)*150.+sin(vPo.y*70.)*2.4+vPo.y*120.),0.,0.)*.2; else if(vFi.x>1.5){ vec3 q=floor(vPo*700.); o=(fract(sin(vec3(dot(q,vec3(12.9,78.2,37.7)),dot(q,vec3(39.3,11.1,83.1)),dot(q,vec3(73.1,52.2,9.7))))*43758.5)-.5)*.09*smoothstep(3.,1.,vd); } normal=normalize(normal+o*k); } }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
  { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); if(vFi.x>1.5&&vFi.x<2.5) reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.32,.12,.07)*bo; else if(vFi.x>.5&&vFi.x<1.5) reflectedLight.directDiffuse+=diffuseColor.rgb*.16*bo; }`);
     s.vertexShader = `varying vec4 vFi; varying vec3 vPo; uniform float t; attribute float tinta,parte; attribute vec4 st; attribute vec3 cV,cP,cC;
 vec3 gx(vec3 p,vec2 o,float a){ float c=cos(a),s=sin(a); p.yz-=o; p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c); p.yz+=o; return p; }
@@ -20,9 +22,14 @@ vec3 posa(vec3 p,float dir){ float w=st.x,k=st.y,m=st.z,q=st.w; vec3 z=p; if(dir
  else if(parte>.5){ float y=sin(t*.42+q*30.)*mix(.16,.3,m*.8),c=cos(y),s=sin(y); z.xz=vec2(z.x*c+z.z*s,-z.x*s+z.z*c); z=gx(z,vec2(dir>.5?0.:1.5,0.),-m*(.15+.09*sin(t*.31+q*17.))); }
  if(dir<.5){ if(parte<.5&&position.y<.95){ float f=(.95-position.y); z.z+=sin(w*1.)*k*.16*f*sign(position.x+.001)*smoothstep(0.,.08,abs(position.x)); } z.y+=(abs(cos(w))*.03-.018-.055*sin(w)*sin(w))*k; z.x+=sin(t*.7+q*40.)*.014*m*z.y+cos(w)*.012*k; z.z+=z.y*(.035*k-.02*m); z.y+=sin(t*1.5+q*9.)*.004*smoothstep(.9,1.4,z.y); }
  return z; }
-` + s.vertexShader.replace('#include <color_vertex>', 'vColor=color; vFi=vec4(tinta,st.w,parte,0.); vPo=position; if(tinta>2.5) vColor*=cC; else if(tinta>1.5) vColor*=cP; else if(tinta>.5) vColor*=cV;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=posa(normal,1.);').replace('#include <begin_vertex>', 'vec3 transformed=posa(position,0.);'); };
+// ognuno ha il suo viso e la sua corporatura; ogni tanto le palpebre si chiudono
+float ha(float n){ return fract(sin(n*91.7+st.w*437.1)*4375.5)-.5; }
+vec3 forma(vec3 p){ if(parte>.5&&parte<1.5){ if(tinta>3.5){ float f=abs(fract(t*(.2+.08*ha(9.))+st.w*7.)-.5),b=1.-smoothstep(.006,.018,f); p=gx(p,vec2(${K.occhio[0].toFixed(5)},${K.occhio[1].toFixed(5)}),b*.98); }
+ float g=smoothstep(1.62,1.54,p.y),v=smoothstep(.0,.05,p.z); p.x*=1.+ha(1.)*.13+ha(2.)*.26*g*v; p.y+=(p.y-1.62)*(ha(3.)*.13)*step(p.y,1.72); float n=exp(-p.x*p.x*3600.)*smoothstep(1.578,1.594,p.y)*smoothstep(1.655,1.61,p.y)*v; p.z+=n*(ha(4.)*.02); p.y-=n*ha(5.)*.008; p.z+=ha(6.)*.014*g*v*exp(-p.x*p.x*900.); return p; }
+ float b=1.+ha(7.)*.14; p.x*=b; p.z*=b+ha(8.)*.1*smoothstep(1.35,1.1,p.y); return p; }
+` + s.vertexShader.replace('#include <color_vertex>', 'vColor=color; vFi=vec4(tinta>4.5?0.:tinta>3.5?2.:tinta,st.w,parte,0.); vPo=position; if(tinta>4.5) vColor=color; else if(tinta>3.5) vColor*=cP; else if(tinta>2.5) vColor*=cC; else if(tinta>1.5) vColor*=cP; else if(tinta>.5) vColor*=cV;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=posa(normal,1.);').replace('#include <begin_vertex>', 'vec3 transformed=posa(forma(position),0.);'); };
   const VESTI = ['#b98a5a', '#26324a', '#8a2f2c', '#e8dcc4', '#3f5a4c', '#767c84', '#c8553a', '#1f4a63', '#d8a94a', '#5b4468', '#efe9df', '#5a4632', '#a63d5a', '#2f6f6a'], PELLE = ['#f0c6a4', '#e3b089', '#d19a6f', '#a9724b', '#7a4c31', '#f4d3b8'], CAP = ['#2a1b12', '#4a2f1c', '#8a5a2c', '#c79a55', '#16110e', '#a9a5a0', '#6e2f1a'];
-  GENTE.VESTI = VESTI; const qA = K.HD > 1 ? 1.45 : .71, qM = .75, qB = K.HD > 1 ? .5 : .4, gruppi = BASE.map((_, k) => ({ k, p: [] })), F = { d: 4.4 }; let dove = V(0, 0, 0), io = { x: 0, z: 0 };
+  GENTE.VESTI = VESTI; const qA = K.HD > 1 ? 1.9 : 1, qM = .9, qB = K.HD > 1 ? .55 : .48, gruppi = BASE.map((_, k) => ({ k, p: [] })), F = { d: 4.4 }; let dove = V(0, 0, 0), io = { x: 0, z: 0 };
   // ---- dove andare
   const vie = Array.from({ length: 16 }, () => []); MONDO.opere.forEach(o => o.via != null && vie[o.via].push(o)); const gente = [], blocca = CITTA.blocca, libero = (x, z, X, Z, y = 0) => { const L = Math.hypot(X - x, Z - z), n = Math.ceil(L / 1.4); for (let i = 1; i <= n; i++) if (blocca(x + (X - x) * i / n, z + (Z - z) * i / n, .35, y)) return false; return true; };
   const loc = (o, R, x) => [o.d.x * R + o.d.z * x, o.d.z * R - o.d.x * x];

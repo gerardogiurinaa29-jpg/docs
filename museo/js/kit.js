@@ -18,12 +18,19 @@ const BL = 6144; class Pila {
 const mezzo = v => THREE.DataUtils.toHalfFloat(v > 60000 ? 60000 : v), n8 = v => Math.round(v * 127), n16 = v => Math.round(v * 32767);
 // dopo l'invio alla scheda grafica la copia in memoria non serve più
 const libera = function () { this.array = null; };
+// banco di lavoro unico, riusato per ogni riquadro
+let banco = null; const scorta = n => { if (!banco || banco.n < n) { let m = 1024; while (m < n * 1.6) m *= 2; const P = new Float32Array(n * 3); banco = { n, m: m - 1, P, Q: new Int32Array(P.buffer), N: new Int16Array(n * 4), T: new Float32Array(n * 2), C: new Uint16Array(n * 4), ix: new Uint32Array(n), H: new Int32Array(m) }; } return banco; };
+K.finito = () => { banco = null; };
 class Batch {
   constructor(mat, opt = {}) { this.mat = mat; this.opt = opt; this.fino = mat.metalness > .8 && mat.roughness < .2; this.vuota(); }
   vuota() { this.p = new Pila(Float32Array); this.n = this.fino ? new Pila(Int16Array, n16) : new Pila(Int8Array, n8); this.t = new Pila(Float32Array); this.c = new Pila(Uint16Array, mezzo); }
-  rete(quali) { // geometria con tutti i triangoli, o solo quelli elencati
-    const n = quali ? quali.length : this.p.length / 9, g = new THREE.BufferGeometry(); for (const [a, q, d, e, C, norm, w] of [['position', this.p, 3, 3, THREE.BufferAttribute], ['normal', this.n, 3, 4, THREE.BufferAttribute, true, 0], ['uv', this.t, 2, 2, THREE.BufferAttribute], ['color', this.c, 3, 4, THREE.Float16BufferAttribute, false, 15360]]) { const v = new q.T(n * 3 * e); for (let i = 0, o = 0; i < n; i++) { let s = (quali ? quali[i] : i) * 3 * d; for (let k = 0; k < 3; k++) { for (let j = 0; j < d; j++) v[o++] = q.get(s++); if (e > d) v[o++] = w; } } const at = new C(v, e, !!norm); at.onUpload(libera); g.setAttribute(a, at); }
-    return g;
+  rete(quali) { // geometria con tutti i triangoli, o solo quelli elencati; i vertici identici si scrivono una volta sola: metà memoria, stessa forma
+    const n = (quali ? quali.length : this.p.length / 9) * 3, w = this.fino ? 32767 : 127, S = scorta(n), { P, Q, N, T, C, ix, H, m } = S; let k = 0; H.fill(-1, 0, m + 1);
+    for (let i = 0; i < n; i++) { const v = quali ? quali[i / 3 | 0] * 3 + i % 3 : i, a = k * 3, b = k * 4, c = k * 2; for (let j = 0; j < 3; j++) { P[a + j] = this.p.get(v * 3 + j); N[b + j] = this.n.get(v * 3 + j); C[b + j] = this.c.get(v * 3 + j); } T[c] = this.t.get(v * 2); T[c + 1] = this.t.get(v * 2 + 1);
+      let h = Math.imul(Q[a], 73856093) ^ Math.imul(Q[a + 1], 19349663) ^ Math.imul(Q[a + 2], 83492791) ^ Math.imul(N[b] + N[b + 1] * 257 + N[b + 2] * 65537, 2654435761) ^ C[b] * 31; h = (h ^ h >>> 15) & m;
+      for (;;) { const o = H[h]; if (o < 0) { H[h] = k; ix[i] = k++; break; } const d = o * 3, e = o * 4, f = o * 2; if (P[d] === P[a] && P[d + 1] === P[a + 1] && P[d + 2] === P[a + 2] && T[f] === T[c] && T[f + 1] === T[c + 1] && N[e] === N[b] && N[e + 1] === N[b + 1] && N[e + 2] === N[b + 2] && C[e] === C[b] && C[e + 1] === C[b + 1] && C[e + 2] === C[b + 2]) { ix[i] = o; break; } h = h + 1 & m; } }
+    for (let i = 0; i < k; i++) { N[i * 4 + 3] = 0; C[i * 4 + 3] = 15360; } const g = new THREE.BufferGeometry(), A = (nome, a) => { a.onUpload(libera); nome ? g.setAttribute(nome, a) : g.setIndex(a); };
+    A('position', new THREE.BufferAttribute(P.slice(0, k * 3), 3)); A('normal', new THREE.BufferAttribute(w > 127 ? Int16Array.from(N.subarray(0, k * 4)) : Int8Array.from(N.subarray(0, k * 4)), 4, true)); A('uv', new THREE.BufferAttribute(T.slice(0, k * 2), 2)); A('color', new THREE.Float16BufferAttribute(C.slice(0, k * 4), 4)); A('', new THREE.BufferAttribute(k > 65535 ? ix.slice(0, n) : Uint16Array.from(ix.subarray(0, n)), 1)); return g;
   }
   tri(a, b, c, ua, ub, uc, col, out) {
     const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
@@ -62,8 +69,8 @@ class Batch {
 K.Batch = Batch;
 
 // superficie da funzione (u,v) -> [x,y,z]
-K.surf = (fn, nu, nv) => {
-  if (K.leggero) { if (nu > 16) nu = Math.ceil(nu * .55); if (nv > 10) nv = Math.ceil(nv * .6); }
+K.surf = (fn, nu, nv) => { if (K.leggero) { if (nu > 16) nu = Math.ceil(nu * .55); if (nv > 10) nv = Math.ceil(nv * .6); } return K.surf0(fn, nu, nv); };
+K.surf0 = (fn, nu, nv) => {
   const p = [], t = [], ix = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...fn(i / nu, j / nv)); t.push(i / nu, j / nv); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, d, a, d, c); }

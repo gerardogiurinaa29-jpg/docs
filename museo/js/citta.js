@@ -59,7 +59,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
       pan: (b, x, y, z, w, h, uv, ry = 0, c = '#fff', rx = 0) => { const g = new THREE.PlaneGeometry(w, h), a = g.attributes.uv; for (let i = 0; i < 4; i++) a.setXY(i, K.lerp(uv[0], uv[2], a.getX(i)), K.lerp(uv[1], uv[3], a.getY(i))); add(b, g, TR(x, y, z, rx, ry), c); },
       quadro: (x, y, z, w, h, i, ry = 0, rx = 0, f = .35) => { // quadro incorniciato d'oro, visibile dai due lati
         const l = new M4().multiplyMatrices(L, TR(x, y, z, rx, ry)), k = kit(l); k.box('oro', 0, h / 2 + f / 2, 0, w + 2 * f, f, f); k.box('oro', 0, -h / 2 - f / 2, 0, w + 2 * f, f, f); k.box('oro', w / 2 + f / 2, 0, 0, f, h, f); k.box('oro', -w / 2 - f / 2, 0, 0, f, h, f); k.pan('arte', 0, 0, .06, w, h, uvArt(i)); k.pan('arte', 0, 0, -.06, w, h, uvArt((i + 3) % 16), Math.PI); },
-      colonna: (x, z, h, r, c = '#f3ecdf', y = 0) => { o.box('pietra', x, y + r * .3, z, r * 3, r * .6, r * 3, c); add('pietra', lathe([[r * 1.35, 0], [r * 1.4, r * .4], [r * 1.05, r * .8], [r, r], [r * 1.02, h * .4], [r * .86, h - r * 1.6], [r * 1.05, h - r * 1.4], [r * 1.4, h - r * .7], [r * 1.4, h - r * .5]], 16), TR(x, y + r * .5, z), c); o.box('pietra', x, y + h, z, r * 3, r * .8, r * 3, c); },
+      colonna: (x, z, h, r, c = '#f3ecdf', y = 0) => { o.box('pietra', x, y + r * .3, z, r * 3, r * .6, r * 3, c); add('pietra', lathe([[r * 1.35, 0], [r * 1.4, r * .4], [r * 1.05, r * .8], [r, r], [r * 1.02, h * .4], [r * .86, h - r * 1.6], [r * 1.05, h - r * 1.4], [r * 1.4, h - r * .7], [r * 1.4, h - r * .5]], 16), TR(x, y + r * .5, z), c); o.box('pietra', x, y + h, z, r * 2.8, r * .8, r * 2.8, c); K.finestre.colonna(L, x, y, z, h, r, c); },
       ostacolo: (x, z, r) => { const p = V(x, 0, z).applyMatrix4(L); CITTA.cerchi.push([p.x, p.z, r]); }
     }; return o;
   };
@@ -96,6 +96,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, '#efe3cc', out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, '#efe3cc', out); }
+    K.finestre.edificio(p, y0, base, H, opt.piatto, g, base && opt.apri);
     if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, '#e2d3b6', up); CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H + .45; }
     let [a, b, d, f] = g.map(v => at(v, H + .45)); if (a.distanceTo(b) < b.distanceTo(d)) [a, b, d, f] = [b, d, f, a];
     const m0 = f.clone().add(a).multiplyScalar(.5), m1 = b.clone().add(d).multiplyScalar(.5), sh = f.distanceTo(a) / 2, ax2 = m1.clone().sub(m0), l = ax2.length(), k = Math.min(sh * .9, l * .46), h = sh * .62; ax2.normalize(); const r0 = m0.clone().addScaledVector(ax2, k).setY(H + .45 + h), r1 = m1.clone().addScaledVector(ax2, -k).setY(H + .45 + h), s = 4, sl = Math.hypot(sh, h) / s, w = '#fff', cw = col(w);
@@ -119,7 +120,8 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const g = new THREE.ExtrudeGeometry(sh, { depth: .8, bevelEnabled: false, curveSegments: 10 }); k.add('pietra', g, TR(0, 0, rF - .4), '#f1e5cd', .15);
     for (let j = 0; j <= na; j++) k.box('pietra', -w / 2 + aw * j + (j === 0 ? .3 : j === na ? -.3 : 0), 3.5, rF - .5, .55, 7, .35, '#e6d6b8');
     k.box('pietra', 0, 7.2, rF + 2, w + .8, .5, 5.4, '#eadcc0'); for (const e of [-1, 1]) k.box('pietra', e * (w / 2 - .4), 3.5, rF + 2, .8, 7, 4.6, '#eadcc0');
-    LOGGE.push([am, w, rF]); for (let x = -w / 2 + .3; x < w / 2; x += .75) k.cyl('pietra', x, 7.95, rF - .4, .13, .1, 1, '#f5ecd9', 6); k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
+    LOGGE.push([am, w, rF]); for (let x = -w / 2 + .3; x < w / 2; x += .42) k.add('pietra', lathe([[.12, 0], [.12, .08], [.07, .12], [.06, .2], [.12, .38], [.12, .5], [.06, .72], [.07, .8], [.12, .86], [.12, .95]], 9), TR(x, 7.47, rF - .4), '#f5ecd9');
+    for (let j = 0; j < na; j++) { const X = -w / 2 + aw * (j + .5), hw = aw * .36; for (const zz of [rF - .42, rF + .42]) k.add('pietra', new THREE.TorusGeometry(hw + .16, .1, 6, 26, Math.PI), TR(X, 4, zz), '#fbf4e4'); k.box('pietra', X, 4 + hw + .16, rF - .42, .42, .6, .34, '#fbf4e4'); for (const e of [-1, 1]) { k.box('pietra', X + e * (hw + .16), 3.95, rF, .42, .2, 1.06, '#fbf4e4'); k.box('pietra', X + e * (hw + .16), .25, rF, .44, .5, 1.08, '#e2d3b6'); } } for (let x = -w / 2 + .2; x < w / 2; x += .4) k.box('pietra', x, 6.86, rF - .56, .2, .22, .3, '#f5ecd9'); k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
     k.box('insegna', 0, 6.55, rF - .45, 0, 0, 0); k.pan('insegna', 0, 6.35, rF - .72, Math.min(w - 1, 12), .95 * Math.min(w - 1, 12) / 7.6, sign(PALAZZI[i]), Math.PI);
     const loc = (x, z) => V(0, 0, 0).addScaledVector(s, x).addScaledVector(d, z), w2 = 2 * 84 * Math.sin(Math.PI / 16) - 9.6;
     edificio([loc(-w / 2, rF + 4.5), loc(w / 2, rF + 4.5), loc(w2 / 2, 84), loc(-w2 / 2, 84)], 3, pick(['#f0d7a8', '#e8bd93', '#efe0c0', '#e3a988', '#ecd2b0']), { base: 7.4 });
@@ -241,7 +243,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
   LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
   GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); acqua.push(...extra.acqua);
-  { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); K.finestre.crea(scene); K.dettaglia(mat); }
+  { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); K.dettaglia(mat); }
   MONDO.vie({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R });
 
   // ---------- la Porta d'Oro ----------
@@ -270,7 +272,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   cip.push(...extra.cip); pin.push(...extra.pin); const cg = foglia(1, 1, 4), cy = cg.attributes.position; for (let i = 0; i < cy.count; i++) { const y = cy.getY(i), f = Math.pow(Math.max(0, 1 - (y + 1) / 2.25), .6) * 1.2; cy.setXYZ(i, cy.getX(i) * f, y * 6 + 6.4, cy.getZ(i) * f); } sfuma(cg);
   inst(cg, fm, cip.map(p => { const s = .7 + R() * .6; return TR(p[0], 0, p[1], 0, R() * 6, 0, 1.25 * s, s, 1.25 * s); }), cip.map(() => pick(['#40582f', '#4b6334', '#37502c'])));
   const chi = [], chc = []; pin.forEach(p => { const s = .8 + R() * .5; for (let j = 0; j < 4; j++) { chi.push(TR(p[0] + (R() - .5) * 4.4 * s, (7.2 + R() * 1.3) * s, p[1] + (R() - .5) * 4.4 * s, 0, R() * 6, 0, 2.45 * s, 1.3 * s, 2.45 * s)); chc.push(pick(['#5d7a3a', '#6b8540', '#4f6d36'])); } p.s = s; }); inst(foglia(1, 1, 9), fm, chi, chc); inst(new THREE.CylinderGeometry(.18, .34, 7.4, 7), tm, pin.map(p => TR(p[0], 3.6 * p.s, p[1], 0, 0, 0, 1, p.s, 1)));
-  for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 61; r < (i ? 142 : 186); r += 18) for (const s of [-1, 1]) { const p = d.clone().multiplyScalar(r).addScaledVector(n, s * 4.4); if (!soglia(p)) aiu.push(p); } } inst(lathe([[.4, 0], [.62, .9], [.7, 1], [.55, 1]], 14), new THREE.MeshStandardMaterial({ color: '#b9653f', roughness: .9 }), aiu.map(p => TR(p.x, 0, p.z))); inst(foglia(.95, 1, 21), fm, aiu.map(p => TR(p.x, 2.35, p.z, 0, R() * 6)), aiu.map(() => pick(['#4f7a35', '#5d8a3c']))); const ar = []; aiu.forEach(p => { for (let j = 0; j < 7; j++) { const a = R() * TAU, y = R() * 1.4 - .6; ar.push(TR(p.x + Math.cos(a) * .9, 2.35 + y, p.z + Math.sin(a) * .9)); } CITTA.cerchi.push([p.x, p.z, .6]); }); inst(new THREE.SphereGeometry(.13, 6, 4), new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), ar);
+  for (let i = 0; i < 16; i++) { const d = dir(ang(i)), n = V(d.z, 0, -d.x); for (let r = 61; r < (i ? 142 : 186); r += 18) for (const s of [-1, 1]) { const p = d.clone().multiplyScalar(r).addScaledVector(n, s * 4.4); if (!soglia(p)) aiu.push(p); } } inst(lathe([[.4, 0], [.62, .9], [.7, 1], [.55, 1]], 14), new THREE.MeshStandardMaterial({ color: '#b9653f', roughness: .9 }), aiu.map(p => TR(p.x, 0, p.z))); inst(foglia(.95, 1, 21), fm, aiu.map(p => TR(p.x, 2.35, p.z, 0, R() * 6)), aiu.map(() => pick(['#4f7a35', '#5d8a3c']))); const ar = []; aiu.forEach(p => { for (let j = 0; j < 7; j++) { const a = R() * TAU, y = R() * 1.4 - .6; ar.push(TR(p.x + Math.cos(a) * .9, 2.35 + y, p.z + Math.sin(a) * .9)); } CITTA.cerchi.push([p.x, p.z, .6]); }); inst(new THREE.SphereGeometry(.13, 14, 10), new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), ar);
   { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(3.2, 3, .2, 9); sh.lineTo(0, 0); const vs = [], hs = []; for (let i = 0; i < 26; i++) { const a = R() * TAU, r = 340 + R() * 420; const g = R() * 6, s = .9 + R() * .6, x = Math.sin(a) * r, z = Math.cos(a) * r; if (PONTI.sgombro(x, z, 14) || INSTALLA.lista.some(o => Math.hypot(o.c.x - x, o.c.z - z) < o.raggio + 12)) continue; vs.push(TR(x, -5.6, z, 0, g, .06, s)); hs.push(vs[vs.length - 1].clone()); } inst(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#fff7e8', side: THREE.DoubleSide }), vs); inst(new THREE.SphereGeometry(1, 12, 8).scale(2.8, .8, .9), new THREE.MeshStandardMaterial({ color: '#6b3a22' }), hs); }
 
   NATURA.crea({ scene, U, TR, col, inst, LL, verdi: { chi, chc, aiu, cip } });
@@ -278,7 +280,8 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
   await progress(88, 'Faccio entrare gli abitanti');
   for (const k in mat) if (k !== 'arte' && k !== 'insegna' && k !== 'riviste') K.spedisci(renderer, mat[k]);
-  { const G = new THREE.Group(); G.matrixAutoUpdate = false; scene.add(G); CITTA.tasselli = []; for (const k in B) B[k].griglia(G, 130, CITTA.tasselli, k); }
+  K.finestre.crea(scene);
+  { const G = new THREE.Group(); G.matrixAutoUpdate = false; scene.add(G); CITTA.tasselli = []; for (const k in B) B[k].griglia(G, 130, CITTA.tasselli, k); K.finito(); }
   MUSEO.crea({ kit, TR, B, mat, scene, surf, lathe, uvArt, U }); signTex.needsUpdate = true; CITTA.segniUsati = () => sn;
   CITTA.insegna = (t, fg, bg) => sign(t, fg, bg); CITTA.kit = kit; CITTA.TR = TR; CITTA.B = B;
 
