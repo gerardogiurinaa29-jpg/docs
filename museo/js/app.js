@@ -68,7 +68,7 @@ const entraMondo = () => { if (modo === 'mondo') return; chiudi(); velo(() => { 
 
 // ---------- pannelli ----------
 const chiudi = () => { if (!FILM.attivo) SUONO.zitto(); $('#svV').pause(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); clearInterval(astaT); }; let scelto = null, astaT;
-const apri = f => { chiudi(); $(f).hidden = false; $(f).scrollTop = 0; };
+const apri = f => { chiudi(); $('#sugg').hidden = true; $(f).hidden = false; $(f).scrollTop = 0; };
 const scheda = l => { if (l.scheda) return l.scheda(); scelto = l; $('#fChi').textContent = l.chi || 'Città sorella, nome di prova'; $('#fNome').textContent = l.nome; $('#fTxt').textContent = l.txt; $('#fAtelier').hidden = !l.mest; apri('#foglio'); };
 const vaiLuogo = l => { volaA(l); scheda(l); if (l.id) try { history.replaceState(null, '', '#' + l.id); } catch (e) { } };
 let sTimer; const suggerisci = t => { const s = $('#sugg'); s.textContent = t; s.hidden = false; clearTimeout(sTimer); sTimer = setTimeout(() => s.hidden = true, 5200); };
