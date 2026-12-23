@@ -1,10 +1,18 @@
 // Materiali fotografati: intonaco, travertino, marmo, sampietrini, lastre, coppi, erba e corteccia veri, in pubblico dominio (CC0: ambientCG e Poly Haven).
 const MATERIA = { t: {} };
 {
-MATERIA.carica = async HD => { const su = HD ? '' : '-t', v = window.V_FILE || '', nomi = ['intonaco', 'travertino', 'marmo', 'sampietrini', 'lastre', 'coppi', 'erba', 'corteccia'];
-  const una = (n, col) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); if (col) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = K.AN || 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(n)); im.src = 'materia/' + n + su + '.jpg' + v; });
+// Testure compresse per i telefoni (ASTC): restano compresse anche nella memoria grafica, quindi occupano da quattro a otto volte meno di una foto.
+MATERIA.V = '?m=2';
+MATERIA.sa = renderer => { K.ASTC = !!(renderer.capabilities.isWebGL2 && window.DecompressionStream && renderer.extensions.has('WEBGL_compressed_texture_astc')); return K.ASTC; };
+MATERIA.astc = async (url, srgb) => { const r = await fetch(url + MATERIA.V); if (!r.ok) throw new Error(url); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [w, h, q, n] = new Uint32Array(b, 0, 4), mm = []; let da = 16;
+  for (let i = 0; i < n; i++) { const x = Math.max(1, w >> i), y = Math.max(1, h >> i), l = Math.ceil(x / q) * Math.ceil(y / q) * 16; mm.push({ data: new Uint8Array(b, da, l), width: x, height: y }); da += l; }
+  const t = new THREE.CompressedTexture(mm, w, h, q === 6 ? THREE.RGBA_ASTC_6x6_Format : THREE.RGBA_ASTC_8x8_Format); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = K.AN || 4; t.needsUpdate = true;
+  // caricata sulla scheda grafica, la copia in memoria non serve più
+  t.onUpdate = () => { for (const m of t.mipmaps) m.data = null; t.onUpdate = null; }; return t; };
+MATERIA.carica = async HD => { const su = HD ? '' : '-t', v = MATERIA.V, A = !HD && K.ALTO, nomi = ['intonaco', 'travertino', 'marmo', 'sampietrini', 'lastre', 'coppi', 'erba', 'corteccia'];
+  const una = (n, col) => A ? MATERIA.astc('materia/' + n + '.astc', col).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }) : new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); if (col) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = K.AN || 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(n)); im.src = 'materia/' + n + su + '.jpg' + v; });
   const L = await Promise.all(nomi.flatMap(n => [una(n, true), una(n + '-n')])); nomi.forEach((n, i) => { MATERIA.t[n] = [L[i * 2], L[i * 2 + 1]]; });
-  const q = f => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(f)); im.src = 'materia/' + f + v; });
+  const q = f => A ? MATERIA.astc('materia/' + f.split(/-t|\./)[0] + '.astc', true) : new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(f)); im.src = 'materia/' + f + v; });
   const [al, fo, sc, pi] = await Promise.all([q('alberi' + su + '.webp'), q('fogliame' + su + '.webp'), q('scoglio' + su + '.jpg'), fetch('materia/piante.json' + v).then(r => r.json())]); Object.assign(MATERIA, { alberi: al, fogliame: fo, scoglio: sc, piante: pi }); MATERIA.pronta = true; };
 const concatena = (m, nome, f) => { const g = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { g.call(m, s, r); f(s); }; m.customProgramCacheKey = () => k + '|' + nome; return m; };
 const PUNTO = `vec4 gq=vec4(transformed,1.); vec3 gn=objectNormal;
