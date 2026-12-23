@@ -3,12 +3,7 @@
 const UMANI = { tipi: [], pronti: false };
 {
 // tutti = computer; la prima metà basta per il telefono
-UMANI.cast = [
-  ['Male_Adult_03', 'In giacca di tweed'], ['Business_Female_03', 'In tailleur'], ['Male_Adult_08', 'In camicia'], ['Female_Adult_02', 'In gonna di jeans'],
-  ['Male_Adult_04', 'Con la felpa'], ['Female_Party_02', 'Con i ricci'], ['Business_Male_02', 'In abito blu'], ['Female_Adult_06', 'Con il velo'],
-  ['Male_Adult_02', 'Con il maglione'], ['Female_Adult_09', 'In giacca scura'], ['Male_Adult_12', 'In jeans'], ['Female_Adult_11', 'Con gli stivali'],
-  ['Male_Adult_15', 'In abito chiaro'], ['Female_Adult_05', 'In giacca rosa'], ['Male_Adult_07', 'Con la sciarpa'], ['Female_Adult_08', 'In maglietta'],
-  ['Male_Adult_13', 'Con il gilet a rombi'], ['Female_Adult_14', 'Con il cappotto'], ['Business_Male_04', 'Con il panciotto'], ['Female_Adult_13', 'In camicetta']];
+UMANI.cast = PERSONE; // in avatar.js
 UMANI.NT = 9; UMANI.SEN = 'Male_Adult_03';
 const leggi = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array }, o = { h }; for (const k in h.a) { const [t, da, l] = h.a[k]; o[k] = new T[t](b.slice(4 + n + da, 4 + n + da + l * T[t].BYTES_PER_ELEMENT)); } return o; };
 const prendi = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return leggi(await r.arrayBuffer()); };
