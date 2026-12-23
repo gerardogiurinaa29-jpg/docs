@@ -14,11 +14,11 @@ const AVATAR = (() => {
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const pulito = A.pulito = s => String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-  let H = null, io = mem(CHI), scelto = null, dopo = null; if (!io || !pulito(io.nome)) io = null; else io.nome = pulito(io.nome);
+  let H = null, io = mem(CHI), scelto = null, dopo = null, da = ''; if (!io || !pulito(io.nome)) io = null; else io.nome = pulito(io.nome);
   Object.defineProperty(A, 'nome', { get: () => io ? io.nome : '' }); A.persona = () => Object.assign({ k: PERSONE[2][0], v: '' }, mem(PERSONA));
 
   const f = el('section', 'foglio'); f.id = 'registraF'; f.hidden = true;
-  f.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><form><h2></h2><p class="t"></p><label for="reNome">Il nome del tuo avatar</label><input id="reNome" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Il tuo nome, o un nome d’arte"><p class="err" role="alert"></p><h3>Chi vuoi essere</h3><div class="az volti"></div><div class="az"><button class="pr" type="submit"></button></div><p class="nota">Nome e avatar restano su questo dispositivo. Non servono email né password. I Piero sono di prova e non hanno valore.</p></form><div class="fatto" hidden><h2></h2><div class="grande"><strong></strong><span></span></div><div class="az"></div></div>';
+  f.innerHTML = '<div class="testa"><div class="capo"><button class="sec" id="reIndietro" type="button">‹ Indietro</button><button class="x" data-chiudi aria-label="Chiudi">×</button></div></div><form><h2></h2><p class="t"></p><label for="reNome">Il nome del tuo avatar</label><input id="reNome" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Il tuo nome, o un nome d’arte"><p class="err" role="alert"></p><h3>Chi vuoi essere</h3><div class="az volti"></div><div class="az"><button class="pr" type="submit"></button></div><p class="nota">Nome e avatar restano su questo dispositivo. Non servono email né password. I Piero sono di prova e non hanno valore.</p></form><div class="fatto" hidden><h2></h2><div class="grande"><strong></strong><span></span></div><div class="az"></div></div>';
   document.body.append(f); const q = s => f.querySelector(s);
 
   // Mentre si scrive, la tastiera del telefono copre metà schermo: il foglio si stringe nella parte che resta visibile, con solo nome e pulsante.
@@ -31,20 +31,22 @@ const AVATAR = (() => {
   const volti = () => { const G = PERSONAGGI.slice(1).concat([[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
     q('.volti').replaceChildren(...G.flatMap(([t, , L]) => [el('h4', '', t), ...L.map(([k, t]) => { const b = el('button', 'viso'), m = new Image(); b.type = 'button'; m.loading = 'lazy'; m.alt = ''; m.src = VISO(k); b.append(m, el('span', '', t)); b.dataset.k = k; b.setAttribute('aria-pressed', k === scelto); b.onclick = () => { scelto = k; q('.volti').querySelectorAll('.viso').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); }; return b; })])); };
   // poi: che cosa fare appena registrati, per esempio entrare in un incontro
-  A.apri = poi => { dopo = typeof poi === 'function' ? poi : null; scelto = A.persona().k; volti(); q('form').hidden = false; q('.fatto').hidden = true; q('.err').textContent = ''; q('#reNome').value = A.nome;
+  A.apri = poi => { const v = document.querySelector('.foglio:not([hidden])'); if (v !== f) da = v ? v.id : ''; dopo = typeof poi === 'function' ? poi : null; scelto = A.persona().k; volti(); q('form').hidden = false; q('.fatto').hidden = true; q('.err').textContent = ''; q('#reNome').value = A.nome;
     q('h2').textContent = io ? 'Cambia nome o avatar' : 'Registra il tuo avatar'; q('.t').textContent = io ? '' : `Scegli chi essere, dagli un nome e ricevi ${DONO} Piero.`; q('[type=submit]').textContent = io ? 'Salva' : `Registra e ricevi ${DONO} Piero`; H.apri('#registraF'); };
+  // si torna da dove si era venuti, senza cambiare niente
+  const indietro = () => { dopo = null; document.activeElement.blur(); H.chiudi(); if (da === 'avatar') GUARDAROBA.apri(); else if (da === 'incontroF') INCONTRI.apri(); }; q('#reIndietro').onclick = indietro;
   q('form').onsubmit = e => { e.preventDefault(); const nome = pulito(q('#reNome').value); if (nome.length < 2) { q('.err').textContent = 'Scrivi un nome di almeno due lettere.'; return q('#reNome').focus(); }
     const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome }); mem(CHI, io); mem(PERSONA, Object.assign(A.persona(), { k: scelto })); if (H.persona) H.persona(scelto); document.activeElement.blur();
     if (nuovo) { if (H.guadagna) H.guadagna(DONO); else { mem('ipiero-prova', (+mem('ipiero-prova') || 0) + DONO); const g = mem('ipiero-gioco-v1') || {}; g.xp = (+g.xp || 0) + DONO; mem('ipiero-gioco-v1', g); } }
-    segna(); if (A.suCambio) A.suCambio(); const poi = dopo; dopo = null; if (!nuovo) { H.chiudi(); if (poi) poi(); return; }
+    segna(); if (A.suCambio) A.suCambio(); const poi = dopo; dopo = null; if (!nuovo) { if (poi) { H.chiudi(); poi(); } else indietro(); return; }
     q('form').hidden = true; q('.fatto').hidden = false; f.scrollTop = 0; q('.fatto h2').textContent = `Ciao ${nome}, ora sei in città`; q('.fatto strong').textContent = `+${DONO} Piero`; q('.fatto span').textContent = 'Il tuo avatar è registrato. I Piero di prova sono nella tua borsa.';
     const az = q('.fatto .az'); az.replaceChildren(); const b = (t, g, c) => { const x = el('button', c, t); x.onclick = g; az.append(x); };
     if (poi) b('Continua', poi, 'pr'); else { b(H.tre ? 'Entra in città in 3D' : 'Entra in città', () => { H.chiudi(); H.tre ? H.tre() : H.cammina(); }, 'pr'); if (INCONTRI.acceso) b('Incontra qualcuno', () => INCONTRI.apri(), 'sec'); } };
 
   const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => A.apri();
   const segna = A.segna = () => { porta.replaceChildren(io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
-    const n = INCONTRI.quanti(), b = $('#bAvatar'); b.replaceChildren(...(n ? ['Insieme: ' + n] : io ? [el('span', 'lungo', 'Avatar e vestiti'), el('span', 'corto', 'Avatar')] : [el('span', 'lungo', 'Scegli il tuo avatar'), el('span', 'corto', 'Avatar')])); b.setAttribute('aria-label', n ? `Incontro, ${n} persone` : io ? 'Corpo, vestiti e accessori di ' + io.nome : 'Scegli corpo, vestiti e accessori'); b.classList.toggle('pr', !io && !n);
-    $('#avatar h2').textContent = io ? io.nome : 'Il tuo avatar'; io ? $('#vOcchi').before($('#vReg')) : $('#avatar h2').after($('#vReg')); $('#vReg').textContent = io ? 'Cambia nome' : `Registra il tuo avatar e ricevi ${DONO} Piero`; };
-  A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => INCONTRI.quanti() ? INCONTRI.apri() : GUARDAROBA.apri('chi'); $('#vReg').onclick = () => A.apri(); } segna(); };
+    const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Cambia avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
+    $('#avatar h2').textContent = io ? io.nome : 'Il tuo avatar'; io ? $('#vOcchi').before($('#vReg')) : $('#guarda').before($('#vReg')); $('#vReg').textContent = io ? 'Cambia nome' : `Registra il tuo avatar e ricevi ${DONO} Piero`; };
+  A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => GUARDAROBA.apri('chi'); $('#bInsieme').onclick = () => INCONTRI.apri(); $('#vReg').onclick = () => A.apri(); } segna(); };
   return A;
 })();

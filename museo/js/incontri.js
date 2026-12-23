@@ -30,7 +30,7 @@ const INCONTRI = (() => {
   };
   const dove = o => o.z === 'p' ? 'In pausa' : o.z === 'v' ? 'Guarda la città dall’alto' : o.d || 'In città';
   I.apri = () => { mostra(); H.apri('#incontroF'); };
-  q('.av').onclick = () => H.apri('#avatar'); q('.es').onclick = () => { esci(); H.chiudi(); H.suggerisci('Hai lasciato l’incontro'); };
+  q('.av').textContent = 'Cambia avatar'; q('.av').onclick = () => H.tre ? AVATAR.apri() : GUARDAROBA.apri('chi'); q('.es').onclick = () => { esci(); H.chiudi(); H.suggerisci('Hai lasciato l’incontro'); };
   // serve un avatar registrato; dalla versione leggera si passa prima al 3D
   const inizia = I.inizia = () => { if (!AVATAR.nome) return AVATAR.apri(inizia); if (H.tre) { I.attesa = true; H.chiudi(); return H.tre(); } entra(); }; q('.en').onclick = inizia;
 
