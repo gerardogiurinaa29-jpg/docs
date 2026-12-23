@@ -24,6 +24,7 @@ const LEGGERA = (() => {
     // gli artisti e le loro opere
     const grande = (a, i) => { const o = a.o[i], d = $('#oDid'); $('#oGrande').src = OPERA_HD(`${a.id}-${i}`); $('#oGrande').alt = $('#oTit').textContent = o[0]; d.replaceChildren(); [['Tecnica', o[1]], ['Misure', o[2]]].forEach(([t, v]) => v && d.append(el('dt', '', t), el('dd', '', v))); [...$('#oTre').children].forEach((c, j) => c.setAttribute('aria-current', j === i)); };
     const artista = a => {
+      $('#artista [data-chiudi]').onclick = chiudi;
       $('#oNome').textContent = a.n; $('#oBio').textContent = a.b; const t = $('#oTre'); t.replaceChildren(); a.o.forEach((o, i) => { const d = el('div'), m = el('img'); m.src = `opere/${a.id}-${i}.jpg`; m.alt = o[0]; m.loading = 'lazy'; d.append(m, o[0]); d.onclick = () => { grande(a, i); $('#artista .leggi').scrollTop = 0; }; t.append(d); }); grande(a, 0);
       const g = $('#oGuida'); SUONO.zitto(); g.className = 'pr'; g.textContent = 'Ascolta l’audioguida'; g.onclick = () => { if (SUONO.voc.paused) { SUONO.guida(a.id); g.textContent = 'Ferma l’audioguida'; } else { SUONO.zitto(); g.textContent = 'Ascolta l’audioguida'; } }; apri('#artista'); $('#artista .leggi').scrollTop = 0;
     };

@@ -19,7 +19,8 @@ const IDEE = (() => {
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="https://wa.me/?text="]'); if (!a) return; e.preventDefault(); I.manda(new URL(a.href).searchParams.get('text')); });
   const copia = async (b, t) => { const prima = b.dataset.t = b.dataset.t || b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Link copiato'; } catch (e) { prompt('Copia il link', t); } setTimeout(() => b.textContent = prima, 2200); };
   const miniatura = (o, f, sotto, hd) => { const b = el('button', 'mini'), m = el('img'); m.src = hd ? o.hd : o.img; m.alt = ''; m.loading = 'lazy'; b.append(m, el('b', '', o.t), el('span', '', sotto || o.a.n)); b.onclick = f; return b; };
-  const scheda = o => { H.artista(o.a, o.n); const c = $('#oTre').children[o.n]; if (o.n && c) c.click(); };
+  // chiusa la scheda si torna al foglio da cui si è partiti: la mostra ricevuta, l'opera del giorno, il vernissage
+  const scheda = o => { const da = [...document.querySelectorAll('.foglio')].find(f => !f.hidden && f.id !== 'artista'), x = $('#artista [data-chiudi]'); H.artista(o.a, o.n); const c = $('#oTre').children[o.n]; if (o.n && c) c.click(); if (da) x.onclick = () => { SUONO.zitto(); x.onclick = H.chiudi; H.apri('#' + da.id); }; };
 
   // ---------- l'opera del giorno: 276 giorni senza ripetizioni, uguale per tutti (ora italiana) ----------
   const giorno = (d = new Date()) => { const [y, m, g] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).split('-').map(Number); return Date.UTC(y, m - 1, g) / 864e5; };
