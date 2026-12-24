@@ -50,3 +50,5 @@ La lattaia: ricostruzione tridimensionale originale, ispirata ai dipinti La latt
 Non contiene fotografie dei dipinti: vermeer.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La carta geografica è inventata.
 
 fankuan.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Viaggiatori tra monti e torrenti» di Fan Kuan (morto dopo il 1023), 1000 circa, Museo Nazionale del Palazzo, Taipei. Opera di pubblico dominio. La parte del paesaggio alle spalle e ai lati, il sentiero percorribile e i volti dei viaggiatori sono immaginati.
+
+goya.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a tre opere di Francisco Goya (1746-1828): «La famiglia di Carlo IV» (1800-1801) e «La maja vestida» (1800-1807), Museo del Prado, Madrid; «La duchessa d'Alba in bianco» (1795), collezione della Casa d'Alba. Opere di pubblico dominio. Il palazzo che le unisce, i mobili, le tele alle pareti e il paesaggio intorno sono immaginati.
