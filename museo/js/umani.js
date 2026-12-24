@@ -6,6 +6,7 @@ const UMANI = { tipi: [], pronti: false };
 UMANI.cast = PERSONE; // in avatar.js
 UMANI.NT = 9; UMANI.SEN = 'Male_Adult_03';
 const leggi = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array }, o = { h }; for (const k in h.a) { const [t, da, l] = h.a[k]; o[k] = new T[t](b.slice(4 + n + da, 4 + n + da + l * T[t].BYTES_PER_ELEMENT)); } return o; };
+UMANI.leggi = leggi;
 const prendi = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return leggi(await r.arrayBuffer()); };
 const M4 = THREE.Matrix4, V3 = THREE.Vector3, Q4 = THREE.Quaternion, UNO = new V3(1, 1, 1);
 // per ogni fotogramma, le matrici delle 25 ossa: tre righe per osso in una piccola tabella che la scheda grafica legge da sola
@@ -14,7 +15,7 @@ const ossa = (C, A) => { const s = C.h.s, q = A['q' + s], p = A['p' + s], nb = C
   for (const [da, n] of clip) { let giu = 1e9; for (let f = da; f < da + n; f++) { mondo(f); piedi.forEach((b, i) => { giu = Math.min(giu, W[b].elements[13] - base[i]); }); } for (let f = da; f < da + n; f++) { mondo(f); for (let b = 0; b < nb; b++) { const e = T.multiplyMatrices(W[b], I[b]).elements, j = (f * nb + b) * 12; for (let i = 0; i < 3; i++) for (let c = 0; c < 4; c++) d[j + i * 4 + c] = e[c * 4 + i] - (i === 1 && c === 3 ? giu : 0); } } }
   const t = new THREE.DataTexture(d, nb * 3, nf, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
 
-const VERT = `uniform highp sampler2D uOssa; uniform float t; uniform vec3 uK[4]; uniform vec3 uLo,uHi,uCollo;
+const VERT = `uniform highp sampler2D uOssa,uVivi; uniform float t; uniform vec3 uK[4]; uniform vec3 uLo,uHi,uCollo;
 attribute vec4 bi,bw,st; attribute vec3 cV,cP; varying vec3 vTi,vSt; varying float vAlt,vOr;
 mat4 riga(float b,float f){ int x=int(b+.5)*3,y=int(f+.5); return mat4(texelFetch(uOssa,ivec2(x,y),0),texelFetch(uOssa,ivec2(x+1,y),0),texelFetch(uOssa,ivec2(x+2,y),0),vec4(0.,0.,0.,1.)); }
 mat4 quadroF(float f){
@@ -26,6 +27,9 @@ mat4 quadroF(float f){
  return riga(bi.x,f)*bw.x+riga(bi.y,f)*bw.y+riga(bi.z,f)*bw.z+riga(bi.w,f)*bw.w;
 #endif
 }
+// chi è vicino (cP.z = posto + 1) legge le sue ossa, calcolate per lui a ogni fotogramma (vivi.js)
+vec4 vivo(int x){ return texelFetch(uVivi,ivec2(x,int(cP.z+.5)-1),0); }
+mat4 rigaV(float b){ int x=int(b+.5)*3; return mat4(vivo(x),vivo(x+1),vivo(x+2),vec4(0.,0.,0.,1.)); }
 mat4 brano(vec3 k,float x){ x=mod(x,k.y); float a=floor(x);
 #if PESI==1
  return quadroF(k.x+a);
@@ -35,15 +39,34 @@ mat4 brano(vec3 k,float x){ x=mod(x,k.y); float a=floor(x);
 }
 mat4 gOs; float gT;
 vec3 suGiu(vec3 p,float a){ float c=cos(a),s=sin(a); p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c); return p; }
-void muoviOssa(){ float k=clamp(st.y,0.,1.),q=st.w,T=t+q*61.; gT=0.; for(int i=0;i<PESI;i++){ if(bi[i]>4.5&&bi[i]<8.5) gT+=bw[i]; }
+void muoviOssa(){
+ if(cP.z>.5){ gT=0.;
+#if PESI==1
+  gOs=rigaV(bi.x);
+#elif PESI==2
+  gOs=(rigaV(bi.x)*bw.x+rigaV(bi.y)*bw.y)/max(.001,bw.x+bw.y);
+#else
+  gOs=rigaV(bi.x)*bw.x+rigaV(bi.y)*bw.y+rigaV(bi.z)*bw.z+rigaV(bi.w)*bw.w;
+#endif
+  return; }
+ float k=clamp(st.y,0.,1.),q=st.w,T=t+q*61.; gT=0.; for(int i=0;i<PESI;i++){ if(bi[i]>4.5&&bi[i]<8.5) gT+=bw[i]; }
  vec3 c=q>.86?uK[3]:q>.45?uK[2]:uK[1]; if(st.z>.5&&q<.86) c=uK[1];
  mat4 A,B; if(k<.99) A=brano(c,(cP.y>.5?1.:T*c.z*(.85+.3*fract(q*17.)))); if(k>.01) B=brano(uK[0],st.x*.1591549*uK[0].y); gOs=k<=.01?A:k>=.99?B:A*(1.-k)+B*k; }`;
+const VOLTO = `uniform highp sampler2D uForme; uniform float uFq[8]; uniform float uFp; uniform vec3 uOcA,uOcB;
+float gOcc; mat3 occhioR(){ vec4 g=vivo(77); float c=cos(g.x),s=sin(g.x),d=cos(g.y),e=sin(g.y); return mat3(c,0.,-s, 0.,1.,0., s,0.,c)*mat3(1.,0.,0., 0.,d,e, 0.,-e,d); }
+void leggiOcchio(){ gOcc=0.; if(cP.z>.5&&uFp>.5){ int v=gl_VertexID; gOcc=floor(texelFetch(uForme,ivec2((v&127)*8+2,v>>7),0).a*2.55+.5); } }
+vec3 volto(vec3 p){ if(cP.z<.5||uFp<.5) return p; int v=gl_VertexID; ivec2 q=ivec2((v&127)*8,v>>7); if(gOcc>.5){ vec3 o=gOcc<1.5?uOcA:uOcB; return occhioR()*(p-o)+o; }
+ vec4 a=vivo(75),b=vivo(76); vec4 f[8]; vec3 d=vec3(0.); for(int i=0;i<8;i++){ f[i]=texelFetch(uForme,q+ivec2(i,0),0); float w=i<4?a[i]:b[i-4]; d+=(f[i].rgb-.50196)*uFq[i]*w; if(i==0) d.z+=length(f[0].rgb-.50196)*uFq[0]*w*(1.-w)*.9; }
+ float h=f[0].a,s=f[1].a; return p+d+vivo(78).xyz*h+vivo(79).xyz*s; }`;
 const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines || {}, { PESI: pesi }); m.customProgramCacheKey = () => 'umano' + pesi + !!ombra + !!m.normalMap;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, C.u); s.uniforms.t = U.t;
-    s.vertexShader = VOLTI.vPars + VERT + '\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vTi=cV; vSt=vec3(cP.x,st.w,gT); vOr=cP.y;' + VOLTI.vMain).replace('#include <beginnormal_vertex>', 'muoviOssa(); vSt.z=gT; vec3 objectNormal=(vec4(normal.xyz,0.)*gOs).xyz; float su=st.z*(1.-clamp(st.y,0.,1.))*(.13+.06*sin(t*.31+st.w*17.))*gT; objectNormal=suGiu(objectNormal,-su);').replace('#include <begin_vertex>', `vec3 pR=mix(uLo,uHi,position); vAlt=pR.y;
+    s.vertexShader = VOLTI.vPars + VERT + '\n' + (pesi === 4 ? VOLTO : '') + '\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vTi=cV; vSt=vec3(cP.x,st.w,gT); vOr=cP.y;' + VOLTI.vMain).replace('#include <beginnormal_vertex>', 'muoviOssa(); vSt.z=gT; vec3 nR=normal.xyz;\n#if PESI==4\n leggiOcchio(); if(gOcc>.5) nR=occhioR()*nR;\n#endif\n vec3 objectNormal=(vec4(nR,0.)*gOs).xyz; float su=st.z*(1.-clamp(st.y,0.,1.))*(.13+.06*sin(t*.31+st.w*17.))*gT; objectNormal=suGiu(objectNormal,-su);').replace('#include <begin_vertex>', `vec3 pR=mix(uLo,uHi,position); vAlt=pR.y;
+#if PESI==4
+ pR=volto(pR);
+#endif
  vec3 transformed=(vec4(pR,1.)*gOs).xyz;
 #if PESI==4
- { float f=abs(fract(t*(.19+.05*st.w)+st.w*7.)-.5),b=1.-smoothstep(.006,.02,f),lp=0.; for(int i=0;i<4;i++) if(bi[i]>6.5&&bi[i]<8.5) lp+=bw[i]; transformed.y-=lp*b*.011; transformed.z+=lp*b*.002; }
+ if(cP.z<.5){ float f=abs(fract(t*(.19+.05*st.w)+st.w*7.)-.5),b=1.-smoothstep(.006,.02,f),lp=0.; for(int i=0;i<4;i++) if(bi[i]>6.5&&bi[i]<8.5) lp+=bw[i]; transformed.y-=lp*b*.011; transformed.z+=lp*b*.002; }
 #endif
  transformed-=uCollo; transformed=suGiu(transformed,-su)+uCollo;`);
     s.fragmentShader = 'uniform sampler2D uViso,uAbito; uniform vec2 uHd; uniform float uLm,uVe,uVi; varying vec3 vTi,vSt; varying float vAlt,vOr; ' + VOLTI.pars + '' + s.fragmentShader.replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); float zo=vMapUv.x;
@@ -77,7 +100,7 @@ UMANI.carica = async (U, HD, base = 'umani/') => { const v = MATERIA.V, AL = !HD
   const [A, ...R] = await Promise.all([prendi(base + 'moti.bin' + v), ...L.map(c => prendi(base + c[0] + '.bin' + v))]);
   const CA = await Promise.all(R.map((C, i) => VOLTI.cavo(L[i][0], false, C.q.length / 4)));
   UMANI.tipi = R.map((C, i) => { const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); at('ao', CA[i], 1, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
-    const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uOssa: { value: ossa(C, A) }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: L[i][0] === 'Male_Adult_08' ? .87 : .93 } };
+    const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uVivi: VIVI.u.uVivi, uForme: { value: UMANI.vuoto }, uFq: { value: new Array(8).fill(0) }, uFp: { value: 0 }, uOcA: { value: new V3() }, uOcB: { value: new V3() }, uOssa: { value: ossa(C, A) }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: L[i][0] === 'Male_Adult_08' ? .87 : .93 } };
     // l'abito e il volto arrivano mentre la città è già aperta: prima di allora la persona non si vede
     const metti = t => { const v = T.map; for (const m of T.mats) { m.map = t; if (!v) m.needsUpdate = true; } T.map = t; T.visto = true; if (v) v.dispose(); }, rilievo = n => { if (n) for (const m of T.mats) if (m.defines.PESI > 1) { m.normalMap = n; m.normalScale = new THREE.Vector2(.8, -.8); m.needsUpdate = true; } T.nor = n; };
     // sul telefono prima la foto piccola, che arriva subito; quella definita la sostituisce dopo, una persona alla volta, e se non arriva resta la prima
@@ -98,7 +121,7 @@ UMANI.cappelli = scene => { const tipi = { falda: [0, '#4a3a2e'], cilindro: [5],
   // cima e centro della testa nella posa di base
   const cima = T => { if (T.cima) return T.cima; const C = T.C, a = C.q, lo = C.h.lo, hi = C.h.hi; let y = 0, z0 = 9, z1 = -9; const Y = i => lo[1] + a[i * 4 + 1] / 65535 * (hi[1] - lo[1]), Z = i => lo[2] + a[i * 4 + 2] / 65535 * (hi[2] - lo[2]); const n = a.length / 4; for (let i = 0; i < n; i++) y = Math.max(y, Y(i)); for (let i = 0; i < n; i++) if (Y(i) > y - .11) { z0 = Math.min(z0, Z(i)); z1 = Math.max(z1, Z(i)); } return T.cima = [0, y, (z0 + z1) / 2]; };
   return { zero: () => { for (const n in L) L[n].n = 0; }, vedi: s => { for (const n in L) L[n].im.visible = s; }, fine: () => { for (const n in L) { L[n].im.count = L[n].n; if (L[n].n) L[n].im.instanceMatrix.needsUpdate = true; } },
-    metti: (n, T, p, giro, s, t) => { const l = L[n]; if (l.n >= CAP) return; const d = T.u.uOssa.value.image.data, nb = T.C.h.par.length, K3 = T.u.uK.value, Q = p.sem, fr = x => x - Math.floor(x), k = Math.max(0, Math.min(1, p.passo)), osso = f => { const j = (f * nb + 5) * 12; return d.subarray(j, j + 12); }; H.elements.fill(0); const e = H.elements; e[15] = 1; const piu = (c, x, w) => { x = ((x % c.y) + c.y) % c.y; const a = Math.floor(x), u = x - a; for (const [f, g] of [[c.x + a, 1 - u], [c.x + (a + 1) % c.y, u]]) { const m = osso(f); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) e[j * 4 + i] += m[i * 4 + j] * g * w; } };
-      let c = Q > .86 ? K3[3] : Q > .45 ? K3[2] : K3[1]; if (p.inc > .5 && Q < .86) c = K3[1]; if (k < .99) piu(c, p.c[4] > .5 ? 1 : (t + Q * 61) * c.z * (.85 + .3 * fr(Q * 17)), k > .01 ? 1 - k : 1); if (k > .01) piu(K3[0], p.fase * .1591549 * K3[0].y, k < .99 ? k : 1);
-      const a = -p.inc * (1 - k) * (.13 + .06 * Math.sin(t * .31 + Q * 17)), co = T.u.uCollo.value; N.makeRotationX(a); N.setPosition(0, co.y - co.y * Math.cos(a) + co.z * Math.sin(a), co.z - co.y * Math.sin(a) - co.z * Math.cos(a)); H.premultiply(N); M.compose(v.set(p.x, .06 + (p.y || 0), p.z), q.setFromAxisAngle(su, giro), sc.setScalar(s)).multiply(H); const h = cima(T); N.makeTranslation(h[0], h[1], h[2] + .012); M.multiply(N); l.im.setMatrixAt(l.n++, M); } }; };
+    metti: (n, T, p, giro, s, t) => { const l = L[n]; if (l.n >= CAP) return; const d = T.u.uOssa.value.image.data, nb = T.C.h.par.length, K3 = T.u.uK.value, Q = p.sem, fr = x => x - Math.floor(x), k = Math.max(0, Math.min(1, p.passo)), osso = f => { const j = (f * nb + 5) * 12; return d.subarray(j, j + 12); }; H.elements.fill(0); const e = H.elements; e[15] = 1; const viva = VIVI.testa(p, e); const piu = (c, x, w) => { x = ((x % c.y) + c.y) % c.y; const a = Math.floor(x), u = x - a; for (const [f, g] of [[c.x + a, 1 - u], [c.x + (a + 1) % c.y, u]]) { const m = osso(f); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) e[j * 4 + i] += m[i * 4 + j] * g * w; } };
+      let c = Q > .86 ? K3[3] : Q > .45 ? K3[2] : K3[1]; if (p.inc > .5 && Q < .86) c = K3[1]; if (!viva) { if (k < .99) piu(c, p.c[4] > .5 ? 1 : (t + Q * 61) * c.z * (.85 + .3 * fr(Q * 17)), k > .01 ? 1 - k : 1); if (k > .01) piu(K3[0], p.fase * .1591549 * K3[0].y, k < .99 ? k : 1); }
+      const a = viva ? 0 : -p.inc * (1 - k) * (.13 + .06 * Math.sin(t * .31 + Q * 17)), co = T.u.uCollo.value; N.makeRotationX(a); N.setPosition(0, co.y - co.y * Math.cos(a) + co.z * Math.sin(a), co.z - co.y * Math.sin(a) - co.z * Math.cos(a)); H.premultiply(N); M.compose(v.set(p.x, .06 + (p.y || 0), p.z), q.setFromAxisAngle(su, giro), sc.setScalar(s)).multiply(H); const h = cima(T); N.makeTranslation(h[0], h[1], h[2] + .012); M.multiply(N); l.im.setMatrixAt(l.n++, M); } }; };
 }
