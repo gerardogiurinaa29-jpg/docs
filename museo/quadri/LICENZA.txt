@@ -56,3 +56,5 @@ goya.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a tre o
 persia.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Il concorso degli uccelli» di Habiballah di Sava, dal «Verbo degli uccelli» di Attar, 1600 circa, The Metropolitan Museum of Art, New York (63.210.11). Opera di pubblico dominio (Open Access del museo). La valle intera, il bordo miniato e il posto di ogni uccello sono immaginati.
 
 caravaggio.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Vocazione di san Matteo» di Caravaggio (1571-1610), 1599-1600, Cappella Contarelli, San Luigi dei Francesi, Roma. Opera di pubblico dominio. Le parti della stanza fuori dal dipinto, la porta e il cortile da cui entra il sole sono immaginati; Pietro e il Cristo sono un poco distanziati per potersi avvicinare a entrambi.
+
+hiroshige.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Acquazzone improvviso sul ponte Shin-Ohashi ad Atake» di Utagawa Hiroshige (1797-1858), 1857. Opera di pubblico dominio. La riva da cui si arriva, il salice, la casa di guardia, i disegni dei kimono e i volti dei passanti sono immaginati.
