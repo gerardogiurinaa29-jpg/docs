@@ -23,9 +23,9 @@ const affina = (P, N, uv, bi, bw, zona, I, ao) => {
   const n = P.length / 3, m = new Map(), key = i => Math.round(P[i * 3] * 8192 + 32768) * 4294967296 + Math.round(P[i * 3 + 1] * 8192 + 8192) * 65536 + Math.round(P[i * 3 + 2] * 8192 + 32768), media = new Float32Array(n * 3), capo = new Uint32Array(n);
   for (let i = 0; i < n; i++) { const k = key(i); let c = m.get(k); if (c === undefined) m.set(k, c = i); capo[i] = c; for (let j = 0; j < 3; j++) media[c * 3 + j] += N[i * 3 + j]; }
   for (let i = 0; i < n; i++) if (capo[i] === i) { const l = Math.hypot(media[i * 3], media[i * 3 + 1], media[i * 3 + 2]) || 1; for (let j = 0; j < 3; j++) media[i * 3 + j] /= l; }
-  const oP = Array.from(P), oN = Array.from(N), oU = Array.from(uv), oB = Array.from(bi), oW = Array.from(bw), oZ = Array.from(zona), oA = Array.from(ao), oI = [], lati = new Map(), pesi = new Map(); let q = n;
+  const padri = [], oP = Array.from(P), oN = Array.from(N), oU = Array.from(uv), oB = Array.from(bi), oW = Array.from(bw), oZ = Array.from(zona), oA = Array.from(ao), oI = [], lati = new Map(), pesi = new Map(); let q = n;
   const mezzo = (a, b) => {
-    const k = a < b ? a * 1048576 + b : b * 1048576 + a; let c = lati.get(k); if (c !== undefined) return c; lati.set(k, c = q++);
+    const k = a < b ? a * 1048576 + b : b * 1048576 + a; let c = lati.get(k); if (c !== undefined) return c; lati.set(k, c = q++); padri.push(a, b);
     const A = capo[a] * 3, B = capo[b] * 3, d = [0, 1, 2].map(j => P[b * 3 + j] - P[a * 3 + j]), L = Math.hypot(...d); let w1 = 0, w2 = 0, l = 0; for (let j = 0; j < 3; j++) { w1 += d[j] * media[A + j]; w2 -= d[j] * media[B + j]; } const lim = L * .5; w1 = Math.max(-lim, Math.min(lim, w1)); w2 = Math.max(-lim, Math.min(lim, w2));
     const nn = [0, 1, 2].map(j => N[a * 3 + j] + N[b * 3 + j]); l = Math.hypot(...nn) || 1; for (let j = 0; j < 3; j++) { oP.push((P[a * 3 + j] + P[b * 3 + j]) / 2 - (w1 * media[A + j] + w2 * media[B + j]) / 8); oN.push(nn[j] / l); }
     oU.push((uv[a * 2] + uv[b * 2]) >> 1, (uv[a * 2 + 1] + uv[b * 2 + 1]) >> 1); oZ.push(zona[a]); oA.push((ao[a] + ao[b]) >> 1);
@@ -33,7 +33,7 @@ const affina = (P, N, uv, bi, bw, zona, I, ao) => {
     return c;
   };
   for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (uv[a * 2] > 52600 && (uv[a * 2 + 1] < 32768 || I.length > 60000)) { oI.push(a, b, c); continue; } const x = mezzo(a, b), y = mezzo(b, c), z = mezzo(c, a); oI.push(a, x, z, x, b, y, z, y, c, x, y, z); }
-  return [new Float32Array(oP), new Float32Array(oN), new Uint16Array(oU), new Uint8Array(oB), new Uint8Array(oW), new Float32Array(oZ), new Uint32Array(oI), new Uint8Array(oA)];
+  return [new Float32Array(oP), new Float32Array(oN), new Uint16Array(oU), new Uint8Array(oB), new Uint8Array(oW), new Float32Array(oZ), new Uint32Array(oI), new Uint8Array(oA), padri];
 };
 // alta: larghezza dell'immagine grande (solo per chi gioca). La figura appare subito con quella piccola, poi si affina
 CORPO.crea = async (id, HD, T, W, alta) => { // T: una persona già caricata dalla città, per non tenere due volte la stessa immagine
@@ -64,14 +64,15 @@ CORPO.crea = async (id, HD, T, W, alta) => { // T: una persona già caricata dal
     // la suola piatta a terra, con la punta girata di y radianti
     pianta: (dx, y) => { const b = dx ? O.PDX : O.PSX; q1.setFromRotationMatrix(bind[b]); K.giraQ(b, new Q4().setFromAxisAngle(a1.set(0, 1, 0), y || 0).multiply(q1).multiply(q2.setFromRotationMatrix(mondo[b]).invert())); },
     // t: secondi, p: { fase, passo, inc, sem }, dopo: aggiusta la posa (mezzi, oggetti in mano, balli)
-    anima: (t, p, dopo) => { const k = Math.max(0, Math.min(1, p.passo)); posa(p.saluta ? clip[3] : clip[1], t * clip[1][2] * .9, 1); if (k > .01) posa(clip[0], p.fase * .1591549 * clip[0][1], k); agg(); let giu = Math.min(...piede.map((b, i) => mondo[b].elements[13] - suolo[i])); if (giu !== 0) { ossa[0].position.y -= giu; agg(); }
+    anima: (t, p, dopo) => { if (p.vive && VIVI.corpo(K, p, t)) agg(); else { VIVI.soloVolto(K, t); const k = Math.max(0, Math.min(1, p.passo)); posa(p.saluta ? clip[3] : clip[1], t * clip[1][2] * .9, 1); if (k > .01) posa(clip[0], p.fase * .1591549 * clip[0][1], k); agg(); let giu = Math.min(...piede.map((b, i) => mondo[b].elements[13] - suolo[i])); if (giu !== 0) { ossa[0].position.y -= giu; agg(); } }
       if (h.curva) { K.giraOsso(O.S1, h.curva, 0, 0); K.giraOsso(O.S2, h.curva * .6, 0, 0); K.giraOsso(O.TESTA, -h.curva * 1.2, 0, 0); } if (h.braccia) { K.giraOsso(O.BSX, 0, 0, h.braccia); K.giraOsso(O.BDX, 0, 0, -h.braccia); }
-      if (p.inc > .01) K.giraOsso(O.TESTA, -p.inc * .16, 0, 0); if (dopo) dopo(K, t); },
+      if (p.inc > .01 && !p.vive) K.giraOsso(O.TESTA, -p.inc * .16, 0, 0); if (dopo) dopo(K, t); },
     // un oggetto rigido attaccato a un osso; o è nel sistema del corpo in posa di base
     appendi: (o, b) => { const w = new THREE.Group(); w.matrixAutoUpdate = false; w.matrix.copy(inv[b]); w.add(o); ossa[b].add(w); return w; },
     colora: (su, giu, pie, dis) => { const f = (u, c) => { if (c) { const q = new THREE.Color(c); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; f(U.uSu, su); f(U.uGiu, giu); f(U.uPie, pie); U.uDis.value = su ? dis || 0 : 0; },
     via: () => { finito = true; gr.removeFromParent(); g.dispose(); mat.dispose(); sk.dispose(); if (!(T && T.map === map)) map.dispose(); if (nor && !(T && T.nor === nor)) nor.dispose(); for (const t of nitide) t.dispose(); } };
   if (h.forma && CORPO.forme && CORPO.forme[h.forma]) CORPO.forme.veste(K, h.forma); // teste, code e ali del bestiario
+  if (alta && !h.forma) VIVI.volto(K, (pers ? 'personaggi/' : 'umani/') + id + '-vivo.bin' + V, n, F[8] || [], () => finito).catch(() => { }); // il volto si muove appena arrivano le sue espressioni
   let finito = false; const nitide = [];
   const togli = t => { t.onUpdate = () => { if (t.image && t.image.getContext) { t.image.width = t.image.height = 1; } t.onUpdate = null; }; return t; }; // la copia su tela non serve piu, una volta passata alla scheda grafica
   if (alta) K.nitida = (async () => {
