@@ -2,7 +2,7 @@
 // Quasi tutto è generato qui, al momento. Le poche registrazioni stanno in suoni/ (crediti in fondo e in suoni/LICENZA.txt) e si caricano solo quando servono.
 // Un quadro nuovo può portare la sua atmosfera: QUADRI.aggiungi({ ..., suoni: { strati: { vento: .3 }, eventi: [['uccellino', 2, 6, .5]], suolo: 'erba', eco: 0 } }).
 // Chi suona una musica sua (uno spettacolo, un cabaret) mette SUONI.scena = .3 all'inizio e SUONI.scena = 1 alla fine: l'ambiente si abbassa e poi torna.
-const SUONI = { pronti: false, scena: 1 };
+const SUONI = { pronti: false, scena: 1, spenti: false };
 {
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, caso = (a, b) => a + Math.random() * (b - a), scegli = a => a[Math.random() * a.length | 0];
 const CHIAVE = 'ipiero-suoni', conf = Object.assign({ spenti: false, vol: 80, passi: 'avatar' }, (() => { try { return JSON.parse(localStorage.getItem(CHIAVE)); } catch (e) { return null; } })()), salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(conf)); } catch (e) { } };
@@ -119,7 +119,7 @@ const fontane = () => fontane.L || (fontane.L = [[27, 0, 1], [-27, 0, 1], [ISOLA
 const folla = () => { let s = 0, X = 0, Z = 0, m = 1e9; for (const p of GENTE.tutti || []) { if (p.via) continue; const dx = p.x - io.x, dz = p.z - io.z, dy = (p.y || 0) + 1.6 - io.y; if (Math.abs(dx) > 34 || Math.abs(dz) > 34) continue; const d = Math.hypot(dx, dy > 2.5 || dy < -1 ? dy : 0, dz); if (d > 34) continue; const w = (p.in && !chiuso ? .2 : 1) * sm(34, 12, d) / (1 + (d / 7) ** 2); s += w; X += dx * w; Z += dz * w; m = Math.min(m, d); } return s > .05 ? { s, m, ...dove(io.x + X / s, io.z + Z / s), raccolte: Math.hypot(X, Z) / s } : null; };
 
 // ---------- il battito: otto volte al secondo si ascolta dove sei ----------
-let oraPrima = null, tic = 0, ultimaFolla = null, ultimoMare = null, partito = false;
+let cuoreQ = 0, oraPrima = null, tic = 0, ultimaFolla = null, ultimoMare = null, partito = false;
 const zittisci = () => { for (const id in tappeti) tappeto(id, 0); motore(null); };
 const video = () => FILM.attivo || !$('#svV').paused || document.body.classList.contains('infilm');
 const battito = () => {
@@ -127,7 +127,7 @@ const battito = () => {
   const modo = A && document.body.classList.contains('dentro') ? A.modo() : null, zitto = conf.spenti || !modo || modo === 'mondo' || video() || document.hidden, parla = !SUONO.voc.paused && !SUONO.voc.muted, canta = SUONO.acceso && !SUONO.mus.paused && !SUONO.mus.ended;
   const vol = (conf.vol / 100) ** 1.5 * 1.25; SUONI.livello = zitto ? 0 : vol * Math.min(parla ? .2 : canta ? .4 : 1, SUONI.scena); uscita.gain.setTargetAtTime(SUONI.livello, q, zitto || parla ? .18 : .5); if (zitto) { if (!SUONI.fermo) { SUONI.fermo = true; zittisci(); } return; } SUONI.fermo = false;
   const piedi = modo === 'cammina', e = A.cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; io.rx = e[0] / l; io.rz = e[2] / l; io.fx = io.rz; io.fz = -io.rx; if (piedi) { io.x = A.io.x; io.y = A.io.y; io.z = A.io.z; } else { io.x = e[12]; io.y = e[13]; io.z = e[14]; }
-  const Q = quadroQui(), sala = !Q && piedi && !MONDO.interno ? GAL.dentro(io.x, io.z, io.y) : null; chiuso = Q ? null : MONDO.interno ? MUSEO.dentro ? { suolo: 'pietra', eco: .4 } : { suolo: 'legno', eco: .12 } : sala ? sala.tempio ? { suolo: 'pietra', eco: .35, aperto: .75 } : { suolo: 'legno', eco: .12, aperto: .22 } : null;
+  const Q = quadroQui(), sala = !Q && piedi && !MONDO.interno ? GAL.dentro(io.x, io.z, io.y) : null; chiuso = Q ? null : MONDO.interno ? MUSEO.dentro || STANZE.qui && STANZE.qui.tipo === 'balena' ? { suolo: 'pietra', eco: .4 } : { suolo: 'legno', eco: .12 } : sala ? sala.tempio ? { suolo: 'pietra', eco: .35, aperto: .75 } : { suolo: 'legno', eco: .12, aperto: .22 } : null;
   const attivi = new Set(), T = (id, v, o) => { attivi.add(id); tappeto(id, v, o); };
   if (tic % 3 === 1) ultimaFolla = Q ? null : folla(); const F = ultimaFolla, notte = CITTA.U.notte.value > .6, tram = CITTA.U.notte.value > .1 && !notte, piove = NATURA.forza || 0;
   if (F) { const v = Math.min(1, F.s / 3.2) * (notte ? .55 : 1) * (1 - .5 * piove), pan = F.pan * Math.min(1, F.raccolte / 6); T('voci', .5 * v, { pan: pan * .8, hz: 700 + 2300 * sm(16, 2.5, F.m) }); if (F.s > 1.1) T('voci2', .32 * v, { da: 'voci', tono: 1.09, pan: -.35 + pan * .4, hz: 1300 }); }
@@ -146,7 +146,9 @@ const battito = () => {
     if (DELIZIE.dentro) { T('incanto', .4, { lento: 1.5 }); T('uccelli', 0); ogni('corda', .8, 3.4, () => intorno('corda', .3, { tono: scegli([1, 1.189, 1.414, 1.682, 2, .75]), eco: .35 })); }
   } else { if (piove > .1) T('pioggia', .1 * piove, { hz: 420 });
     // nei caffè si chiacchiera e tintinnano i bicchieri
-    const S = STANZE.qui; if (S && MONDO.interno.g === S.G && /caff|cabaret/i.test(S.tipo)) { T('voci', .42, { hz: 2600, pan: -.25 }); T('voci2', .32, { da: 'voci', tono: 1.09, pan: .35, hz: 1900 }); ogni('bicchieri', 3, 9, () => intorno('scintilla', .14, { da: 2, a: 7, tono: caso(1.1, 1.6), eco: .1 })); } }
+    const S = STANZE.qui; if (S && MONDO.interno.g === S.G && /caff|cabaret/i.test(S.tipo)) { T('voci', .42, { hz: 2600, pan: -.25 }); T('voci2', .32, { da: 'voci', tono: 1.09, pan: .35, hz: 1900 }); ogni('bicchieri', 3, 9, () => intorno('scintilla', .14, { da: 2, a: 7, tono: caso(1.1, 1.6), eco: .1 })); }
+    // dentro Alisea: il mare al di là delle costole, il cuore a tempo con la luce che pulsa, un canto lontano
+    if (S && MONDO.interno.g === S.G && S.tipo === 'balena') { T('sciabordio', .26, { hz: 900, lento: 1 }); T('notte', .2, { lento: 1.5 }); const c = CITTA.U.t.value * .92 % 1, m = ((1.06 - c) % 1) / .92; if (m < .2 && q - cuoreQ > .6) { cuoreQ = q; uno('tonfo', .3, { tono: .75, hz: 170, fra: m }); uno('tonfo', .19, { tono: .82, hz: 170, fra: m + .23 }); } ogni('cantoB', 28, 55, () => BALENA.canto(.45), 9); } }
   mezzo(piedi, T); for (const id in tappeti) if (!attivi.has(id)) tappeto(id, 0);
 };
 
@@ -203,7 +205,7 @@ const CREDITI = [['Chiacchiericcio', 'stephan', 'pubblico dominio', 'https://sou
   const scelte = [['avatar', 'Come l’avatar'], ['tacchi', 'Tacchi'], ['scarpe', 'Scarpe']].map(([k, t]) => { const c = el('button', 'sec', t); c.onclick = () => { conf.passi = k; salva(); mostra(); if (x) for (let i = 0; i < 4; i++) setTimeout(() => passo('pietra', tacchi(GENTE.io.k), .9, {}), i * 330); }; c.dataset.k = k; pz.append(c); return c; });
   const cr = el('details', 'nota'), ul = el('ul', 'elenco'); cr.append(el('summary', '', 'Da dove vengono i suoni'), el('p', '', 'Passi, zoccoli, campane, motorino, pioggia, vento e quasi tutto il resto nascono qui, al momento. Queste sono le registrazioni:')); CREDITI.forEach(([t, a, l, u]) => { const li = el('li'), c = el('a', '', `${t}: ${a}, ${l}`); c.href = u; c.target = '_blank'; c.rel = 'noopener'; li.append(c); ul.append(li); }); cr.append(ul);
   box.append(el('h3', '', 'Suoni della città'), az, vl, vo, pt, pz, cr); $('#mLista').before(box); box.after(el('h3', '', 'I brani'));
-  const mostra = () => { const s = !conf.spenti; b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Spegni i suoni della città' : 'Accendi i suoni della città'); acc.textContent = s ? 'Spegni i suoni' : 'Accendi i suoni'; scelte.forEach(c => c.setAttribute('aria-pressed', c.dataset.k === conf.passi)); };
+  const mostra = () => { const s = !(SUONI.spenti = conf.spenti); b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Spegni i suoni della città' : 'Accendi i suoni della città'); acc.textContent = s ? 'Spegni i suoni' : 'Accendi i suoni'; scelte.forEach(c => c.setAttribute('aria-pressed', c.dataset.k === conf.passi)); };
   SUONI.alterna = () => { conf.spenti = !conf.spenti; salva(); mostra(); if (conf.spenti) { if (muto) muto.pause(); setTimeout(() => { if (conf.spenti && x) x.suspend().catch(() => { }); }, 900); } else accendi(); QUADRI.regia && QUADRI.regia.suggerisci(conf.spenti ? 'Suoni della città spenti' : 'Suoni della città accesi'); }; b.onclick = acc.onclick = SUONI.alterna; mostra(); }
 SUONI.prova = () => ({ io, tappeti, dorme, conf, chiuso, sotto, mot, uno, suolo, FATTI, REG, VARIE, disegna: suonoDi, ascolta: c => { x = c; } });
 }
