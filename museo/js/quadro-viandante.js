@@ -25,7 +25,7 @@ fa(G, [citta], s) {
   const cielo = metti(new THREE.SphereGeometry(430, 48, 32), QUADRI.materia(un, VS, `${BASE} varying vec3 vP;
     float dente(float x,float f){ return (qn(vec2(x*f,1.))-.5)+.5*(qn(vec2(x*f*2.3,4.))-.5)+.3*(qn(vec2(x*f*6.,7.))-.5); }
     void main(){ vec3 n=normalize(vP); float az=atan(n.x,-n.z), el=asin(clamp(n.y,-1.,1.)); vec2 cc=vec2(cos(az),sin(az)); float al=max(el,0.);
-      vec2 q=n.xz/(n.y+.16); vec2 w=vec2(fb(q*.8+2.+t*.004),fb(q*.8+9.)); float nu=fb(q*vec2(.8,1.5)+w*1.5+vec2(t*.008,0.)); float st=fb(vec2(az*3.2+w.x,el*46.+w.y*3.)+vec2(t*.004,0.));
+      vec2 q=n.xz/(n.y+.16); vec2 w=vec2(fb(q*.8+2.+t*.004),fb(q*.8+9.)); float nu=fb(q*vec2(.8,1.5)+w*1.5+vec2(t*.008,0.)); float st=fb(vec2(cc.y*3.2+cc.x*2.1+w.x,el*46.+w.y*3.)+vec2(t*.004,0.));
       vec3 c=mix(${lin('#d8d3cf')},${lin('#bcc1d2')},smoothstep(.02,.24,el)); c=mix(c,${lin('#8496a8')},smoothstep(.22,.75,el)); c=mix(c,${lin('#d3dade')},smoothstep(.42,.66,nu)*smoothstep(.10,.45,el)*.85); c=mix(c,c*.86,smoothstep(.50,.30,nu)*smoothstep(.15,.5,el)); c=mix(c,${lin('#efe3c4')},smoothstep(.50,.68,st)*smoothstep(.02,.07,el)*smoothstep(.30,.12,el)*.75);
       // monte
       float x=az+.27, ax=abs(x+.02*dente(az,30.)); float mo=.205-.34*ax-.10*exp(-ax*ax*900.)*.12-.55*ax*ax+.010*dente(az,24.); if(abs(x)<.75){ float e=smoothstep(.004,-.004,el-mo); vec3 k=mix(${lin('#97a4b8')},lontano(el),smoothstep(mo-.02,mo-.16,el)); k*=.95+.12*qn(vec2(az*60.+el*70.,el*90.)); c=mix(c,k,e*(.62+.25*smoothstep(-.1,.3,x))); }

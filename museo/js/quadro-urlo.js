@@ -25,7 +25,7 @@ fa(G, [citta], s) {
   metti(new THREE.SphereGeometry(420, 48, 32), QUADRI.materia(un, VS, `${BASE} varying vec3 vP;
     vec3 fascia(float i){ i=mod(i,8.); return i<1.?${lin('#d9632f')}:i<2.?${lin('#e8953a')}:i<3.?${lin('#c2412a')}:i<4.?${lin('#e9b552')}:i<5.?${lin('#d4512b')}:i<6.?${lin('#a9b3a0')}:i<7.?${lin('#e27a33')}:${lin('#b83427')}; }
     void main(){ vec3 n=normalize(vP); float az=atan(n.x,-n.z), el=asin(clamp(n.y,-1.,1.)), c1=cos(az), s1=sin(az); float sw=.050*sin(az*3.+.7+el*4.+t*.05)+.034*sin(az*5.-el*7.+1.9-t*.04)+.016*sin(az*11.+el*13.+t*.07)+.02*grido*sin(el*16.-fase*.8);
-      float e=el+sw*smoothstep(-.02,.22,el), b=e*15.; vec2 q=vec2((s1*.7+c1*.4+az*.15)*9.+el*3.,e*9.); vec2 m=tratto(q,2.6); float bb=b+(m.x-.5)*1.5+(m.y-.5)*1.1; float i=floor(bb), f=fract(bb); vec3 c=mix(fascia(i),fascia(i+1.),smoothstep(.62,1.,f)); c=mix(c,fascia(i+3.),smoothstep(.60,.72,m.y)*.55); c*=.80+.40*m.x;
+      float e=el+sw*smoothstep(-.02,.22,el), b=e*15.; vec2 q=vec2((s1*.7+c1*.4+.30*sin(az*2.))*9.+el*3.,e*9.); vec2 m=tratto(q,2.6); float bb=b+(m.x-.5)*1.5+(m.y-.5)*1.1; float i=floor(bb), f=fract(bb); vec3 c=mix(fascia(i),fascia(i+1.),smoothstep(.62,1.,f)); c=mix(c,fascia(i+3.),smoothstep(.60,.72,m.y)*.55); c*=.80+.40*m.x;
       c=mix(c,${lin('#dcae5c')}*(.8+.4*m.x),smoothstep(.13,.02,el)*.75); c=mix(c,${lin('#8da09a')},smoothstep(.60,.75,m.y)*smoothstep(.2,.03,el)*.8); c=mix(c,${lin('#c2a06a')},smoothstep(.70,.80,m.x)*.4); gl_FragColor=vec4(c,1.);${QUADRI.FINE}}`, { side: THREE.BackSide }), { renderOrder: -1 });
 
   // ---------- la terra: a sinistra il pendio, a destra la riva scura che scende al fiordo, in fondo i monti ----------

@@ -5,12 +5,15 @@ const LEGGERA = (() => {
   const CHI = 'ipiero-3d', KO = 'ipiero-3d-ko', L = { livello: 0 };
   const leggi = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
-  const caduta = !!leggi(CHI); if (caduta) scrivi(KO, Math.min(2, (+leggi(KO) || 0) + 1)); scrivi(CHI, null);
+  const TOT = 'ipiero-3d-cadute'; // quante chiusure improvvise in tutto, con questa versione
+  const caduta = !!leggi(CHI); if (caduta) { scrivi(KO, Math.min(2, (+leggi(KO) || 0) + 1)); scrivi(TOT, (+leggi(TOT) || 0) + 1); } scrivi(CHI, null);
   // le misure di prima scambiavano i caricamenti per lentezza: si riparte una volta da capo
-  if (leggi('ipiero-3d-misura') !== '2') { if (!caduta && leggi(KO) === '1') scrivi(KO, null); scrivi('ipiero-3d-misura', 2); }
+  if (leggi('ipiero-3d-misura') !== '3') { scrivi(KO, caduta ? 1 : null); scrivi(TOT, caduta ? 1 : null); scrivi('ipiero-3d-misura', 3); }
+  // una visita di cinque minuti senza chiusure fa risalire di un gradino la definizione della volta dopo; dopo tre chiusure ci si ferma al gradino di mezzo
+  L.regge = () => { const k = +leggi(KO) || 0; if (k > (+leggi(TOT) > 2 ? 1 : 0)) scrivi(KO, k > 1 ? k - 1 : null); };
   // se la grafica ricca scorre a fatica, la volta dopo si parte da quella misurata
   L.modesta = () => { if (!leggi(KO)) scrivi(KO, 1); };
-  L.torna = () => { scrivi(CHI, 1); via = true; location.reload(); }; let via = false, attivo = false;
+  L.torna = innocua => { scrivi(CHI, innocua ? null : 1); via = true; location.reload(); }; let via = false, attivo = false;
   // il segno resta solo finché il 3D è acceso e in primo piano: uscire o cambiare app non conta come chiusura improvvisa
   const segna = si => { if (attivo && !via) scrivi(CHI, si ? 1 : null); };
   addEventListener('pagehide', () => segna(false)); addEventListener('pageshow', e => e.persisted && segna(true)); document.addEventListener('visibilitychange', () => segna(!document.hidden));
@@ -41,7 +44,7 @@ const LEGGERA = (() => {
 
     // il 3D, solo a richiesta
     const tre = () => {
-      attivo = true; segna(true); L.livello = +leggi(KO) > 1 ? 1 : 0; L.ricca = !leggi(KO) && Math.min(screen.width, screen.height) >= 375 && Math.max(screen.width, screen.height) >= 780 && !(navigator.deviceMemory < 4); SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Esplora da solo';
+      attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.livello = +leggi(KO) > 1 ? 1 : 0; L.ricca = !leggi(KO) && Math.min(screen.width, screen.height) >= 375 && Math.max(screen.width, screen.height) >= 780 && !(navigator.deviceMemory < 4); SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Esplora da solo';
       B.classList.remove('leggera'); ['pArt', 'pBab', 'pMus', 'p3D', 'pNota'].forEach(i => document.getElementById(i).remove()); $('#eEntra').hidden = false; porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
     };
     const ko = !!leggi(KO), b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };

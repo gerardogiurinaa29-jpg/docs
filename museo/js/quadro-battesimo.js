@@ -1,7 +1,7 @@
 // Piero della Francesca, Battesimo di Cristo, 1450 circa, National Gallery, Londra. Opera di pubblico dominio (l'autore è morto nel 1492).
 // Costruito da zero: figure e alberi scolpiti, colline, fiume e cielo disegnati. Il fiume è uno specchio vero: sotto l'acqua c'è la stessa scena capovolta.
 QUADRI.aggiungi({ id: 'battesimo', nome: 'Il Battesimo', titolo: 'Battesimo di Cristo', autore: 'Piero della Francesca', anno: '1450 circa', w: 2.6, h: 3.7, img: 'battesimo.webp', yaw: 0,
-suoni: { strati: { ruscello: .22, uccelli: .3, vento: .1 }, eventi: [], suolo: 'terra', eco: .05 },
+suoni: { strati: { ruscello: .22, uccelli: .3, vento: .1 }, eventi: [], suolo: 'erba', eco: .05 },
 file: () => [['citta.webp']],
 fa(G, [citta], s) {
   const V3 = THREE.Vector3, HD = K.HD > 1, R = K.rng(1450), un = { occhio: { value: new V3() }, O: { value: new V3() } }, sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -23,7 +23,7 @@ fa(G, [citta], s) {
     float nube(vec2 p,vec2 c,vec2 r){ vec2 q=(p-c)/r; q.y+=.35*q.x*q.x; float n=(fb(p*vec2(9.,26.))-.5)*.9; return smoothstep(1.05,.55,length(vec2(q.x,q.y*(q.y<0.?2.1:1.)))+n*.55); }
     void main(){ vec3 n=normalize(vP); n.y=abs(n.y); float az=atan(n.x,-n.z)+t*.0009, el=asin(n.y); vec3 c=mix(${lin('#e6e9dd')},${lin('#a9cad6')},smoothstep(.02,.32,el)); c=mix(c,${lin('#6ea3c2')},smoothstep(.28,1.1,el)); float a=0.; vec2 p=vec2(az,el);
       for(int i=0;i<13;i++){ float f=float(i); vec2 ce=vec2(mod(f*2.399,6.2832)-3.1416,.13+.055*mod(f*3.7,9.)); vec2 d=p; d.x=mod(p.x-ce.x+3.1416,6.2832)-3.1416+ce.x; a=max(a,nube(d,ce,vec2(.22+.10*fract(f*.37),.020+.010*fract(f*.71)))); }
-      vec3 nu=mix(${lin('#d9dcd6')},${lin('#fdfbf3')},smoothstep(.2,.9,a+.3*fb(p*vec2(20.,60.)))); c=mix(c,nu,a*.94); gl_FragColor=vec4(c*(.965+.07*fb(vec2(az*3.,el*40.))),1.);${QUADRI.FINE}}`, { side: THREE.BackSide }), { renderOrder: -1 });
+      vec3 nu=mix(${lin('#d9dcd6')},${lin('#fdfbf3')},smoothstep(.2,.9,a+.3*fb(vec2(sin(az)*20.+cos(az)*13.,el*60.)))); c=mix(c,nu,a*.94); gl_FragColor=vec4(c*(.965+.07*fb(vec2(sin(az)*3.+cos(az)*2.,el*40.))),1.);${QUADRI.FINE}}`, { side: THREE.BackSide }), { renderOrder: -1 });
 
   // ---------- terra: polvere chiara, campi arati, colline ----------
   { const N = HD ? 240 : 170, g = new THREE.PlaneGeometry(2, 2, N, N).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = v => Math.sign(v) * (Math.abs(v) * .16 + Math.abs(v) ** 2.5 * .84) * 170, x = f(p.getX(i)), z = f(p.getZ(i)) - 7; p.setXYZ(i, x, terra(x, z), z); } g.computeVertexNormals();
