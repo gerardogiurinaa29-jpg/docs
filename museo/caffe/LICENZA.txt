@@ -25,3 +25,12 @@ rimpicciolite.
 Il locale, gli arredi, l'insegna e gli effetti di pittura sono originali.
 Nel caffè non c'è alcuna opera di Picasso, ancora protetta: la foto con lui
 usa un effetto geometrico nostro. I personaggi: vedi personaggi/LICENZA.txt.
+
+Café des Onze Pinceaux: piazzetta e superfici
+=============================================
+parigi.webp: insegne, finestre, ringhiere, fiori e manifesto della Comète Folle sono disegni nostri
+(caratteri con licenza SIL Open Font: Limelight, Elsie Swash Caps, Berkshire Swash, Oleo Script,
+Federo, Playfair Display); i sette manifesti d'epoca sono quelli elencati sopra.
+strati.webp: trame calcolate da noi, con la grana delle foto CC0 elencate in materia/LICENZA.txt.
+sala.webp: veduta del nostro caffè.
+«La Comète Folle» è un locale inventato, con facciata, insegna e figure originali.
