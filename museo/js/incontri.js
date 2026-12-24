@@ -87,8 +87,9 @@ const INCONTRI = (() => {
     H.chiudi(); const accanto = () => { const s = STANZE.qui, st = MONDO.interno && !MUSEO.dentro, x = o.mx + (st ? s.entra.x : 0), z = o.mz + (st ? s.entra.z : 0); for (let R = 1.7; R > .5; R -= .5) for (let j = 0; j < 12; j++) { const a = o.ma + j * .5236, X = x + Math.sin(a) * R, Z = z + Math.cos(a) * R; if (CITTA.blocca(X, Z, .4, o.my)) continue; H.setModo('cammina'); return Object.assign(H.io, { x: X, z: Z, y: o.my, yaw: Math.atan2(X - x, Z - z), pitch: 0, vai: null }); } H.setModo('cammina'); Object.assign(H.io, { x, z, y: o.my, vai: null }); };
     if (o.z === mia() && o.z !== 'c') return H.velo(accanto);
     if (o.z === 'c') return H.velo(() => { VITA.fuori(); accanto(); }); if (o.z === 'm') { await VITA.entraMuseo(); return accanto(); }
-    const m = /^s:([a-z0-9_]+):(\d{1,8})$/i.exec(o.z); if (!m || !Object.prototype.hasOwnProperty.call(STANZE.tipi, m[1])) return H.suggerisci('Da qui non si può raggiungere'); const [, tipo, n] = m, seme = +n;
+    const m = /^s:([a-z0-9_]+):(\d{1,8})$/i.exec(o.z); if (!m || m[1] !== 'vernissage' && !Object.prototype.hasOwnProperty.call(STANZE.tipi, m[1])) return H.suggerisci('Da qui non si può raggiungere'); const [, tipo, n] = m, seme = +n;
     if (tipo === 'personale') { const a = ARTISTI[seme - 1]; if (a) CHIAVE.entra(a, H); return; }
+    if (tipo === 'vernissage') { await INAUGURA.entra(); return accanto(); }
     const v = tipo === 'casa' && { 13: 2, 14: 2, 15: 2, 9: 0, 11: 3 }[seme / 3 | 0]; await VITA.entraStanza({ tipo, seme, nome: o.d || undefined, ...(Number.isInteger(v) ? { v, vista: seme / 3 | 0 } : {}) }); accanto();
   };
 
