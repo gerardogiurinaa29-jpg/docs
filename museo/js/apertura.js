@@ -9,7 +9,7 @@ body.apre>*:not(#c):not(#apertura):not(#velo){opacity:0!important;pointer-events
   const lente = (cam, f) => { if (Math.abs(cam.fov - f) > .01) { cam.fov = f; cam.updateProjectionMatrix(); } };
   // un passante vicino, da seguire camminando all'indietro davanti a lui
   const scegli = () => { const io = GENTE.io, d = p => Math.hypot(p.x - io.x, p.z - io.z); return (GENTE.tutti || []).filter(p => p.t === 'f' && !p.ombra && !p.via && d(p) < 45 && Math.hypot(p.x, p.z) > 17 && Math.hypot(p.x, p.z) < 52).sort((p, r) => (p.duo ? 6 : 0) + d(p) - (r.duo ? 6 : 0) - d(r))[0] || null; };
-  const alto = () => innerWidth < innerHeight;
+  const alto = () => SCHERMO.w < SCHERMO.h;
   // dal mare verso la porta della città
   const MARE = { s: 6.2, titolo: true, f: (k, cam) => { const e = lis(k); a.set(27 + 24 * e, 2.4 + 25 * Math.pow(e, 1.35), 352 - 52 * e); b.set(0, 27 - 9 * e, 40); guarda(cam, a, b); lente(cam, alto() ? 60 : 42); } };
   const VOLTO = { s: 4.6, f: (k, cam) => { const p = volto; if (!p) return false; const g = p.giro + .62 - .5 * lis(k), r = 1.55 - .45 * lis(k); a.set(p.x + Math.sin(g) * r, 1.62, p.z + Math.cos(g) * r); b.set(p.x, 1.6 - .05 * k, p.z); guarda(cam, a, b); lente(cam, alto() ? 46 : 32); return true; } };

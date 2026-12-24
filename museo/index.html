@@ -10,13 +10,13 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/"><meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/museo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1712"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="I-Piero">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon-32.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#fff8ec;--scuro:#1d1712;--oro:#f0c46c;--linea:#ffffff2e;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#2a2019;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}html,body{margin:0;height:100%;overflow:hidden;background:#2a2019;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:10px;background:none;padding:0 14px}
 :focus-visible{outline:3px solid var(--oro);outline-offset:2px}
@@ -141,13 +141,23 @@ body:not(.dentro):not(.leggera) .foglio{z-index:11}@media(max-width:389px){#dest
 <section id="film" hidden><video id="v1" muted playsinline></video><video id="v2" muted playsinline></video><video id="ritr" class="ritratto" muted loop playsinline poster="film/senecio.jpg" src="film/senecio.mp4" preload="none"></video><button id="fMuto">Voce accesa</button><div id="fCarta" hidden><b></b><span></span></div><span id="illu">Immagini illustrative</span><div id="fSotto"><div class="in"><h2 id="fTit"></h2><p id="fTesto" aria-live="polite"></p><ul id="fPunti"></ul><p id="fNota"></p><details id="fFontiBox"><summary>Le fonti di Senecio</summary><div id="fFonti"></div></details><div class="filo"><i id="fBar"></i></div><div class="riga"><button class="pr" id="fAzione"></button><button class="sec" id="fPrec">Indietro</button><button class="sec" id="fPausa">Pausa</button><button class="sec" id="fSucc">Avanti</button><button class="sec" id="fEsci"></button><span id="fNum"></span></div></div></div></section>
 <section id="ingresso"><video id="vIng" autoplay muted loop playsinline poster="film/piazza.jpg" src="film/piazza.mp4"></video><h1>I-Piero</h1><p class="frase">La normalità non esiste</p><p class="motto">Le piattaforme si sfogliano. <b>I-Piero si abita.</b></p><p>Tante città che formano una sola città dell’arte, con 50.000 spazi. Dal telefono e dal PC. Le immagini sono illustrative.</p><div id="carica"><p id="fase">Preparo il cantiere</p><div id="barra"><i></i></div></div><div id="senza" hidden><button class="pr" id="sFilm">Visita la città in video</button><button class="sec" id="sProva">Riprova in 3D</button></div><div id="porte" hidden><button class="pr" id="eVisita">Entra con Senecio</button><button class="sec" id="eEntra">Esplora da solo</button></div></section>
 <script>
+// lo schermo vero: su iPhone innerWidth e innerHeight si rimpiccioliscono quando la pagina viene ingrandita con due dita, e la scena restava tagliata. La tela invece misura sempre quanto lo schermo.
+var SCHERMO = { w: innerWidth, h: innerHeight, leggi: function () { var c = document.getElementById('c'); if (c && c.clientWidth && c.clientHeight) { SCHERMO.w = c.clientWidth; SCHERMO.h = c.clientHeight; } return SCHERMO; } }; SCHERMO.leggi(); addEventListener('resize', SCHERMO.leggi);
+// due dita non ingrandiscono la pagina, solo le pagine dei cataloghi. Se è già ingrandita, il gesto resta libero per tornare indietro.
+(function () {
+  var libero = function (e) { var v = window.visualViewport; return v && v.scale > 1.01 || e.target.closest && e.target.closest('#libro'); }, ferma = function (e) { if (e.cancelable && !libero(e)) e.preventDefault(); }, o = { passive: false };
+  document.addEventListener('gesturestart', ferma, o); document.addEventListener('gesturechange', ferma, o);
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) ferma(e); }, o);
+})();
+</script>
+<script>
 // connessione debole: se un pezzo non arriva, lo si dice e si può riprovare
 addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { var f = document.getElementById('fase'); if (f.dataset.ko) return; f.dataset.ko = 1; f.textContent = 'La connessione si è interrotta prima di finire. '; var b = document.createElement('button'); b.className = 'pr'; b.textContent = 'Riprova'; b.onclick = function () { location.reload(); }; f.parentNode.appendChild(b); document.getElementById('barra').hidden = true; } }, true);
 </script>
 <script>
 // PC: tutta la città. Telefoni e tablet: prima la versione leggera, il 3D solo se lo si chiede.
 (function () {
-  var V = window.V_FILE = '?v=1798104209', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
+  var V = window.V_FILE = '?v=1798104402', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
   var BASE = ["calendario", "opere", "dati", "storie", "aa29", "guida", "idee", "babele-dati", "babele", "personaggi", "avatar", "incontri", "casa", "leggera"], TRE = ["three.min", "luce", "ombre", "kit", "nitore", "dettaglio", "materia", "resa", "stili", "vetri", "mondo", "interni", "gallerie", "ponti", "torre", "installazioni", "museo", "nitido", "stanze", "natura", "uccelli", "figure", "volti", "vivi", "umani", "corpo", "guardaroba", "bestie", "fauna", "volanti", "alati", "insetti", "meraviglie", "neon", "mezzi", "fantasia", "bestiario", "notturni", "gente", "quadri", "pennello", "delizie", "balena", "quadro-seurat", "quadro-gogh", "quadro-ideale", "quadro-onda", "quadro-ninfee", "quadro-stige", "quadro-urlo", "quadro-viandante", "quadro-battesimo", "caffe", "quartieri", "feste", "citta", "gioco", "vita", "gadget", "chiave", "suoni", "apertura", "app"];
   var carica = function (nomi, poi) { nomi.forEach(function (n, i) { var s = document.createElement('script'); s.src = 'js/' + n + '.js' + V; s.async = false; if (poi && i === nomi.length - 1) s.onload = poi; document.body.appendChild(s); }); };
   if (PC) carica(BASE.concat(TRE)); else carica(BASE, function () { LEGGERA.avvia(function () { carica(TRE); }); });

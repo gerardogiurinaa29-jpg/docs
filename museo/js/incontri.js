@@ -74,7 +74,7 @@ const INCONTRI = (() => {
   const mia = () => MUSEO.dentro ? 'm' : MONDO.interno ? 's:' + (STANZE.qui ? STANZE.qui.id : '') : 'c', vedo = o => o.z === mia();
   // dove disegnarli: si scivola verso l'ultima posizione ricevuta
   I.anima = dt => {
-    if (GENTE.io.saluta > 0) GENTE.io.saluta -= dt; const zona = mia(), s = STANZE.qui, W = innerWidth, h = innerHeight;
+    if (GENTE.io.saluta > 0) GENTE.io.saluta -= dt; const zona = mia(), s = STANZE.qui, W = SCHERMO.w, h = SCHERMO.h;
     for (const o of I.ospiti) {
       o.vis = o.z === zona; if (o.detto > 0 && (o.detto -= dt) <= 0) o.el.firstChild.textContent = ''; o.sem = o.detto > 0 ? .9 : .7; if (!o.vis) { o.salta = true; o.el.style.display = 'none'; continue; }
       const st = zona[0] === 's' && s, X = o.mx + (st ? s.entra.x : 0), Z = o.mz + (st ? s.entra.z : 0), D = Math.hypot(X - o.x, Z - o.z0); if (o.salta || D > 14) { o.salta = false; o.x = X; o.z0 = Z; o.y = o.my; o.a = o.ma; o.passo = 0; }
