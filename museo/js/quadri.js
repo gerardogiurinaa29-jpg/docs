@@ -2,7 +2,7 @@
 // con i colori, le pennellate e le figure ritagliate dal quadro vero. Se ne tiene in memoria uno solo alla volta.
 const QUADRI = { lista: [], fa: {}, qui: false, V: '?q=1' };
 {
-const V3 = THREE.Vector3, TAU = Math.PI * 2, POSTI = [4, 8, 10, 14, 20, 22, 26, 28, 32, 34, 38, 44, 46, 50, 52, 56, 58, 62, 64], RG = 174.5;
+const V3 = THREE.Vector3, TAU = Math.PI * 2, POSTI = [4, 8, 10, 14, 20, 22, 26, 28, 32, 34, 38, 44, 46, 52, 56, 58, 62, 64], RG = 174.5;
 QUADRI.aggiungi = q => { const a = POSTI[QUADRI.lista.length] / 96 * TAU; QUADRI.lista.push(Object.assign(q, { a, n: QUADRI.lista.length + 1, c: new V3(Math.sin(a) * RG, 0, Math.cos(a) * RG), passo: new V3(Math.sin(a) * (RG - 3.4), 0, Math.cos(a) * (RG - 3.4)) })); };
 // niente alberi davanti alle cornici
 QUADRI.sgombro = (x, z) => QUADRI.lista.some(q => { const s = x * Math.sin(q.a) + z * Math.cos(q.a), l = Math.abs(x * Math.cos(q.a) - z * Math.sin(q.a)); return s > 150 && s < 180 && l < 5.5; });

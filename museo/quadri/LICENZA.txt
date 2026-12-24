@@ -45,3 +45,6 @@ Non contiene fotografie dei dipinti: modigliani.webp è una veduta della scena s
 
 Il bar delle Folies-Bergère: ricostruzione tridimensionale originale, ispirata al dipinto di Édouard Manet del 1882 (l'autore è morto nel 1883), di pubblico dominio.
 Non contiene fotografie del dipinto: manet.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La musica è il Galop di Offenbach già presente in musica/ (crediti in musica/LICENZA.txt).
+
+La lattaia: ricostruzione tridimensionale originale, ispirata ai dipinti La lattaia (1658 circa) e La ragazza con l'orecchino di perla (1665 circa) di Johannes Vermeer (morto nel 1675), di pubblico dominio.
+Non contiene fotografie dei dipinti: vermeer.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La carta geografica è inventata.
