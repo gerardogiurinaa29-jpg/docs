@@ -34,3 +34,5 @@ Federo, Playfair Display); i sette manifesti d'epoca sono quelli elencati sopra.
 strati.webp: trame calcolate da noi, con la grana delle foto CC0 elencate in materia/LICENZA.txt.
 sala.webp: veduta del nostro caffè.
 «La Comète Folle» è un locale inventato, con facciata, insegna e figure originali.
+
+caffe-cabaret.js, sala e spettacolo «La Comète Folle»: nome, scene, costumi e coreografia originali di I-Piero. Musica: vedi musica/LICENZA.txt (Galop di Offenbach, incisione del 1914).
