@@ -55,7 +55,7 @@ const FATTI = {
   fuoco: () => { const n = banda(60, 420); let c = 0; return disegna(4, () => { if (Math.random() < .0009) c = caso(.3, .9); c *= .985; return n() * 1.3 + rum() * c * .7; }); },
   notte: () => accordo([[73.4, .16, 1], [110, .13, 2], [164.8, .09, 3], [220, .05, 2], [329.6, .03, 5]]), inferi: () => accordo([[41.2, .26, 1], [58.3, .2, 2], [61.7, .16, 3], [87.3, .07, 5], [123.5, .03, 7]]), incanto: () => accordo([[82.4, .15, 1], [116.5, .11, 3], [155.6, .08, 2], [233.1, .05, 5], [311.1, .03, 4]])
 };
-const REG = { voci: 14, uccelli: 22, onde: 22, acqua: 10, grilli: 12, sciabordio: 14, gabbiano: 0, nitrito: 0, barrito: 0 }; // registrazioni: secondi dell'anello, 0 se suonano una volta sola
+const REG = { voci: 14, uccelli: 22, onde: 22, acqua: 10, grilli: 12, sciabordio: 14, gabbiano: 0, nitrito: 0, barrito: 0, '../musica/can-can': 70 }; // registrazioni: secondi dell'anello, 0 se suonano una volta sola
 const VARIE = { tacco: 5, punta: 3, scarpa: 5, legno: 4, vetro: 4, erba: 4, schizzo: 3, zoccolo: 5, zolla: 3, tonfo: 3, giunto: 3, remata: 3, sbuffo: 2, frullo: 3, ala: 3, uccellino: 7, tuba: 2, rana: 3, corda: 6, scintilla: 4, cigolio: 2 }, TONI = [1, 1.06, .94, 1.12, .9, 1.19, .84];
 const pronti = {}, usati = {}, attesa = {};
 const suonoDi = n => { // restituisce il suono se c'è già; se è una registrazione, la chiede e intanto tace
