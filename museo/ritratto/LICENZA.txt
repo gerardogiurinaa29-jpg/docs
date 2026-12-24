@@ -1,0 +1,4 @@
+reti.bin contiene i pesi di tre reti di MediaPipe 0.10.21 (Copyright The MediaPipe Authors), convertiti in un solo file:
+face_detection_short_range, face_landmark, selfie_segmentation.
+Licenza Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Il codice che le esegue è in museo/js/ritratto-rete.js.
