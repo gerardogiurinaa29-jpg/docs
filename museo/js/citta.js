@@ -297,7 +297,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   { const n = 240, g = surf((u, v) => { const a = u * TAU, h = 1.9 * Math.max(0, 60 * Math.sin(a * 3 + 1) + 40 * Math.sin(a * 7 + 2) + 22 * Math.sin(a * 17) + 10 * Math.sin(a * 41 + 1) + 40) * (Math.cos(a) > .93 ? 0 : 1); return [Math.sin(a) * (4300 - v * -260), -8 + h * Math.sin(v * 1.57), Math.cos(a) * (4300 - v * -260)]; }, n, 5); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#6f7a6a', roughness: 1, side: THREE.DoubleSide })); scene.add(m); }
 
   // ---------- abitanti ----------
-  LUCE_CITTA.contatto(renderer, scene); CITTA.dirVia = i => dir(ang(i)); await UMANI.carica(U, K.HD > 1).catch(e => console.warn('persone', e)); GENTE.crea(scene, U);
+  LUCE_CITTA.contatto(renderer, scene); CITTA.dirVia = i => dir(ang(i)); await UMANI.carica(U, K.HD > 1).catch(e => console.warn('persone', e)); GENTE.crea(scene, U); OMBRE.crea();
 
   await progress(94, 'Regolo il cielo');
 };
