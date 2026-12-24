@@ -40,28 +40,30 @@ void muoviOssa(){ float k=clamp(st.y,0.,1.),q=st.w,T=t+q*61.; gT=0.; for(int i=0
  mat4 A,B; if(k<.99) A=brano(c,(cP.y>.5?1.:T*c.z*(.85+.3*fract(q*17.)))); if(k>.01) B=brano(uK[0],st.x*.1591549*uK[0].y); gOs=k<=.01?A:k>=.99?B:A*(1.-k)+B*k; }`;
 const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines || {}, { PESI: pesi }); m.customProgramCacheKey = () => 'umano' + pesi + !!ombra + !!m.normalMap;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, C.u); s.uniforms.t = U.t;
-    s.vertexShader = VERT + '\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vTi=cV; vSt=vec3(cP.x,st.w,gT); vOr=cP.y;').replace('#include <beginnormal_vertex>', 'muoviOssa(); vSt.z=gT; vec3 objectNormal=(vec4(normal.xyz,0.)*gOs).xyz; float su=st.z*(1.-clamp(st.y,0.,1.))*(.13+.06*sin(t*.31+st.w*17.))*gT; objectNormal=suGiu(objectNormal,-su);').replace('#include <begin_vertex>', `vec3 pR=mix(uLo,uHi,position); vAlt=pR.y;
+    s.vertexShader = VOLTI.vPars + VERT + '\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vTi=cV; vSt=vec3(cP.x,st.w,gT); vOr=cP.y;' + VOLTI.vMain).replace('#include <beginnormal_vertex>', 'muoviOssa(); vSt.z=gT; vec3 objectNormal=(vec4(normal.xyz,0.)*gOs).xyz; float su=st.z*(1.-clamp(st.y,0.,1.))*(.13+.06*sin(t*.31+st.w*17.))*gT; objectNormal=suGiu(objectNormal,-su);').replace('#include <begin_vertex>', `vec3 pR=mix(uLo,uHi,position); vAlt=pR.y;
  vec3 transformed=(vec4(pR,1.)*gOs).xyz;
 #if PESI==4
  { float f=abs(fract(t*(.19+.05*st.w)+st.w*7.)-.5),b=1.-smoothstep(.006,.02,f),lp=0.; for(int i=0;i<4;i++) if(bi[i]>6.5&&bi[i]<8.5) lp+=bw[i]; transformed.y-=lp*b*.011; transformed.z+=lp*b*.002; }
 #endif
  transformed-=uCollo; transformed=suGiu(transformed,-su)+uCollo;`);
-    s.fragmentShader = 'uniform sampler2D uViso,uAbito; uniform vec2 uHd; uniform float uLm,uVe,uVi; varying vec3 vTi,vSt; varying float vAlt,vOr; float gPe=0.,gCa=0.,gOc=0.,gGr=0.; float pH(vec2 p){ p=fract(p*vec2(123.34,456.21)+.137); p+=dot(p,p+45.32); return fract(p.x*p.y); } float pN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(pH(i),pH(i+vec2(1,0)),f.x),mix(pH(i+vec2(0,1)),pH(i+vec2(1,1)),f.x),f.y); }\n' + s.fragmentShader.replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); float zo=vMapUv.x;
+    s.fragmentShader = 'uniform sampler2D uViso,uAbito; uniform vec2 uHd; uniform float uLm,uVe,uVi; varying vec3 vTi,vSt; varying float vAlt,vOr; ' + VOLTI.pars + '' + s.fragmentShader.replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); float zo=vMapUv.x;
 #if PESI==4
  if(zo>.4&&zo<.8&&uHd.x>0.) tx.rgb=mix(tx.rgb,texture2D(uViso,vec2((zo-.4)*2.5,vMapUv.y)).rgb,uHd.x); else if(zo<.4&&uHd.y>0.) tx=mix(tx,texture2D(uAbito,vec2(zo*2.5,vMapUv.y)),uHd.y);
 #endif
- if(zo>.8){ if(tx.a<.38) discard; tx.a=1.; } else if(zo<.4){ gPe=clamp(tx.a*2.-1.,0.,1.); float ab=(1.-gPe)*vSt.x*mix(smoothstep(uVi,uVi+.03,vAlt),1.,uVe); float lu=dot(tx.rgb,vec3(.3,.59,.11))/uLm; tx.rgb=mix(tx.rgb,vTi*clamp(lu,0.,2.4),ab); } else gPe=1.; if(vOr>.5) tx.rgb=vec3(1.,.66,.24)*(.55+.9*sqrt(dot(tx.rgb,vec3(.333)))); 
- // da vicino: capelli opachi a ciocche, pelle con grana, occhi umidi, trama nei tessuti
- gCa=zo>.8?1.:zo>.4?smoothstep(.055,.018,dot(tx.rgb,vec3(.3,.59,.11)))*step(vMapUv.y,.62):0.; gOc=step(.474,zo)*step(zo,.546)*step(.84,vMapUv.y); gPe*=1.-gCa;
+ ${VOLTI.taglio()} if(zo>.8) tx.a=1.; else if(zo<.4){ gPe=clamp(tx.a*2.-1.,0.,1.); float ab=(1.-gPe)*vSt.x*mix(smoothstep(uVi,uVi+.03,vAlt),1.,uVe); float lu=dot(tx.rgb,vec3(.3,.59,.11))/uLm; tx.rgb=mix(tx.rgb,vTi*clamp(lu,0.,2.4),ab); } else gPe=1.; if(vOr>.5) tx.rgb=vec3(1.,.66,.24)*(.55+.9*sqrt(dot(tx.rgb,vec3(.333)))); 
 #if PESI==4
- if(vOr<.5){ vec2 qu=vec2(vMapUv.x*2.5,vMapUv.y); float px=max(length(dFdx(qu)),length(dFdy(qu))), pel=gPe*(1.-gOc);
-  tx.rgb=mix(tx.rgb,vec3(dot(tx.rgb,vec3(.3,.59,.11))),.15*pel);
-  float vt=(1.-smoothstep(.0004,.0012,px))*(1.-gPe)*(1.-gCa); if(vt>.01){ vec2 w=qu*760.; float tr=sin((w.x+w.y)*6.2832*.5)*.5+sin(w.y*6.2832)*.25+sin(w.x*6.2832)*.25; tx.rgb*=1.+.12*tr*vt; }
-  float vp=(1.-smoothstep(.0006,.0022,px))*pel; if(vp>.01){ float g=pN(qu*760.)*.6+pN(qu*330.)*.4; tx.rgb*=1.+(g-.5)*.17*vp; gGr=(g-.5)*vp; }
-  float vc=(1.-smoothstep(.0007,.0028,px))*gCa; if(vc>.01){ float c=pN(vec2(qu.x*620.,qu.y*24.)); tx.rgb=tx.rgb*(1.+(c-.45)*.9*vc)+vec3(.030,.024,.019)*c*c*vc; } }
+ if(vOr<.5&&zo<.4){ vec2 qu=vec2(vMapUv.x*2.5,vMapUv.y); float px=max(length(dFdx(qu)),length(dFdy(qu))), vt=(1.-smoothstep(.0004,.0012,px))*(1.-gPe); if(vt>.01){ vec2 w=qu*760.; float tr=sin((w.x+w.y)*3.1416)*.5+sin(w.y*6.2832)*.25+sin(w.x*6.2832)*.25; tx.rgb*=1.+.12*tr*vt; } }
+ if(vOr<.5) ${VOLTI.colore(q => `LUM(texture2D(uViso,${q}).rgb)`).replace('if(vi>.01)','if(vi>.01&&uHd.x>0.)')}
+#else
+ gCa=zo>.8?1.:0.; gPe*=1.-gCa;
 #endif
- diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:gOc>.5?.1:mix(mix(.87,.54+gGr*.5,gPe),.74,gCa);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vOr*.92;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
- { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(.12)*(1.-gCa),vec3(.22,.10,.06),gPe)*bo*(.35+.65*float(NUM_DIR_LIGHTS>0)); }`); }; return m; };
+ diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:' + VOLTI.ruvido + ';').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vOr*.92;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if PESI==4\n' + VOLTI.normale + '\n#endif').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if PESI==4
+${VOLTI.luce}
+#else
+ reflectedLight.indirectDiffuse*=vAo; reflectedLight.indirectSpecular*=vAo*vAo; reflectedLight.directDiffuse*=mix(1.,vAo,.35);
+#endif
+ { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(.10)*(1.-gCa),vec3(.12,.05,.03),gPe)*bo*vAo*(.35+.65*float(NUM_DIR_LIGHTS>0)); }`); VOLTI.fine(s); if (pesi === 4) OMBRE.riceve(s, VOLTI.mondo); }; if (pesi === 4 && VOLTI.punte()) m.alphaToCoverage = true; return m; };
 
 UMANI.immagine = (C, url, srgb) => new Promise(ok => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.premultiplyAlpha = false; t.anisotropy = Math.min(8, K.AN || 4); t.needsUpdate = true; ok(t); }; im.onerror = () => ok(null); im.src = url; });
 UMANI.vuoto = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); UMANI.vuoto.needsUpdate = true;
@@ -73,7 +75,8 @@ UMANI.vicini = L => { const w = K.HD > 1; if (!w && !K.ALTO) return; const D = w
 UMANI.sfuma = dt => { for (const T of UMANI.tipi || []) { const h = T.u.uHd.value; if (h.x > 0 && h.x < 1) h.x = Math.min(1, h.x + dt * 2); if (h.y > 0 && h.y < 1) h.y = Math.min(1, h.y + dt * 2); } };
 UMANI.carica = async (U, HD, base = 'umani/') => { const v = MATERIA.V, AL = !HD && K.ALTO, L = HD || AL ? UMANI.cast.slice() : UMANI.cast.slice(0, LEGGERA.livello ? 4 : UMANI.NT); const senecio = UMANI.cast.find(c => c[0] === UMANI.SEN); if (!L.includes(senecio)) L.push(senecio);
   const [A, ...R] = await Promise.all([prendi(base + 'moti.bin' + v), ...L.map(c => prendi(base + c[0] + '.bin' + v))]);
-  UMANI.tipi = R.map((C, i) => { const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
+  const CA = await Promise.all(R.map((C, i) => VOLTI.cavo(L[i][0], false, C.q.length / 4)));
+  UMANI.tipi = R.map((C, i) => { const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); at('ao', CA[i], 1, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
     const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uOssa: { value: ossa(C, A) }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: L[i][0] === 'Male_Adult_08' ? .87 : .93 } };
     // l'abito e il volto arrivano mentre la città è già aperta: prima di allora la persona non si vede
     const metti = t => { const v = T.map; for (const m of T.mats) { m.map = t; if (!v) m.needsUpdate = true; } T.map = t; T.visto = true; if (v) v.dispose(); }, rilievo = n => { if (n) for (const m of T.mats) if (m.defines.PESI > 1) { m.normalMap = n; m.normalScale = new THREE.Vector2(.8, -.8); m.needsUpdate = true; } T.nor = n; };

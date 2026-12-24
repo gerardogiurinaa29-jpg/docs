@@ -7,10 +7,10 @@ const tela = OMBRE.tela = n => { const d = new T.DepthTexture(n, n, T.UnsignedIn
 // gli stessi corpi della folla, con lo stesso movimento e una rete più leggera
 const copie = () => GENTE.reti().map(m => { const g = new T.BufferGeometry(), da = m.im.geometry; for (const k in da.attributes) g.setAttribute(k, da.attributes[k]); g.setIndex(m.ombra || da.index); const o = new T.InstancedMesh(g, UMANI.sagoma(m.T, 2), 1); o.instanceMatrix = m.im.instanceMatrix; o.frustumCulled = false; o.userData.m = m; return o; });
 OMBRE.crea = () => { if (!OMBRE.attive() || !UMANI.pronti) return; cam = new T.OrthographicCamera(-LATO, LATO, LATO, -LATO, 1, 140); S = new T.Scene(); S2 = new T.Scene(); S.matrixWorldAutoUpdate = false; S.children = copie(); mat = S2.overrideMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false }); OMBRE.pronta = true; };
-let vuota = true;
+let vuota = true; OMBRE.prepara = r => { if (!OMBRE.attive()) return; if (!rt) tela(1024); if (vuota) { const t0 = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(true, true, false); r.setRenderTarget(t0); vuota = false; } };
 OMBRE.disegna = (r, scene, vista, sole, forza) => {
   // la mappa va preparata anche quando non serve: di notte i muri la leggono lo stesso e, se non c'è, non si disegnano
-  if (rt && vuota) { const t0 = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(true, true, false); r.setRenderTarget(t0); vuota = false; }
+  OMBRE.prepara(r);
   if (!OMBRE.pronta) return; if (forza < .4 || sole.y < .08 || vista.position.y > 14) { u.oK.value = 0; return; }
   const n = K.HD > 1 ? 2048 : NITORE.grado > 1 ? 2048 : 1024; if (n !== grado) tela(n);
   vista.getWorldDirection(av); av.y = 0; av.normalize(); c.copy(vista.position).addScaledVector(av, LATO * .72); c.y = .9; cam.position.copy(c).addScaledVector(sole, 70); cam.lookAt(c); cam.updateMatrixWorld();
