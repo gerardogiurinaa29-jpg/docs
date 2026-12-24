@@ -51,7 +51,7 @@ const LEGGERA = (() => {
     $('#eVisita').textContent = 'Visita la città con Senecio'; $('#eVisita').onclick = visita; $('#eEntra').hidden = true;
     BABELE.monta({ apri }); b('pBab', 'sec', 'La Babele dell’Arte e l’album', BABELE.apri); b('pArt', 'sec', qui ? 'Le opere di ' + qui.n : 'Guarda le opere dei 92 artisti', qui ? () => artista(qui) : elenco); MUSICA.monta(); b('pMus', 'sec', 'Musica e canzoni d’epoca', () => apri('#musica')); b('p3D', 'sec', ko ? 'Riprova in 3D' : 'Prova la città in 3D', tre);
     const nota = el('p', '', caduta ? 'La città in 3D si è interrotta: è pesante per questo telefono. Con Senecio la visiti in video.' : 'Il 3D è pesante e su alcuni telefoni può chiudersi. Dal PC si vede al meglio.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); porte.append(nota); porte.hidden = false;
-    IDEE.monta({ apri, chiudi, artista, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta });
+    IDEE.monta({ apri, chiudi, artista, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta }); INAUGURA.monta({ apri, chiudi, tre, caduta });
     if (BABELE.arrivo()) return;
     if (caduta) return; // dopo una chiusura si riparte sempre dalla copertina
     if (qui) artista(qui); else if (hash === 'babele') BABELE.apri(); else if (hash === 'aa29') aa29(); else if (hash === 'spazi') apri('#spazi');

@@ -2,7 +2,9 @@
 // Si carica prima del 3D, quindi funziona anche nella versione leggera per telefono. Senza server: collezioni e inviti viaggiano dentro il link.
 
 // Il prossimo vernissage. Finché è null, in città non compare nulla. Per annunciarlo:
-// { titolo: '…', artista: 'm03', inizio: '2027-01-15T18:30:00+01:00', minuti: 60, link: 'https://… (videochiamata, facoltativo)', testo: '…' }
+// { titolo: '…', artista: 'm03', inizio: '2027-01-15T18:30:00+01:00', minuti: 60, link: 'https://… (videochiamata, facoltativo)', testo: '…',
+//   corpo: 'Female_Adult_05' (l'avatar dell'artista, da PERSONE in avatar.js), benvenuto: ['…'], parole: [['frase sulla prima opera', '…'], …] }
+// benvenuto e parole sono ciò che l'avatar dice nella sala (inaugura.js): solo parole scritte o approvate dall'artista. Se mancano, parla una presentazione con i dati già pubblicati.
 const VERNISSAGE = null;
 
 const IDEE = (() => {
@@ -89,7 +91,7 @@ const IDEE = (() => {
   const vernissage = I.vernissage = () => {
     const t = Date.now(), manca = giorno(vI) - giorno(); V_('.chi').textContent = t > vF ? 'Il vernissage è passato, la mostra resta aperta' : t > vI - 9e5 ? 'Vernissage in corso' : manca === 0 ? 'Vernissage, oggi' : manca === 1 ? 'Vernissage, domani' : `Vernissage, fra ${manca} giorni`;
     V_('h2').textContent = Ve.titolo; V_('.di').textContent = `${vA.n}, ${quando()}`; V_('.testo').textContent = Ve.testo || ''; V_('.grandi').replaceChildren(...vA.o.map((_, n) => trova(vA.id + '-' + n)).map(o => miniatura(o, () => scheda(o), '', true)));
-    const en = V_('.en'); en.hidden = !Ve.link || t > vF; if (Ve.link) en.href = Ve.link; V_('.wa').href = wa(`Un invito per te: ${Ve.titolo}, vernissage di ${vA.n} a I-Piero\n${quando()}\n${DOCS}museo/?vernissage`); V_('.ic').hidden = t > vF; V_('.sa').onclick = () => sala({ t: Ve.titolo, di: vA.n, o: vA.o.map((_, n) => trova(vA.id + '-' + n)) });
+    const en = V_('.en'); en.hidden = !Ve.link || t > vF; if (Ve.link) en.href = Ve.link; V_('.wa').href = wa(`Un invito per te: ${Ve.titolo}, vernissage di ${vA.n} a I-Piero\n${quando()}\n${DOCS}museo/?vernissage`); V_('.ic').hidden = t > vF; V_('.sa').onclick = () => INAUGURA.entra();
     V_('.ic').onclick = () => { const z = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), e = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), a = el('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//I-Piero//Vernissage//IT', 'BEGIN:VEVENT', `UID:vernissage-${z(vI)}@i-piero`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(vI)}`, `DTEND:${z(vF)}`, `SUMMARY:${e('Vernissage I-Piero: ' + Ve.titolo)}`, `DESCRIPTION:${e(vA.n + '\n' + DOCS + 'museo/?vernissage')}`, `URL:${Ve.link || DOCS + 'museo/?vernissage'}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' })); a.download = 'vernissage-i-piero.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     H.apri('#vernissageF');
   };

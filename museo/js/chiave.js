@@ -9,8 +9,9 @@ const CHIAVE = { attesa: /[?&]chiave\b/.test(location.search) };
     const t = new THREE.Texture(o.im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = K.AN || 8; t.needsUpdate = true;
     const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); q.userData.mia = 1; q.applyMatrix4(Q.M.clone().multiply(P(0, 0, .04))); GAL.c.scene.add(q);
     for (const e of [-1, 1]) { Q.pezzo('iOro', new THREE.BoxGeometry(.08, h + .16, .08), P(e * (w / 2 + .04), 0, 0), '#ffd98a', 1.3); Q.pezzo('iOro', new THREE.BoxGeometry(w, .08, .08), P(0, e * (h / 2 + .04), 0), '#ffd98a', 1.3); }
-    const p = new THREE.Vector3(x, y, z).applyMatrix4(Q.M), n = new THREE.Vector3(nx, 0, nz).transformDirection(Q.M); MONDO.opere.push({ q: ARTISTI.indexOf(o.a), a: o.a, num: o.n, p, n, gal: Q.zona, y: S.quota || 0 });
+    if (o.finta) return; const p = new THREE.Vector3(x, y, z).applyMatrix4(Q.M), n = new THREE.Vector3(nx, 0, nz).transformDirection(Q.M); MONDO.opere.push({ q: ARTISTI.indexOf(o.a), a: o.a, num: o.n, p, n, gal: Q.zona, y: S.quota || 0 });
   };
+  CHIAVE.appendi = appendi; // la usa anche il vernissage; un'opera «finta» si appende senza scheda
   STANZE.tipi.personale = { n: 'Galleria', w: 6.6, d: 7.8, h: 4, chi: [], p: [0, 6.3, 'Uno spazio così per le tue opere', 'spazi'], fa: (Q, r, o) => {
     const S = Q.S, col = '#f8f3e8'; S.amb = [.5, .48, .45]; for (let z = 2.1; z < S.d - 1; z += 2.9) S.luci.push({ p: [0, S.h - .4, z], c: '#fff0d8', i: 3 }); const op = o.opere, L = o.posti || [['fondo', 0, 1.85, 2.3], ['sx', 4.4, 1.8, 2.2], ['dx', 4.4, 1.8, 2.2]]; GAL.fari(S, L.map(l => l.slice(0, 3)), 1.7, '#fff1d8');
     GAL.guscio(Q, '#efe4cd'); Q.pav('iSpina', 1.8, '#f6dfc0'); Q.soff('iP', 1, '#fbf7ee'); for (const a of ['sx', 'dx', 'fondo']) Q[a]('iP', 1, a === 'fondo' ? '#7c3b46' : col);
