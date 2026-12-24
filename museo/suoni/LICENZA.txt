@@ -1,0 +1,15 @@
+Suoni della città I-Piero
+
+Quasi tutti i suoni sono generati dal codice (js/suoni.js). Queste registrazioni sono state tagliate, filtrate, rese ad anello e ricompresse:
+
+voci.mp3        Restaurant Ambiance, stephan. Pubblico dominio. https://soundbible.com/1664-Restaurant-Ambiance.html
+uccelli.mp3     kvgarlic. CC0. https://freesound.org/people/kvgarlic/sounds/156826/
+onde.mp3        Luftrum. CC BY (Creative Commons Attribuzione). https://freesound.org/people/Luftrum/sounds/48412/
+acqua.mp3       gluckose. CC0. https://freesound.org/people/gluckose/sounds/333987/
+sciabordio.mp3  Falcet. CC0. https://freesound.org/people/Falcet/sounds/439365/
+grilli.mp3      Crickets Chirping At Night, Lisa Redfern. Pubblico dominio. https://soundbible.com/2083-Crickets-Chirping-At-Night.html
+gabbiano.mp3    Gull 2, avphillips. Pubblico dominio. https://commons.wikimedia.org/wiki/File:Gull_2.ogg
+nitrito.mp3     Wiehern, Hü. Pubblico dominio. https://commons.wikimedia.org/wiki/File:Wiehern.ogg
+barrito.mp3     Elephant voice - trumpeting, தகவலுழவன். CC0. https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
+
+Le prime sei vengono dalla raccolta di Blanket (github.com/rafaelmardojai/blanket), che ne elenca autori e licenze in SOUNDS_LICENSING.md.
