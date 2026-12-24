@@ -23,7 +23,11 @@ fa(G, [citta], s) {
     #ifdef USE_INSTANCING
     M=M*instanceMatrix;
     #endif
-    vec4 w=M*vec4(position,1.); vP=w.xyz-O; vN=normalize(mat3(M)*normal); vK=color; vO=position*length(M[0].xyz); gl_Position=projectionMatrix*viewMatrix*w; }`;
+    vec4 w=M*vec4(position,1.), l=vec4(position,1.);
+    #ifdef USE_INSTANCING
+    l=instanceMatrix*l;
+    #endif
+    vP=w.xyz-O; vN=normalize(mat3(M)*normal); vK=color; vO=position*length(M[0].xyz); gl_Position=projectionMatrix*modelViewMatrix*l; }`;
   const pelle = (extra = '') => QUADRI.materia(un, VS, `${ARIA} varying vec3 vP,vN,vO; varying vec4 vK; void main(){ vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.), w=abs(N); w/=w.x+w.y+w.z; vec3 c=pow(vK.rgb,vec3(2.2)); float g=qn(vO.zy*21.)*w.x+qn(vO.xz*21.)*w.y+qn(vO.xy*21.)*w.z, g2=qn(vO.zy*5.)*w.x+qn(vO.xz*5.)*w.y+qn(vO.xy*5.)*w.z; c*=.80+.22*g+.22*g2; float ao=vK.a; ${extra} vec3 o=luce(c,N,vP,ao); ${extra ? 'o+=arde;' : ''} gl_FragColor=vec4(aria(o,vP),1.);${QUADRI.FINE}}`, { side: THREE.DoubleSide });
   const M0 = pelle(), MF = pelle('float hot=smoothstep(.25,.5,vK.r-vK.b)*smoothstep(.55,.8,vK.r); vec3 arde=vec3(2.2,.75,.16)*hot*(.75+.25*sin(t*6.+vP.x*2.+vP.y*3.));');
 

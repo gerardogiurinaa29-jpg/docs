@@ -36,3 +36,6 @@ Non contiene fotografie del dipinto: battesimo.webp è una veduta della scena st
 
 La classe di danza: ricostruzione tridimensionale originale, ispirata al dipinto di Edgar Degas del 1874 (l'autore è morto nel 1917), di pubblico dominio.
 Non contiene fotografie del dipinto: degas.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+
+Ta matete: ricostruzione tridimensionale originale, ispirata al dipinto di Paul Gauguin del 1892 (l'autore è morto nel 1903), di pubblico dominio.
+Non contiene fotografie del dipinto: gauguin.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
