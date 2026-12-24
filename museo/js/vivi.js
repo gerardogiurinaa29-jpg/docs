@@ -138,7 +138,7 @@ const molle = (p, v, t, dt, o, hx, hy, hz, cg, sg, kk, fase) => { const dentro =
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { v.cv[c] += (F[c] - v.cap[c] * 95 - v.cv[c] * 6.5) * d; v.cap[c] = lim(v.cap[c] + v.cv[c] * d, -.075, .075); const g = c === 1 ? 0 : c === 0 ? F[0] * .8 + f2 + sin(fase) * 1.5 * kk : F[2] * .8 + sin(fase * 2 + 1) * 1.1 * kk; v.sv[c] += (g - v.sto[c] * 60 - v.sv[c] * 6) * d; v.sto[c] = lim(v.sto[c] + v.sv[c] * d, -.07, .07); } };
 
 // ---------- chi gioca: passo, corsa leggera, corsa e scatto si fondono con la velocità ----------
-const LUNGHE = /^(dama|nonna|dante|galileo|leonardo|ipazia|frida|curie|artemisia|rinascimento|turbante|morisot|signora900|ballerina|statua)/, CORSE = ['run_slow_01', 'run_neutral', 'run_fast_01'], Q3 = new Float32Array(100), P3 = new Float32Array(3);
+const LUNGHE = /^(dama|nonna|dante|galileo|leonardo|ipazia|frida|curie|artemisia|rinascimento|turbante|morisot|signora900|ballerina|statua|sirena|arpia|gatta|sfinge)/, CORSE = ['run_slow_01', 'run_neutral', 'run_fast_01'], Q3 = new Float32Array(100), P3 = new Float32Array(3);
 // corsa: 0 cammina, 1 corsa leggera, 2 corsa, 3 scatto
 const andatura = (T, passo, fase, corsa) => { const i = min(2, floor(corsa)), u = dolce(corsa - i), A = i ? CORSE[i - 1] : passo, B = CORSE[i], una = (n, Q, P) => { const a = da(T, n, fase / TAU * T.vv.clip[n][1], Q, P); P[1] -= terraC(T, n); return a; }; const a = una(A, Q2, P2), b = una(B, Q3, P3); misto(Q2, P2, Q3, P3, u); return u < .5 ? a : b; };
 // K: un corpo di corpo.js; p: { x, y, z, a, incanto, opera }. Lascia le ossa pronte in K.ossa e tiene il ritmo dei passi in p.fase
