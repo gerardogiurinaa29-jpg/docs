@@ -7,7 +7,7 @@ CAFFE.luogo = { id: 'caffe-artisti', nome: CAFFE.nome, chi: 'Parigi, fra il 1870
 // la piazzetta occupa un cuneo di giardino: niente alberi né erba sotto le case. qx, qz: coordinate della piazza, con il fronte verso il centro
 const piazza = (x, z) => [z * S - x * C, RG - (x * S + z * C)];
 CAFFE.sgombro = (x, z) => { const [u, w] = piazza(x, z); return u > -20.5 && u < 24.5 && w > -26 && w < 13; };
-CAFFE.terrazza = (x, z) => { const [u, w] = piazza(x, z); return u > -18 && u < 22 && w > -23 && w < 6.6; };
+CAFFE.piano = piazza; CAFFE.terrazza = (x, z) => { const [u, w] = piazza(x, z); return u > -18 && u < 22 && w > -23 && w < 6.6; };
 { const altri = QUADRI.sgombro; QUADRI.sgombro = (x, z) => altri(x, z) || CAFFE.sgombro(x, z); }
 let A = null, entrando = null;
 const nel = (x, z) => new V3(-C * x + S * (RG - z), 0, S * x + C * (RG - z)), porta = nel(-10.8, -1.6);
@@ -29,10 +29,11 @@ CAFFE.semplice = si => { if (lontano && lontano.visible !== si) { lontano.visibl
 CAFFE.monta = app => { A = CAFFE.regia = app; };
 CAFFE.vicino = () => { if (!A || A.modo() !== 'cammina') return null; if (CAFFE.qui) return CAFFE.dentro.vicino(); if (MONDO.interno || A.io.y > 1) return null; return Math.hypot(A.io.x - porta.x, A.io.z - porta.z) < 5.5 ? ['Entra nel ' + CAFFE.nome, CAFFE.entra] : null; };
 const pezzo = n => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + n + '.js' + (window.V_FILE || ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(n)); }; document.body.append(s); });
-CAFFE.entra = () => entrando = entrando || (async () => { A.suggerisci('Apro la porta del caffè…'); try { if (typeof PARIGI === 'undefined') await pezzo('caffe-materia'); if (!window.PITTURA_ok) { await pezzo('caffe-foto'); window.PITTURA_ok = true; } if (!CAFFE.dentro) await pezzo('caffe-dentro'); await CAFFE.dentro.entra(A); } catch (e) { console.error(e); A.suggerisci('Il caffè non si è aperto. Controlla la connessione e riprova.'); } entrando = null; })();
+const basi = CAFFE.basi = async () => { if (typeof PARIGI === 'undefined') await pezzo('caffe-materia'); if (typeof EPOCA === 'undefined') await pezzo('caffe-gente'); };
+CAFFE.entra = () => entrando = entrando || (async () => { A.suggerisci('Apro la porta del caffè…'); try { await basi(); if (!window.PITTURA_ok) { await pezzo('caffe-foto'); window.PITTURA_ok = true; } if (!CAFFE.dentro) await pezzo('caffe-dentro'); await CAFFE.dentro.entra(A); } catch (e) { console.error(e); A.suggerisci('Il caffè non si è aperto. Controlla la connessione e riprova.'); } entrando = null; })();
 // da fuori: si arriva davanti alla porta
 CAFFE.vai = () => A.velo(() => { VITA.fuori(); A.chiudi(); A.setModo('cammina'); const [x, z, yaw, pitch] = CAFFE.luogo.arriva; Object.assign(A.io, { x, z, y: 0, yaw, pitch, vai: null }); });
 let riprova = 0;
-const avvicina = t => { if (!A || CAFFE.piazza && CAFFE.piazza.pronta && CAFFE.piazza.pronta() || t < riprova || MONDO.interno) return; const p = A.cam.position, c = CAFFE.luogo.c; if (Math.hypot(p.x - c.x, p.z - c.z) > 95 || p.y > 90) return; riprova = 1e9; (async () => { try { if (typeof PARIGI === 'undefined') await pezzo('caffe-materia'); if (!CAFFE.piazza) await pezzo('caffe-piazza'); await CAFFE.piazza.apri(A); } catch (e) { console.warn('piazzetta', e); riprova = t + 20; } })(); };
+const avvicina = t => { if (!A || CAFFE.piazza && CAFFE.piazza.pronta && CAFFE.piazza.pronta() || t < riprova || MONDO.interno) return; const p = A.cam.position, c = CAFFE.luogo.c; if (Math.hypot(p.x - c.x, p.z - c.z) > 95 || p.y > 90) return; riprova = 1e9; (async () => { try { await basi(); if (!CAFFE.piazza) await pezzo('caffe-piazza'); await CAFFE.piazza.apri(A); } catch (e) { console.warn('piazzetta', e); riprova = t + 20; } })(); };
 CAFFE.anima = (t, dt) => { avvicina(t); if (CAFFE.piazza && CAFFE.piazza.anima) CAFFE.piazza.anima(t, dt); if (CAFFE.dentro) CAFFE.dentro.anima(t, dt); };
 }
