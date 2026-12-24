@@ -24,3 +24,6 @@ Non contiene fotografie dei dipinti: ninfee.webp è una veduta della scena stess
 
 Caronte attraversa lo Stige: ricostruzione tridimensionale originale, ispirata al dipinto di Joachim Patinir (morto nel 1524), di pubblico dominio.
 Non contiene fotografie del dipinto: stige.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+
+L'urlo: ricostruzione tridimensionale originale, ispirata al dipinto di Edvard Munch del 1893 (l'autore è morto nel 1944), di pubblico dominio.
+Non contiene fotografie del dipinto: urlo.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
