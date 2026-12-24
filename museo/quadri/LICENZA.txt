@@ -30,3 +30,6 @@ Non contiene fotografie del dipinto: urlo.webp è una veduta della scena stessa 
 
 Il viandante sul mare di nebbia: ricostruzione tridimensionale originale, ispirata al dipinto di Caspar David Friedrich (morto nel 1840), di pubblico dominio.
 Non contiene fotografie del dipinto: viandante.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+
+Battesimo di Cristo: ricostruzione tridimensionale originale, ispirata al dipinto di Piero della Francesca (morto nel 1492), di pubblico dominio.
+Non contiene fotografie del dipinto: battesimo.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
