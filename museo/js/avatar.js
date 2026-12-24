@@ -28,8 +28,10 @@ const AVATAR = (() => {
   campo.addEventListener('focus', adatta); campo.addEventListener('blur', adatta); if (vv) { vv.addEventListener('resize', adatta); vv.addEventListener('scroll', adatta); }
   q('[type=submit]').addEventListener('pointerdown', e => e.preventDefault()); q('[type=submit]').addEventListener('mousedown', e => e.preventDefault());
 
-  const volti = () => { const G = PERSONAGGI.slice(1).concat([[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
+  const volti = () => { const G = (A.mio() ? [['Il tuo avatar', '', [['io', 'Ti somiglia']]]] : []).concat(PERSONAGGI.slice(1), [[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
     q('.volti').replaceChildren(...G.flatMap(([t, , L]) => [el('h4', '', t), ...L.map(([k, t]) => { const b = el('button', 'viso'), m = new Image(); b.type = 'button'; m.loading = 'lazy'; m.alt = ''; m.src = VISO(k); b.append(m, el('span', '', t)); b.dataset.k = k; b.setAttribute('aria-pressed', k === scelto); b.onclick = () => { scelto = k; q('.volti').querySelectorAll('.viso').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); }; return b; })])); };
+  // l'avatar fatto dalla propria foto (somiglianza.js). Gli altri dispositivi ne ricevono solo l'abito, mai il viso
+  let mio; A.mio = () => mio === undefined ? mio = mem('ipiero-io') : mio; A.mioCambia = () => { mio = undefined; }; A.perAltri = k => k !== 'io' ? k : A.mio() ? A.mio().o.corpo : PERSONE[2][0];
   // poi: che cosa fare appena registrati, per esempio entrare in un incontro
   A.apri = poi => { const v = document.querySelector('.foglio:not([hidden])'); if (v !== f) da = v ? v.id : ''; dopo = typeof poi === 'function' ? poi : null; scelto = A.persona().k; volti(); q('form').hidden = false; q('.fatto').hidden = true; q('.err').textContent = ''; q('#reNome').value = A.nome;
     q('h2').textContent = io ? 'Cambia nome o avatar' : 'Registra il tuo avatar'; q('.t').textContent = io ? '' : `Scegli chi essere, dagli un nome e ricevi ${DONO} Piero.`; q('[type=submit]').textContent = io ? 'Salva' : `Registra e ricevi ${DONO} Piero`; H.apri('#registraF'); };
