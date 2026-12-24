@@ -1,7 +1,7 @@
 // Piero della Francesca, Battesimo di Cristo, 1450 circa, National Gallery, Londra. Opera di pubblico dominio (l'autore è morto nel 1492).
 // Costruito da zero: figure e alberi scolpiti, colline, fiume e cielo disegnati. Il fiume è uno specchio vero: sotto l'acqua c'è la stessa scena capovolta.
 QUADRI.aggiungi({ id: 'battesimo', nome: 'Il Battesimo', titolo: 'Battesimo di Cristo', autore: 'Piero della Francesca', anno: '1450 circa', w: 2.6, h: 3.7, img: 'battesimo.webp', yaw: 0,
-suoni: { strati: { ruscello: .22, uccelli: .3, vento: .1 }, eventi: [], suolo: 'erba', eco: .05 },
+suoni: { strati: { acqua: .16, uccelli: .3, vento: .1 }, eventi: [], suolo: 'erba', eco: .05 },
 file: () => [['citta.webp']],
 fa(G, [citta], s) {
   const V3 = THREE.Vector3, HD = K.HD > 1, R = K.rng(1450), un = { occhio: { value: new V3() }, O: { value: new V3() } }, sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
