@@ -1,6 +1,6 @@
 // Paul Gauguin, Ta matete (Il mercato), 1892, Kunstmuseum, Basilea. Opera di pubblico dominio (l'autore è morto nel 1903).
 // Costruito da zero: figure scolpite, alberi, spiaggia e laguna disegnati a campiture piatte chiuse da un contorno blu, come le vetrate che lui amava.
-QUADRI.aggiungi({ id: 'gauguin', nome: 'Ta matete', titolo: 'Ta matete (Il mercato)', autore: 'Paul Gauguin', anno: '1892', w: 3.4, h: 2.7, img: 'gauguin.webp', yaw: 0, portale: [3.7, 1.7, -2.3, 1],
+QUADRI.aggiungi({ id: 'gauguin', nome: 'Ta matete', titolo: 'Ta matete (Il mercato)', autore: 'Paul Gauguin', anno: '1892', w: 3.4, h: 2.7, img: 'gauguin.webp', yaw: 0,
 suoni: { strati: { onde: .16, uccelli: .3, vento: .08 }, eventi: [['uccellino', 4, 10, .25]], suolo: 'erba', eco: .03 },
 file: () => [['citta.webp']],
 fa(G, [citta], s) {

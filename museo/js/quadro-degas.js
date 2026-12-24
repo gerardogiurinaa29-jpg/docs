@@ -1,6 +1,6 @@
 // Edgar Degas, La classe di danza, 1874 circa, Musée d'Orsay, Parigi. Opera di pubblico dominio (l'autore è morto nel 1917).
 // Costruito da zero: figure scolpite, tulle a veli, sala disegnata. Lo specchio è vero: dietro la cornice c'è la stessa sala capovolta.
-QUADRI.aggiungi({ id: 'degas', nome: 'La danza', titolo: 'La classe di danza', autore: 'Edgar Degas', anno: '1874', w: 2.7, h: 3.0, img: 'degas.webp', yaw: 0, portale: [3.5, 3.1, -2.13, 1],
+QUADRI.aggiungi({ id: 'degas', nome: 'La danza', titolo: 'La classe di danza', autore: 'Edgar Degas', anno: '1874', w: 2.7, h: 3.0, img: 'degas.webp', yaw: 0,
 suoni: { strati: { voci: .05 }, eventi: [], suolo: 'legno', eco: .22 },
 file: () => [['citta.webp']],
 fa(G, [citta], s) {

@@ -39,3 +39,6 @@ Non contiene fotografie del dipinto: degas.webp è una veduta della scena stessa
 
 Ta matete: ricostruzione tridimensionale originale, ispirata al dipinto di Paul Gauguin del 1892 (l'autore è morto nel 1903), di pubblico dominio.
 Non contiene fotografie del dipinto: gauguin.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+
+Lo studio di Modigliani: ricostruzione tridimensionale originale, ispirata a Jeanne Hébuterne con il maglione giallo (1918-19), La bambina in azzurro (1918), Il piccolo contadino (1918), alle teste di pietra e ai paesaggi del Sud di Amedeo Modigliani (morto nel 1920), di pubblico dominio.
+Non contiene fotografie dei dipinti: modigliani.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
