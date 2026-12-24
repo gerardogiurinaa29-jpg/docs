@@ -48,3 +48,5 @@ Non contiene fotografie del dipinto: manet.webp è una veduta della scena stessa
 
 La lattaia: ricostruzione tridimensionale originale, ispirata ai dipinti La lattaia (1658 circa) e La ragazza con l'orecchino di perla (1665 circa) di Johannes Vermeer (morto nel 1675), di pubblico dominio.
 Non contiene fotografie dei dipinti: vermeer.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La carta geografica è inventata.
+
+fankuan.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Viaggiatori tra monti e torrenti» di Fan Kuan (morto dopo il 1023), 1000 circa, Museo Nazionale del Palazzo, Taipei. Opera di pubblico dominio. La parte del paesaggio alle spalle e ai lati, il sentiero percorribile e i volti dei viaggiatori sono immaginati.
