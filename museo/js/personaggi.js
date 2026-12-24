@@ -12,4 +12,4 @@ const PERSONAGGI = [
   ['Popoli', 'Abiti ispirati alle tradizioni delle Grandi Pianure e dell’Amazzonia.', [['pianure', 'Nativo delle Grandi Pianure'], ['amazzonia', 'Indigeno dell’Amazzonia'], ['gringo', 'Il gringo']]],
   ['Punk, rock e strani', '', [['punk', 'Il punk'], ['punk_lei', 'La punk'], ['rockettaro', 'Il rockettaro'], ['arlecchino', 'Arlecchino'], ['latta', 'Robot di latta'], ['astronauta', 'Astronauta'], ['marziano', 'Il marziano']]]
 ];
-const NUOVI = new Map(PERSONAGGI.flatMap(c => c[2])), VISO = k => (NUOVI.has(k) ? 'personaggi/' : 'umani/') + k + '-v.jpg';
+const NUOVI = new Map(PERSONAGGI.flatMap(c => c[2])), VISO = k => k === 'io' && AVATAR.mio() ? AVATAR.mio().viso : (NUOVI.has(k) ? 'personaggi/' : 'umani/') + k + '-v.jpg';

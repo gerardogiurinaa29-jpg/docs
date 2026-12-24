@@ -41,7 +41,7 @@ const INCONTRI = (() => {
   const collega = async () => { if (!window.firebase) await pezzo('app'); if (!firebase.auth) await pezzo('auth'); if (!firebase.database) await pezzo('database'); if (!firebase.apps.length) firebase.initializeApp(FIREBASE); const c = await firebase.auth().signInAnonymously(); uid = c.user.uid; db = firebase.database(); db.goOnline(); };
   const qui = () => { const io = H.io, m = H.modo(), s = STANZE.qui; let z = 'c', x = io.x, Z = io.z; if (document.hidden) z = 'p'; else if (m !== 'cammina') z = 'v'; else if (MUSEO.dentro) z = 'm'; else if (MONDO.interno && s) { z = 's:' + s.id; x -= s.entra.x; Z -= s.entra.z; } // le stanze nascono in punti diversi su ogni dispositivo: si misura dalla porta
     return { z: z.slice(0, 40), p: [x, Z, io.y, GENTE.io.a].map(v => Math.round(v * 100) / 100).join(','), d: String(z === 'v' || z === 'p' ? '' : VITA.nomeQui() || $('#dove').textContent).slice(0, 60) }; };
-  const io0 = () => { const a = AVATAR.persona(); return { n: AVATAR.nome, k: String(a.k).slice(0, 30), v: a.v || '' }; };
+  const io0 = () => { const a = AVATAR.persona(); return { n: AVATAR.nome, k: String(AVATAR.perAltri(a.k)).slice(0, 30), v: a.v || '' }; };
   const manda = () => { if (!nodo) return; const u = qui(), k = u.z + u.p + u.d; if (k === ultimo) return; ultimo = k; nodo.update(u).catch(() => { }); };
   const saluta = i => { if (!nodo) return; GENTE.io.saluta = 4; nodo.update({ s: i, si: ++giri }).catch(() => { }); H.suggerisci(`Hai detto: ${SALUTI[i]}`); };
   let entrando = false; const entra = async () => {
