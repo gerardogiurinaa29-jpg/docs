@@ -147,7 +147,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
 <script>
 // PC: tutta la città. Telefoni e tablet: prima la versione leggera, il 3D solo se lo si chiede.
 (function () {
-  var V = window.V_FILE = '?v=1798088823', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
+  var V = window.V_FILE = '?v=1798088824', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
   var BASE = ["opere", "dati", "storie", "aa29", "guida", "idee", "babele-dati", "babele", "personaggi", "avatar", "incontri", "leggera"], TRE = ["three.min", "luce", "ombre", "kit", "nitore", "dettaglio", "materia", "resa", "stili", "vetri", "mondo", "interni", "gallerie", "ponti", "torre", "installazioni", "museo", "nitido", "stanze", "natura", "uccelli", "figure", "volti", "vivi", "umani", "corpo", "guardaroba", "bestie", "fauna", "volanti", "alati", "insetti", "meraviglie", "mezzi", "fantasia", "bestiario", "gente", "quadri", "pennello", "delizie", "balena", "quadro-seurat", "quadro-gogh", "quadro-ideale", "quadro-onda", "quadro-ninfee", "quadro-stige", "quadro-urlo", "quadro-viandante", "caffe", "quartieri", "citta", "gioco", "vita", "gadget", "chiave", "suoni", "apertura", "app"];
   var carica = function (nomi, poi) { nomi.forEach(function (n, i) { var s = document.createElement('script'); s.src = 'js/' + n + '.js' + V; s.async = false; if (poi && i === nomi.length - 1) s.onload = poi; document.body.appendChild(s); }); };
   if (PC) carica(BASE.concat(TRE)); else carica(BASE, function () { LEGGERA.avvia(function () { carica(TRE); }); });
