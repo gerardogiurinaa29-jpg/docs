@@ -5,7 +5,13 @@ VETRI.prepara = () => {
   VETRI.U.uL = GAL.uL; VETRI.U.notte = CITTA.U.notte; VETRI.U.uArt.value = GAL.txAtlante;
   const n = ARTISTI.length, d = new Uint8Array(n * 4); ARTISTI.forEach((a, i) => d.set([a.w / 312 * 255, a.h / 312 * 255, 0, 255], i * 4)); const t = new THREE.DataTexture(d, n, 1); t.needsUpdate = true; VETRI.U.uMis.value = t;
 };
-const _vetriGLSL = `
+// ciò che si specchia nei vetri: il palazzo di fronte con le sue finestre, il cielo sopra i tetti, il selciato
+VETRI.specchio = `float vsH(vec2 n){ return fract(sin(dot(n,vec2(12.9898,78.233)))*43758.5453); }
+vec3 vSpecchio(vec3 p,vec3 r,float nt){ float l=max(length(r.xz),.05); vec2 e=r.xz/l; float D=11.,h=p.y+r.y/l*D,s=dot(p.xz+e*D,vec2(.72,.69)); float b=floor(s/14.8),te=15.5+3.*vsH(vec2(b,3.)); vec3 cie=mix(mix(vec3(.80,.88,.95),vec3(.24,.45,.80),smoothstep(0.,.7,r.y)),vec3(.012,.02,.055),smoothstep(.3,1.,nt)); vec3 tin=mix(vec3(.46,.33,.24),vec3(.55,.50,.42),vsH(vec2(b,7.)))*mix(.62,.035,smoothstep(.2,1.,nt));
+ vec2 g=vec2(s/3.7,(h-4.6)/3.7),c=floor(g),q=abs(fract(g)-.5); float w=max(fwidth(g.x),fwidth(g.y))+.02, fi=(1.-smoothstep(.17-w,.17+w,q.x))*(1.-smoothstep(.30-w,.30+w,q.y))*step(0.,g.y); vec3 lu=mix(vec3(.10,.12,.14),step(.45,vsH(c+b))*vec3(1.5,.95,.42),smoothstep(.3,1.,nt)); vec3 o=mix(tin*(.9+.2*step(.94,fract(g.y))),lu,fi); if(h<4.6) o=mix(tin*.7,mix(vec3(.30,.27,.22),vec3(.36,.27,.17),smoothstep(.2,1.,nt)),(1.-smoothstep(.34,.36,abs(fract(s/3.7)-.5)))*step(.5,h)*step(h,3.8)); if(h<0.) o=mix(vec3(.42,.40,.37),vec3(.05,.05,.07),smoothstep(.2,1.,nt)); return mix(o,cie,smoothstep(te-.12,te+.12,h)); }
+float vFres(float c){ return .075+.925*pow(1.-clamp(c,0.,1.),4.2); }
+`;
+const _vetriGLSL = VETRI.specchio + `
 uniform sampler2D uArt,uMis; uniform float uL,notte; varying vec3 vWp,vWn;
 float vh(float n){ return fract(sin(n*12.9898+4.1)*43758.5453); }
 float vo(float d){ return 1.-.5*exp(-max(d,0.)/.4); }
@@ -23,6 +29,7 @@ vec3 vStanza(vec3 q,vec3 d,vec3 B,float seme,float dist,float casa,float accesa)
     c*=vo(p.x)*vo(B.x-p.x)*vo(B.z-p.z); }
   else if(k==t.z){ c=vTela(p.x,p.y,B.x,seme*3.7,M,lod,casa>.5?.95:1.3,casa>.5?.75:.97); c*=vo(p.y)*vo(B.y-p.y)*vo(p.x)*vo(B.x-p.x); }
   else { c=vTela(p.z,p.y,B.z,seme*5.3+(d.x>0.?11.:0.),M,lod,casa>.5?.8:1.15,casa>.5?.5:.95)*.86; c*=vo(p.y)*vo(B.y-p.y)*vo(B.z-p.z); }
+  if(casa<.5&&k<t.y){ float u=k==t.z?p.x:p.z; c*=.50+.62*exp(-pow((p.y-2.1)*.55,2.))*(.62+.38*pow(abs(cos(u*1.35)),2.)); } // i faretti lasciano ventagli di luce sulle pareti
   if(casa<.5){ // piedistallo con scultura
     vec3 o=vec3(B.x*(.28+.44*vh(seme+2.3)),.5,1.5+vh(seme+5.)*1.1),r=vec3(.24,.5,.24),i1=(o-r-q)/d,i2=(o+r-q)/d,a=min(i1,i2),b=max(i1,i2); float e=max(a.x,max(a.y,a.z)),u=min(b.x,min(b.y,b.z)); if(e>0.&&e<u&&e<k){ k=e; c=vec3(.83,.81,.77)*(a.y>=max(a.x,a.z)?1.05:a.x>a.z?.62:.78); }
     vec3 s=q-vec3(o.x,1.27,o.z); float R=.25,bb=dot(s,d),dd=bb*bb-dot(s,s)+R*R; if(dd>0.){ float z=-bb-sqrt(dd); if(z>0.&&z<k+.05){ vec3 n=(s+d*z)/R; c=mix(vec3(.55,.33,.1),vec3(.8),step(.5,vh(seme+9.)))*(.28+.7*max(0.,n.y))+vec3(.9)*pow(max(0.,dot(n,normalize(vec3(.3,.8,-.5)))),24.); } } }
@@ -46,9 +53,9 @@ vWp=(modelMatrix*wq).xyz; vWn=mat3(modelMatrix)*wn;`);
     if(dist<150.) c=vStanza(q,d,vec3(${W.toFixed(1)},${H.toFixed(1)},4.4),seme,dist,1.,lit); else c=vec3(.42,.36,.28); c=mix(c,vec3(.42,.36,.28),smoothstep(100.,150.,dist)); c*=giorno+lit*vec3(1.05,.8,.5);
     { float o=abs(fract(g.x)-.5)*${W.toFixed(1)}+d.x/d.z*.12*sign(fract(g.x)-.5),r=vh(seme+6.); if(r<.6){ float te=smoothstep(${quale === 'torre' ? '.72,.76' : '.3,.33'},o); vec3 tc=(r<.35?vec3(.8,.76,.68):r<.48?vec3(.5,.16,.14):vec3(.26,.34,.36))*(.72+.28*sin(o*95.)); c=mix(c,tc*(giorno*1.2+lit*vec3(.7,.5,.3)),te*.93); } }
     roughnessFactor=.05; metalnessFactor=.42; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.5,.56),mk);`
-    : `float hb=clamp(vWp.y/max(vMapUv.y,.03),3.5,9.); seme=floor(g.x*.5)*1.37+3.; vec3 q=vec3(fract(g.x*.5)*7.4,max(.02,vWp.y-.08),0.); if(dist<170.) c=vStanza(q,d,vec3(7.4,hb-.35,5.4),seme,dist,0.,1.); else c=vec3(.62,.5,.36); c=mix(c,vec3(.6,.49,.36),smoothstep(120.,170.,dist)); c*=vec3(1.04,.97,.86)*(.74+.42*notte);
+    : `float hb=clamp(vWp.y/max(vMapUv.y,.03),3.5,9.); seme=floor(g.x*.5)*1.37+3.; vec3 q=vec3(fract(g.x*.5)*7.4,max(.02,vWp.y-.08),0.); if(dist<170.) c=vStanza(q,d,vec3(7.4,hb-.35,5.4),seme,dist,0.,1.); else c=vec3(.62,.5,.36); c=mix(c,vec3(.6,.49,.36),smoothstep(120.,170.,dist)); c*=vec3(1.04,.97,.86)*(.58+.36*notte);
     roughnessFactor=.04; metalnessFactor=.06; diffuseColor.rgb*=1.-mk;`}
-  totalEmissiveRadiance=c*uL*mk; } }`); };
+  totalEmissiveRadiance=c*uL*mk; { vec3 vd=vv/dist, oN=dot(N,vd)>0.?-N:N; oN=normalize(oN+vec3(vh(floor(g.x)+floor(g.y)*7.)-.5,vh(floor(g.x)*3.+floor(g.y)*5.)-.5,vh(floor(g.x)*11.+floor(g.y))-.5)*.035); float fr=vFres(-dot(vd,oN)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vSpecchio(vWp,reflect(vd,oN),notte),fr*mk*${casa ? '.55' : '.85'}*smoothstep(190.,120.,dist)); } } }`); };
   m.customProgramCacheKey = () => 'vetri-' + quale;
 };
 

@@ -49,7 +49,9 @@ VOLTI.luce = `
  #endif
  }
  float sc=smoothstep(.05,.95,ao); vec3 oc=mix(vec3(ao),pow(vec3(max(ao,.001)),vec3(.8,1.25,1.4)),gPe); reflectedLight.indirectDiffuse*=oc; reflectedLight.directDiffuse*=mix(1.,sc,.45); reflectedLight.indirectSpecular*=ao*ao*(1.+.9*gPe); reflectedLight.directSpecular*=mix(1.,sc,.7); }`;
-VOLTI.fine = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + (VOLTI.punte() ? 'gl_FragColor.a=gAl;' : '')); };
+// di notte un velo di luce morbida dalla parte di chi guarda, come il pannello chiaro accanto alla cinepresa: i volti si leggono sempre
+VOLTI.fine = s => { LUCE_CITTA.lumina(s); if (LUCE_CITTA.vivi()) s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+if(lN>.35){ vec3 vS=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz), vV=normalize(vViewPosition); float vl=pow(saturate(dot(normal,normalize(vV+vS*.55+vec3(.45,0.,0.)))),1.4); reflectedLight.directDiffuse+=material.diffuseColor*vec3(.74,.60,.50)*vl*vAo*smoothstep(.35,1.,lN)*mix(.45,1.,gPe); reflectedLight.directSpecular*=1.-.7*gPe*(1.-gOc); }`); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + (VOLTI.punte() ? 'gl_FragColor.a=gAl;' : '')); };
 VOLTI.taglio = () => VOLTI.punte() ? 'if(vMapUv.x>.8){ gAl=clamp((tx.a-.40)/max(fwidth(tx.a),.02)+.5,0.,1.); if(gAl<.05) discard; }' : 'if(vMapUv.x>.8&&tx.a<.38) discard;';
 VOLTI.mondo = '(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz+(vec4(normal,0.)*viewMatrix).xyz*.02)';
 }
