@@ -1,7 +1,8 @@
 // I suoni della città: cambiano con il luogo, l'ora, il tempo e ciò che ti sta vicino. Ogni suono arriva dalla sua direzione e si attenua con la distanza.
 // Quasi tutto è generato qui, al momento. Le poche registrazioni stanno in suoni/ (crediti in fondo e in suoni/LICENZA.txt) e si caricano solo quando servono.
 // Un quadro nuovo può portare la sua atmosfera: QUADRI.aggiungi({ ..., suoni: { strati: { vento: .3 }, eventi: [['uccellino', 2, 6, .5]], suolo: 'erba', eco: 0 } }).
-const SUONI = { pronti: false };
+// Chi suona una musica sua (uno spettacolo, un cabaret) mette SUONI.scena = .3 all'inizio e SUONI.scena = 1 alla fine: l'ambiente si abbassa e poi torna.
+const SUONI = { pronti: false, scena: 1 };
 {
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, caso = (a, b) => a + Math.random() * (b - a), scegli = a => a[Math.random() * a.length | 0];
 const CHIAVE = 'ipiero-suoni', conf = Object.assign({ spenti: false, vol: 80, passi: 'avatar' }, (() => { try { return JSON.parse(localStorage.getItem(CHIAVE)); } catch (e) { return null; } })()), salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(conf)); } catch (e) { } };
@@ -124,7 +125,7 @@ const video = () => FILM.attivo || !$('#svV').paused || document.body.classList.
 const battito = () => {
   if (!x || x.state !== 'running') return; const A = QUADRI.regia, q = x.currentTime; tic++; if (tic % 16 === 0) pulisci();
   const modo = A && document.body.classList.contains('dentro') ? A.modo() : null, zitto = conf.spenti || !modo || modo === 'mondo' || video() || document.hidden, parla = !SUONO.voc.paused && !SUONO.voc.muted, canta = SUONO.acceso && !SUONO.mus.paused && !SUONO.mus.ended;
-  const vol = (conf.vol / 100) ** 1.5 * 1.25; SUONI.livello = zitto ? 0 : vol * (parla ? .2 : canta ? .4 : 1); uscita.gain.setTargetAtTime(SUONI.livello, q, zitto || parla ? .18 : .5); if (zitto) { if (!SUONI.fermo) { SUONI.fermo = true; zittisci(); } return; } SUONI.fermo = false;
+  const vol = (conf.vol / 100) ** 1.5 * 1.25; SUONI.livello = zitto ? 0 : vol * Math.min(parla ? .2 : canta ? .4 : 1, SUONI.scena); uscita.gain.setTargetAtTime(SUONI.livello, q, zitto || parla ? .18 : .5); if (zitto) { if (!SUONI.fermo) { SUONI.fermo = true; zittisci(); } return; } SUONI.fermo = false;
   const piedi = modo === 'cammina', e = A.cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; io.rx = e[0] / l; io.rz = e[2] / l; io.fx = io.rz; io.fz = -io.rx; if (piedi) { io.x = A.io.x; io.y = A.io.y; io.z = A.io.z; } else { io.x = e[12]; io.y = e[13]; io.z = e[14]; }
   const Q = quadroQui(), sala = !Q && piedi && !MONDO.interno ? GAL.dentro(io.x, io.z, io.y) : null; chiuso = Q ? null : MONDO.interno ? MUSEO.dentro ? { suolo: 'pietra', eco: .4 } : { suolo: 'legno', eco: .12 } : sala ? sala.tempio ? { suolo: 'pietra', eco: .35, aperto: .75 } : { suolo: 'legno', eco: .12, aperto: .22 } : null;
   const attivi = new Set(), T = (id, v, o) => { attivi.add(id); tappeto(id, v, o); };
@@ -145,7 +146,7 @@ const battito = () => {
     if (DELIZIE.dentro) { T('incanto', .4, { lento: 1.5 }); T('uccelli', 0); ogni('corda', .8, 3.4, () => intorno('corda', .3, { tono: scegli([1, 1.189, 1.414, 1.682, 2, .75]), eco: .35 })); }
   } else { if (piove > .1) T('pioggia', .1 * piove, { hz: 420 });
     // nei caffè si chiacchiera e tintinnano i bicchieri
-    const S = STANZE.qui; if (S && MONDO.interno.g === S.G && /caff/i.test(S.tipo)) { T('voci', .42, { hz: 2600, pan: -.25 }); T('voci2', .32, { da: 'voci', tono: 1.09, pan: .35, hz: 1900 }); ogni('bicchieri', 3, 9, () => intorno('scintilla', .14, { da: 2, a: 7, tono: caso(1.1, 1.6), eco: .1 })); } }
+    const S = STANZE.qui; if (S && MONDO.interno.g === S.G && /caff|cabaret/i.test(S.tipo)) { T('voci', .42, { hz: 2600, pan: -.25 }); T('voci2', .32, { da: 'voci', tono: 1.09, pan: .35, hz: 1900 }); ogni('bicchieri', 3, 9, () => intorno('scintilla', .14, { da: 2, a: 7, tono: caso(1.1, 1.6), eco: .1 })); } }
   mezzo(piedi, T); for (const id in tappeti) if (!attivi.has(id)) tappeto(id, 0);
 };
 
