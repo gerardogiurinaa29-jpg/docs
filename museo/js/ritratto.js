@@ -33,7 +33,7 @@ const RITRATTO = (() => {
   const daImmagine = (im, max = 1400) => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, max / Math.max(w, h)), c = tela(w * k, h * k), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
   const apriFoto = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
   const file = async f => { if (!f) return; dillo('', 1); const u = URL.createObjectURL(f); try { ritrai(daImmagine(await apriFoto(u))); } catch (e) { errore('Questa immagine non si apre. Prova con una foto JPG o PNG.'); } finally { URL.revokeObjectURL(u); } };
-  const avatar = async () => { dillo('', 1); let c = null; try { c = R.avatar3D && R.avatar3D(); } catch (e) { console.warn('avatar', e); } const k = AVATAR.persona().k; try { ritrai(c || daImmagine(await apriFoto(VISO(k) + V)), true); } catch (e) { errore('Il tuo avatar non è arrivato. Controlla la connessione e riprova.'); } };
+  const avatar = async () => { dillo('', 1); let c = null; try { c = R.avatar3D && R.avatar3D(); } catch (e) { console.warn('avatar', e); } const u = VISO(AVATAR.persona().k); try { ritrai(c || daImmagine(await apriFoto(/^(data|blob):/.test(u) ? u : u + V)), true); } catch (e) { errore('Il tuo avatar non è arrivato. Controlla la connessione e riprova.'); } };
 
   // ---------- il ritratto ----------
   const attivi = v => F.querySelectorAll('.p3 .az button:not(.nuovo)').forEach(b => { b.disabled = !v; });
