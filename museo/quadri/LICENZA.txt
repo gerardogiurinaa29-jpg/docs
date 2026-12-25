@@ -67,7 +67,10 @@ Dipinto di pubblico dominio (autore morto nel 1610). Riproduzioni fotografiche d
 caravaggio.webp e vero-matteo* vengono da quelle riproduzioni: le figure, il tavolo e lo scuro della finestra sono ritagliati dal dipinto e messi in rilievo; il muro continua oltre la tela con la stessa materia. Sono completati da noi le parti nascoste dalle figure, la stanza oltre i bordi, il soffitto e il pavimento vicino a chi guarda.
 Strumenti usati per ritaglio, profondità e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), Depth Anything (Apache 2.0), LaMa (Apache 2.0).
 
-hiroshige.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Acquazzone improvviso sul ponte Shin-Ohashi ad Atake» di Utagawa Hiroshige (1797-1858), 1857. Opera di pubblico dominio. La riva da cui si arriva, il salice, la casa di guardia, i disegni dei kimono e i volti dei passanti sono immaginati.
+Utagawa Hiroshige, Acquazzone improvviso sul ponte Shin-Ohashi ad Atake, 1857, Library of Congress, Prints and Photographs Division (FP 2 - JPD, no. 1300, p. 33).
+Opera di pubblico dominio (autore morto nel 1858). Riproduzione digitale della Library of Congress, riproduzione jpd 02950, "No known restrictions on publication".
+hiroshige.webp e vero-hiro* vengono da quella riproduzione: i passanti, la zattera, le travature, la riva, il fiume e il cielo sono ritagliati dalla stampa. Sono completati da noi le ringhiere viste da vicino, il ponte, l'acqua e la riva oltre i bordi del foglio, e la pioggia che cade.
+Strumenti usati per ritaglio e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), LaMa (Apache 2.0).
 
 Rembrandt van Rijn, La ronda di notte, 1642, Rijksmuseum, Amsterdam.
 Dipinto di pubblico dominio (autore morto nel 1669). Riproduzione fotografica da Wikimedia Commons, file "The Night Watch - HD.jpg", pubblico dominio.
