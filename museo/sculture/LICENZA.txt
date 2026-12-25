@@ -1,0 +1,38 @@
+Le sculture in cui si entra: opere, scansioni e licenze
+
+Le opere sono di pubblico dominio (tutti gli autori sono morti da oltre settant'anni). Le forme sono scansioni 3D reali, scaricate da Zenodo (raccolta Objaverse 1.0).
+Modifiche fatte per questo sito a tutte le scansioni: orientate, ridotte di numero di facce, ombre calcolate, colore e materia ridipinti, movimento aggiunto.
+Ambienti, luci, movimenti, sentieri e ombre sono immaginati per questo progetto.
+
+mose.bin, mose-citta.bin
+  Michelangelo, Mosè, 1513-1515 circa, San Pietro in Vincoli, Roma.
+  "Moses By Michelangelo" di jerryfisher, licenza CC BY 4.0. Scansione di un calco in bronzo ad Augustana, Sioux Falls (USA).
+  https://zenodo.org/records/10382559
+
+david.bin, david-citta.bin
+  Michelangelo, David, 1501-1504, Galleria dell'Accademia, Firenze.
+  "David - Copy" di vimune, licenza CC BY-SA 2.5. Scansione di una copia in metallo su monumento; qui si usa solo la figura, resa in marmo.
+  Questi due file derivati sono distribuiti con la stessa licenza CC BY-SA 2.5: https://creativecommons.org/licenses/by-sa/2.5/
+  https://zenodo.org/records/10348008
+
+liberta.bin, liberta-citta.bin
+  Frédéric-Auguste Bartholdi, La Libertà che illumina il mondo, 1886, New York.
+  "Statue Of Liberty Bronze Model" di jerryfisher, licenza CC BY 4.0. Scansione di un bronzo ottocentesco del modello.
+  https://zenodo.org/records/10296738
+
+laocoonte.bin, laocoonte-citta.bin
+  Agesandro, Atenodoro e Polidoro di Rodi, Laocoonte, I secolo a.C., Musei Vaticani.
+  "Laocoon and His Sons" di Rigsters, licenza CC BY 4.0. Scansione della copia nel parco Hans Tausen, Copenaghen. Il braccio destro teso è quello del vecchio restauro, non quello originale ritrovato nel 1906. Il basamento è stato tolto.
+  https://zenodo.org/records/10336122
+
+pensatore.bin, pensatore-citta.bin
+  Auguste Rodin (morto nel 1917), Il pensatore, 1904.
+  "The Thinker by Auguste Rodin" di Rigsters, licenza CC BY 4.0. Scansione del bronzo nel giardino della Ny Carlsberg Glyptotek, Copenaghen.
+  https://zenodo.org/records/10328263
+
+discobolo.bin, discobolo-citta.bin
+  Mirone, Discobolo, 460-450 a.C., copia romana dei Musei Vaticani (la testa è moderna).
+  "Discobolus" di Geoffrey Marchal, licenza CC BY 4.0. Scansione del calco della Royal Cast Collection, Copenaghen. Una striscia non scansionata sopra il braccio e il disco è stata chiusa a mano.
+  https://zenodo.org/records/10227583
+
+Testo della licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

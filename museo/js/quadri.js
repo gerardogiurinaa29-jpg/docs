@@ -17,7 +17,7 @@ const tela = q => { if (q.vista) return; q.vista = true; carica(q.img).then(t =>
 let attivo = null, entrando = false, A = null, armato = null;
 QUADRI.monta = a => { A = QUADRI.regia = a; };
 const butta = s => { for (const k in STANZE.fatte) if (STANZE.fatte[k] === s) delete STANZE.fatte[k]; const i = GAL.zone.indexOf(s.zona); if (i >= 0) GAL.zone.splice(i, 1); s.G.removeFromParent(); s.G.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) m.dispose(); }); s.tex.forEach(t => t.dispose()); };
-QUADRI.entra = async q => { if (entrando) return; entrando = true; A.suggerisci('Stai entrando nel quadro…'); try {
+QUADRI.entra = async q => { if (entrando) return; entrando = true; A.suggerisci(q.dice || 'Stai entrando nel quadro…'); try {
     const file = typeof q.file === 'function' ? q.file() : q.file, tex = await Promise.all(file.map(f => carica(f[0], f[1] !== false))); if (q.dato) q.dati = await (await fetch('quadri/' + q.dato + QUADRI.V)).json();
     const G = new THREE.Group(), O = new V3(-9000, 0, -9000 - 600 * q.n), zona = { attiva: false, x: O.x, z: O.z, r: 400 }, s = { id: 'quadro:' + q.n, tipo: 'quadro', n: q.nome, G, zona, q, tex, chi: [], opere: [], anima: [], punto: { x: 1e9, z: 1e9, t: '', f: '' } }; G.position.copy(O); G.visible = false;
     const c = q.fa(G, tex, s, q.dati); G.traverse(o => { o.frustumCulled = o.frustumCulled && !o.userData.largo; });

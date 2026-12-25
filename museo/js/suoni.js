@@ -110,7 +110,7 @@ const prato = () => { const R = Math.hypot(io.x, io.z); if (Math.abs(io.z - DELI
 // quanto verde c'è, da 0 a 1: decide quanti uccelli e quanti grilli si sentono
 const verde = () => { if (Math.hypot(io.x, io.z - DELIZIE.luogo.c.z) < 125) return 1; const R = Math.hypot(io.x, io.z); if (R < 215) return .3 + .7 * sm(105, 150, R); return Math.hypot(io.x - ISOLA.c.x, io.z - ISOLA.c.z) < ISOLA.R ? .7 : .35; };
 const PONTE = { vetro: 'vetro', colore: 'vetro', neon: 'vetro', legno: 'legno', glicine: 'legno', rosso: 'legno' };
-const quadroQui = () => QUADRI.qui && MONDO.interno ? QUADRI.lista.find(q => Math.abs(MONDO.interno.z.z + 9000 + 600 * q.n) < 1) : null, atm = q => q.suoni || ATMOSFERE[q.id] || ATMOSFERE.altro;
+const quadroQui = () => QUADRI.qui && MONDO.interno ? [...QUADRI.lista, ...SCULTURE.lista].find(q => Math.abs(MONDO.interno.z.z + 9000 + 600 * q.n) < 1) : null, atm = q => q.suoni || ATMOSFERE[q.id] || ATMOSFERE.altro;
 let chiuso = null; // dove si è: null all'aperto, altrimenti { eco, suolo }
 const suolo = () => { const q = quadroQui(); if (q) { const s = atm(q).suolo || 'pietra'; return typeof s === 'function' ? s(io) : s; } if (chiuso) return chiuso.suolo; const p = PONTI.sopra(io.x, io.z); if (p) return PONTE[p.stile] || 'pietra'; return prato() ? 'erba' : 'pietra'; };
 const fontane = () => fontane.L || (fontane.L = [[27, 0, 1], [-27, 0, 1], [ISOLA.c.x, ISOLA.c.z, .6], ...[-88, -34, 6].map((z, i) => [0, DELIZIE.luogo.c.z + z, .8]), ...MONDO.citta.filter(o => o.id === 'vetro').map(o => [o.c.x, o.c.z, .6])]);
