@@ -2,3 +2,4 @@ Materiali, alberi, piante, scogli e cieli di questa cartella derivano da opere i
 - ambientCG, https://ambientcg.com
 - Poly Haven, https://polyhaven.com
 Licenza: https://creativecommons.org/publicdomain/zero/1.0/
+- Le foglie di querce, platani, tigli, pini, salici, lecci, ciliegi, edera, buganvillee, gerani e canne (verde.webp, verde.astc) sono composte da foglie e fiori fotografati di ambientCG (CC0 1.0).
