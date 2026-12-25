@@ -1,6 +1,6 @@
 // Il calendario della città: Natale, Carnevale e primavera arrivano da soli, secondo la data di Roma.
 // Per provare un'altra festa: ?festa=natale, ?festa=carnevale, ?festa=primavera, ?festa=nessuna. Le scene in 3D sono in feste.js.
-const CALENDARIO = { TESTI: { natale: ['Buon Natale!', 'In città nevica e i viali sono accesi.'], carnevale: ['È Carnevale!', 'Maschere e coriandoli in tutta la città.'], primavera: ['È primavera!', 'I ciliegi sono in fiore e la piazza è un tappeto di petali.'] } };
+const CALENDARIO = { TESTI: { natale: ['Buon Natale!', 'La piazza è in festa e i viali sono accesi.'], carnevale: ['È Carnevale!', 'Maschere e coriandoli in tutta la città.'], primavera: ['È primavera!', 'I ciliegi sono in fiore e la piazza è un tappeto di petali.'] } };
 {
 const G = 864e5;
 // il giorno di oggi a Roma, come numero di giorni: vale lo stesso da qualunque fuso orario

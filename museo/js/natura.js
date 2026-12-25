@@ -1,5 +1,5 @@
 // La natura: foglie, fiori, storni, piccioni, pioggia e arcobaleno.
-const NATURA = { piove: false, forza: 0, arco: 0, prossima: 260 };
+const NATURA = { piove: false, forza: 0, arco: 0 };
 {
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
 NATURA.materiali = ({ mat, B, U }) => { const FO = MATERIA.pronta; if (FO) { mat.iFog.map.dispose(); mat.iFog.map = MATERIA.fogliame; mat.iFog.needsUpdate = true; } const t = mat.iFog.map, vento = NATURA.vento = m => { m.onBeforeCompile = s => { s.uniforms.t = U.t;
@@ -83,9 +83,9 @@ void main(){ float hu=floor(fract(s.w*37.)*6.)/6.; vc=clamp(abs(fract(hu+vec3(0.
 
   const terra = ['piazza', 'selciato', 'lastre', 'pietra'].map(k => [CITTA.mat[k], CITTA.mat[k] && CITTA.mat[k].roughness, CITTA.mat[k] && CITTA.mat[k].color.clone()]).filter(x => x[0]); let prima = -1;
   // modo: 'vola' | 'cammina'; dentro: al chiuso non piove
-  NATURA.anima = (t, dt, cam, io, dentro, vola) => { const N = NATURA; if (!dentro && !vola) { N.prossima -= dt; if (N.prossima < 0) { N.piovi(!N.piove); N.prossima = N.piove ? 75 : 420; } } const F0 = N.forza; N.forza += ((N.piove ? 1 : 0) - N.forza) * Math.min(1, dt * .45); if (N.forza < .004) N.forza = 0; if (N.arco > 0 && !N.piove) N.arco -= dt; const on = N.forza > .02 && !dentro; gocce.visible = on; cerchi.visible = on && !vola; um.f.value = N.forza; um.cam.value.copy(cam.position); um.box.value.set(vola ? 120 : 44, vola ? 70 : 26, vola ? 120 : 44); if (Math.abs(N.forza - prima) > .012) { prima = N.forza; for (const [m, ro, c] of terra) { m.roughness = K.lerp(ro, m === CITTA.mat.pietra ? .5 : .16, N.forza); m.color.copy(c).multiplyScalar(1 - .3 * N.forza); } N.suCielo && N.suCielo(N.forza); }
+  NATURA.anima = (t, dt, cam, io, dentro, vola) => { const N = NATURA; N.forza += ((N.piove ? 1 : 0) - N.forza) * Math.min(1, dt * .45); if (N.forza < .004) N.forza = 0; if (N.arco > 0 && !N.piove) N.arco -= dt; const on = N.forza > .02 && !dentro; gocce.visible = on; cerchi.visible = on && !vola; um.f.value = N.forza; um.cam.value.copy(cam.position); um.box.value.set(vola ? 120 : 44, vola ? 70 : 26, vola ? 120 : 44); if (Math.abs(N.forza - prima) > .012) { prima = N.forza; for (const [m, ro, c] of terra) { m.roughness = K.lerp(ro, m === CITTA.mat.pietra ? .5 : .16, N.forza); m.color.copy(c).multiplyScalar(1 - .3 * N.forza); } N.suCielo && N.suCielo(N.forza); }
     if (gn) gn.gain.value += ((N.muto ? 0 : N.forza * (dentro ? .05 : .2)) - gn.gain.value) * Math.min(1, dt * 3); const a = N.arco > 0 && !N.piove ? Math.min(1, N.arco / 12) * (1 - N.forza) : 0; arco.visible = a > .01 && !MONDO.interno; if (arco.visible) { arco.material.uniforms.f.value = a; const d = N.sole || p0.set(.5, .5, .5); const L = Math.hypot(d.x, d.z) || 1; arco.position.set(cam.position.x - d.x / L * 700, -90, cam.position.z - d.z / L * 700); arco.lookAt(cam.position.x, -90, cam.position.z); }
     storni.visible = !MONDO.interno && !N.notte && N.forza < .5; if (storni.visible) { const c = sm.uniforms.c.value; c.x += ((vola ? 0 : io.x * .8) - c.x) * Math.min(1, dt * .08); c.z += ((vola ? 0 : io.z * .8) - c.z) * Math.min(1, dt * .08); sm.uniforms.op.value = 1 - N.forza * 2; } if (!MONDO.interno) N.piccioni(t, dt, io); };
-  NATURA.piovi = si => { if (NATURA.piove && !si) NATURA.arco = 70; NATURA.piove = si; if (si) { NATURA.suono(); au && au.resume && au.resume(); } NATURA.suPioggia && NATURA.suPioggia(si); };
+  NATURA.piovi = si => { if (NATURA.piove && !si && NATURA.forza > .3) NATURA.arco = 70; NATURA.piove = si; if (si) { NATURA.suono(); au && au.resume && au.resume(); } };
 };
 }
