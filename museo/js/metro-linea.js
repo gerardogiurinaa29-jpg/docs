@@ -68,7 +68,7 @@ const galleria = async () => { const [c, n] = await trama('cemento'), P = [[-1.9
 let au = null; const suoni = () => { const x = SUONI.x; if (!x || SUONI.spenti || au) return; const b = x.createBuffer(1, x.sampleRate * 3, x.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l += ((Math.random() * 2 - 1) - l) * .09; d[i] = l * 2.2; } for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[d.length - 4000 + i] * (1 - u); } const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(), o = x.createOscillator(), og = x.createGain(); s.buffer = b; s.loop = true; s.loopEnd = 3 - 4000 / x.sampleRate; f.type = 'lowpass'; f.frequency.value = 200; g.gain.value = 0; o.type = 'triangle'; o.frequency.value = 80; og.gain.value = 0; s.connect(f).connect(g).connect(SUONI.uscita); o.connect(og).connect(SUONI.uscita); s.start(); o.start(); au = { x, f, g, o, og, s }; };
 const rumore = (v, vicino) => { if (!au) return; const q = au.x.currentTime, k = clamp(v / 12, 0, 1); au.f.frequency.setTargetAtTime(150 + 900 * k, q, .2); au.g.gain.setTargetAtTime(.75 * k * vicino, q, .2); au.o.frequency.setTargetAtTime(70 + v * 26, q, .1); au.og.gain.setTargetAtTime(.035 * Math.min(1, k * 3) * vicino * (1 - k * .5), q, .2); }, zitto = () => { if (au) { try { au.s.stop(); au.o.stop(); } catch (e) { } au = null; } };
 const nota = (f, da, v = .1, dur = .5) => { const x = SUONI.x; if (!x || SUONI.spenti || x.state !== 'running') return; const o = x.createOscillator(), g = x.createGain(), q = x.currentTime + da; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v, q + .02); g.gain.exponentialRampToValueAtTime(.0008, q + dur); o.connect(g).connect(SUONI.uscita); o.start(q); o.stop(q + dur); };
-let sbatte = 0;
+let sbatte = 0, uscendo = false;
 
 // ---------- il viaggio ----------
 // fase: 'via' treno lontano, 'arriva', 'fermo', 'parte' (senza di te), 'viaggio' (con te a bordo)
@@ -107,6 +107,8 @@ const segnaMeta = () => A.suggerisci('Prossima fermata: ' + meta.nome + '. Si es
 const FRENA = 1.35, SPINTA = 1.2, VMAX = 12.5;
 L.anima = (t, dt, cam) => { const dentro = MONDO.interno && MONDO.interno.g === G0; if (!dentro) { if (METRO.qui) { METRO.qui = null; zitto(); for (const o of quadriSt) { const i = MONDO.opere.indexOf(o); if (i >= 0) MONDO.opere.splice(i, 1); } quadriSt = []; prosF = null; if (pros) { pros.via(); pros = null; } } return; } dt = Math.min(dt, .1);
   if (arrivo && arrivo.dopo-- > 0) { A.io.y = arrivo.y; A.io.yaw = arrivo.yaw; A.io.pitch = 0; GENTE.io.a = arrivo.yaw + Math.PI; if (!arrivo.dopo) arrivo = null; }
+  // la scala verso la luce del giorno porta davvero in strada: chi la sale esce, senza dover cercare il pulsante
+  if (fase !== 'viaggio' && S && !arrivo) { const [X] = dritto(S.R, ...loc()), su = X > S.J.esce[0] + .75 && A.io.y > suoloIn(S.J.entra) + .15; if (su && !uscendo) { uscendo = true; VITA.esci(); } else if (!su) uscendo = false; }
   if (!au) suoni(); U.t.value = t; U.uE.value = A.renderer.toneMappingExposure / 1.0; T += dt; const bordo = aBordo(), [px] = loc();
   if (fase === 'via') { if (T > 5) { fase = 'arriva'; vel = 11; treno = vel * vel / 2 / FRENA; T = 0; } }
   else if (fase === 'arriva') { vel = Math.sqrt(Math.max(.02, 2 * FRENA * treno)); treno = Math.max(0, treno - vel * dt); if (treno < .02) { treno = 0; vel = 0; fase = 'fermo'; T = 0; nota(659, .1); nota(523, .45, .1, .8); gente(); } }
