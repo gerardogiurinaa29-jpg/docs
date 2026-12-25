@@ -1,5 +1,5 @@
 // Ombre vere di chi si muove: persone, mezzi e animali disegnati dal punto di vista del sole in una mappa piccola che segue chi guarda. Pavimenti e muri la leggono.
-const OMBRE = {};
+const OMBRE = { base: 0 }; // base: quota del terreno sotto chi guarda, quando cammina in collina
 {
 const T = THREE, LATO = 25, u = { oM: { value: null }, oV: { value: new T.Matrix4() }, oK: { value: 0 } }; let rt = null, cam, S, S2, mat, grado = 0; const c = new T.Vector3(), av = new T.Vector3(), dx = new T.Vector3(), su = new T.Vector3();
 OMBRE.u = u; OMBRE.attive = () => K.HD > 1 || K.ALTO;
@@ -11,9 +11,9 @@ let vuota = true; OMBRE.prepara = r => { if (!OMBRE.attive()) return; if (!rt) t
 OMBRE.disegna = (r, scene, vista, sole, forza) => {
   // la mappa va preparata anche quando non serve: di notte i muri la leggono lo stesso e, se non c'è, non si disegnano
   OMBRE.prepara(r);
-  if (!OMBRE.pronta) return; if (forza < .4 || sole.y < .08 || vista.position.y > 14) { u.oK.value = 0; return; }
+  if (!OMBRE.pronta) return; if (forza < .4 || sole.y < .08 || vista.position.y > 14 + (OMBRE.base || 0)) { u.oK.value = 0; return; }
   const n = K.HD > 1 ? 2048 : NITORE.grado > 1 ? 2048 : 1024; if (n !== grado) tela(n);
-  vista.getWorldDirection(av); av.y = 0; av.normalize(); c.copy(vista.position).addScaledVector(av, LATO * .72); c.y = .9; cam.position.copy(c).addScaledVector(sole, 70); cam.lookAt(c); cam.updateMatrixWorld();
+  vista.getWorldDirection(av); av.y = 0; av.normalize(); c.copy(vista.position).addScaledVector(av, LATO * .72); c.y = .9 + (OMBRE.base || 0); cam.position.copy(c).addScaledVector(sole, 70); cam.lookAt(c); cam.updateMatrixWorld();
   // il centro si sposta di punto in punto, così il bordo delle ombre non trema
   const q = LATO * 2 / n; dx.setFromMatrixColumn(cam.matrixWorld, 0); su.setFromMatrixColumn(cam.matrixWorld, 1); const a = c.dot(dx), b = c.dot(su); cam.position.addScaledVector(dx, Math.round(a / q) * q - a).addScaledVector(su, Math.round(b / q) * q - b); cam.updateMatrixWorld();
   for (const o of S.children) { o.count = o.userData.m.im.visible ? o.userData.m.im.count : 0; o.visible = o.count > 0; }

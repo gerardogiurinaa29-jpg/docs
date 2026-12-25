@@ -54,7 +54,7 @@ const tempo = () => { const b = $('#bTempo'), M = $('#tempo'), T = { sole: 'Sole
 const nebbia = () => { const f = scene.fog, d = modo === 'vola' ? orb.d : 100; f.density = ORE[ora].fd * (1 + grigio * 2.2) * clamp(420 / d, .22, 1); };
 let ombC = V(1e9, 0, 0), ombR = 0;
 const ombra = forza => { // ombre vicino a dove si guarda
-  const piedi = cam.position.y < 12 && modo !== 'mondo'; const NF = NITORE.grado > 2 && !PC; let r = NF ? 58 : 75, c; if (piedi) c = V(cam.position.x, 0, cam.position.z); else { const l = Math.hypot(meta.t.x, meta.t.z), g = v => Math.round(v / 60) * 60; r = meta.d > 760 ? 720 : l < 130 ? 245 : 190; c = r === 720 || l < 130 ? V(0, 0, 0) : V(g(meta.t.x), 0, g(meta.t.z)); }
+  const h0 = OMBRE.base || 0, piedi = cam.position.y < 12 + h0 && modo !== 'mondo'; const NF = NITORE.grado > 2 && !PC; let r = NF ? 58 : 75, c; if (piedi) c = V(cam.position.x, h0, cam.position.z); else { const l = Math.hypot(meta.t.x, meta.t.z), g = v => Math.round(v / 60) * 60; r = meta.d > 760 ? 720 : l < 130 ? 245 : 190; c = r === 720 || l < 130 ? V(0, 0, 0) : V(g(meta.t.x), 0, g(meta.t.z)); }
   if (!forza && r === ombR && c.distanceTo(ombC) < (NF ? 14 : 22)) return; ombC = c; ombR = r;
   const d = skyU.sd.value, s = sun.shadow.camera, D = r > 300 ? 1100 : 420; sun.target.position.copy(c); sun.position.copy(c).addScaledVector(d, D); s.left = s.bottom = -r; s.right = s.top = r; s.near = 40; s.far = D * 2; s.updateProjectionMatrix(); sun.shadow.normalBias = r > 300 ? 1 : r > 100 ? .35 : .08; sun.shadow.bias = -.0004; renderer.shadowMap.needsUpdate = true;
 };
