@@ -75,7 +75,7 @@ const consiglia = () => suggerisci(PC ? 'W A S D o frecce per camminare e girare
 let rimasto = null;
 // dove si mette piede arrivando dal volo o dall'infosfera
 const qui = () => { const P = (x, z, yaw, pitch = .05, y = 0) => ({ x, z, yaw, pitch, y });
-  if (modo === 'vola' && Math.hypot(orb.t.x, orb.t.z) > 12) { const T = orb.t, l = [...QUARTI.lista, ...MONDO.citta, ISOLA, TORRE.luogo, DELIZIE.luogo].find(l => Math.hypot(l.c.x - T.x, l.c.z - T.z) < (l.raggio || 60) * .5); if (l && l.arriva) return P(...l.arriva); if (l && l.sorella) { const r = Math.hypot(l.c.x, l.c.z) - 62; return P(Math.sin(l.a) * r, Math.cos(l.a) * r, l.a + Math.PI, .13); }
+  if (modo === 'vola' && Math.hypot(orb.t.x, orb.t.z) > 12) { const T = orb.t, l = [...QUARTI.lista, ...MONDO.citta, ISOLA, TORRE.luogo, DELIZIE.luogo, ABISSI.luogo, CAFFE.luogo].find(l => Math.hypot(l.c.x - T.x, l.c.z - T.z) < (l.raggio || 60) * .5); if (l && l.arriva) return P(...l.arriva); if (l && l.sorella) { const r = Math.hypot(l.c.x, l.c.z) - 62; return P(Math.sin(l.a) * r, Math.cos(l.a) * r, l.a + Math.PI, .13); }
     const s = VITA.strada(T.x, T.z); if (s && Math.hypot(s.x - T.x, s.z - T.z) < 90) return P(s.x, s.z, orb.az, .05, s.y); }
   return rimasto ? P(rimasto.x, rimasto.z, rimasto.yaw, .02, rimasto.y) : P(1, 23, .32, .02); };
 const restaQui = () => { if (modo === 'cammina') { chiudi(); if (MEZZI.attivo) { MEZZI.scendi(); suggerisci('Sei a piedi, proprio qui.'); } else consiglia(); return; }
