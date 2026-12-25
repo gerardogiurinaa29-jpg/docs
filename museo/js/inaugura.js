@@ -116,7 +116,7 @@ const INAUGURA = (() => {
 
   // ---------- entrare ----------
   let entrando = false; I.entra = async () => { if (H.tre) { I.attesa = true; H.chiudi(); return H.tre(); } if (entrando) return; entrando = true;
-    try { if (!document.body.classList.contains('dentro')) H.entra(); await prepara(); scene = scene || scaletta(); if (!STANZE.tipi.vernissage) tipo(); if (H.modo() !== 'cammina') await H.piazza(); H.chiudi(); const nuova = !sala; await VITA.entraStanza({ tipo: 'vernissage', seme: SEME, nome: e0.titolo });
+    try { if (!document.body.classList.contains('dentro')) H.entra(); await prepara(); scene = scene || scaletta(); if (!STANZE.tipi.vernissage) tipo(); H.chiudi(); const nuova = !sala; await VITA.entraStanza({ tipo: 'vernissage', seme: SEME, nome: e0.titolo });
       if (nuova) { const g = GENTE.tutti.filter(p => p.t === 's').slice(0, matchMedia('(pointer:coarse)').matches ? 10 : 14); GENTE.corpo(g[0], e0.corpo, e0.veste); g.forEach(p => { p.fermo = false; if (p.testa === 'aureola') p.testa = null; }); sala.gente = g; } }
     catch (e) { console.error(e); H.suggerisci('La sala non si è aperta. Controlla la connessione e riprova.'); } entrando = false; };
 

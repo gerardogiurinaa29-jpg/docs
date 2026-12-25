@@ -4,7 +4,7 @@ const ABISSI = { nome: 'Gli Abissi', qui: false };
 const pezzo = n => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + n + '.js' + (window.V_FILE || ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(n)); }; document.body.append(s); });
 const V3 = THREE.Vector3, TAU = Math.PI * 2, a = 292.5 * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), RC = 198.5, RAG = 6; let A = null, entrando = null;
 const punto = (r, u = 0, y = 0) => new V3(S * r + C * u, y, C * r - S * u), porta = punto(RC + RAG - .9);
-ABISSI.luogo = { id: 'abissi', nome: ABISSI.nome, chi: 'Il quartiere sott’acqua', txt: 'Un tunnel di vetro scende sul fondale, dove ci sono una grande cupola, una galleria d’arte, una casa a stella e un osservatorio. Il soffitto è trasparente: sopra la testa passano pesci, mante e delfini.', a, c: punto(RC), h: 6, raggio: 9, arriva: [S * (RC - 13), C * (RC - 13), a + Math.PI, .06] };
+ABISSI.luogo = { id: 'abissi', nome: ABISSI.nome, chi: 'Il quartiere sott’acqua', txt: 'Un tunnel di vetro scende sul fondale, dove ci sono una grande cupola, una galleria d’arte, una casa a stella e un osservatorio. Il soffitto è trasparente: sopra la testa passano pesci, mante e delfini.', a, c: punto(RC), h: 6, raggio: 9, arriva: [S * (RC - 15) - C * 5, C * (RC - 15) + S * 5, a + Math.PI - Math.atan2(-5, 15), .06] /* di fianco all'ingresso della metropolitana */ };
 // sotto il padiglione niente alberi né erba, e i passanti ci girano intorno
 const loc = (x, z) => [x * C - z * S, x * S + z * C - RC];
 ABISSI.sgombro = (x, z) => { const [u, w] = loc(x, z); return Math.hypot(u, w) < RAG + 3.2 || Math.abs(u) < 4 && w > -13 && w < 60; };

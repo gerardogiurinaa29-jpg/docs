@@ -32,9 +32,9 @@ const CHIAVE = { attesa: /[?&]chiave\b/.test(location.search) };
     for (const [k, s] of vecchie) { delete STANZE.fatte[k]; s.G.removeFromParent(); s.G.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.userData.mia) { q.material.map.dispose(); q.material.dispose(); } }); for (let i = MONDO.opere.length; i--;) if (MONDO.opere[i].gal === s.zona) MONDO.opere.splice(i, 1); }
   };
   // il visitatore entra; uscendo si ritrova sul viale, davanti alle opere dell'artista
-  CHIAVE.entra = async (a, { io }) => {
+  CHIAVE.entra = async a => {
     const op = (await Promise.all(a.o.map((_, n) => foto(OPERA_HD(`${a.id}-${n}`)).then(im => ({ a, n, im }))))).filter(o => o.im), v = MONDO.opere.find(o => o.a === a && o.via != null);
-    if (v) { const p = v.p.clone().addScaledVector(v.n, 3.1); Object.assign(io, { x: p.x, z: p.z, y: 0, yaw: Math.atan2(v.p.x - p.x, v.p.z - p.z) }); }
-    VITA.entraStanza({ tipo: 'personale', seme: ARTISTI.indexOf(a) + 1, nome: 'La galleria di ' + a.n, artista: a, opere: op });
+    let da; if (v) { const p = v.p.clone().addScaledVector(v.n, 3.1); da = { x: p.x, z: p.z, y: 0, yaw: Math.atan2(v.p.x - p.x, v.p.z - p.z) }; }
+    VITA.entraStanza({ tipo: 'personale', seme: ARTISTI.indexOf(a) + 1, nome: 'La galleria di ' + a.n, artista: a, opere: op, da });
   };
 }
