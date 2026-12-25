@@ -6,10 +6,17 @@ const V3 = THREE.Vector3, TAU = Math.PI * 2; let A = null, scende = null;
 // id della stazione, nome della stazione, dove si esce, testo, punto in superficie: x, z e direzione in cui guarda chi esce (0 = verso +z)
 METRO.aggiungi = f => METRO.fermate.push(f);
 METRO.aggiungi({ id: 'newyork', nome: 'New York', luogo: 'Piazza del Tempietto', txt: 'Volte di piastrelle color crema, lucernari di vetro piombato e lampadari di ottone, come alla City Hall del 1904.', x: 25.5, z: 32.5, yaw: Math.atan2(-25.5, -32.5) });
-METRO.aggiungi({ id: 'napoli', nome: 'Napoli', luogo: 'Lungomare della città', txt: 'Una grotta di mosaico blu che sale fino a un pozzo di luce, come a Toledo.', x: 181, z: 93, yaw: -2.35, viale: 15 });
+METRO.aggiungi({ id: 'napoli', nome: 'Napoli', luogo: 'Capolinea del tram', txt: 'Una grotta di mosaico blu che sale fino a un pozzo di luce, come a Toledo.', x: 181, z: 93, yaw: -2.35, viale: 15 });
+METRO.aggiungi({ id: 'milano', nome: 'Milano', luogo: 'Museo Re d’ItalIA', txt: 'La linea rossa del 1964: pannelli di graniglia, gomma nera e il corrimano che non finisce mai.', x: 9.8, z: -135.3, yaw: -2.88 });
+METRO.aggiungi({ id: 'madrid', nome: 'Madrid', luogo: 'Città catalana', txt: 'Piastrelle bianche smussate, cobalto e bronzo, come nelle stazioni del 1919. Alle pareti, le opere degli artisti.', x: -598.7, z: 431.6, yaw: .35 });
+METRO.aggiungi({ id: 'galleria', nome: 'Galleria Sotterranea', luogo: 'Isola delle Gallerie', txt: 'Una cisterna di colonne e volte sotto la città, con vasche d’acqua ferma e le opere illuminate nel buio.', x: 123.2, z: 311.5, yaw: 3.14, viale: 13 });
+METRO.aggiungi({ id: 'londra', nome: 'Londra', luogo: 'Borgo dei Mulini', txt: 'Mattoni gialli e grandi nicchie ad arco, come a Baker Street nel 1863.', x: -416.6, z: -496.8, yaw: -2.88, viale: 12 });
+METRO.aggiungi({ id: 'stoccolma', nome: 'Stoccolma', luogo: 'Abissi', txt: 'Una grotta scavata nella roccia e dipinta, dove il soffitto diventa cielo.', x: -173, z: 70, yaw: 1.91 });
+METRO.aggiungi({ id: 'mosca', nome: 'Mosca', luogo: 'Marina delle Colline', txt: 'Un palazzo sotto terra: stucchi bianchi su giallo, mosaici d’oro e lampadari.', x: 775, z: 639, y: 2.24, yaw: -2.23 });
 // attorno all'ingresso, e lungo il vialetto se è in mezzo al prato, non cresce niente
-METRO.sgombro = (x, z) => METRO.fermate.some(f => { const X = x - f.x, Z = z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw), l = X * c - Z * s, a = X * s + Z * c; return Math.hypot(X, Z) < 5 || a > 0 && a < (f.viale || 0) && Math.abs(l) < 3.4; });
+METRO.sgombro = (x, z, m = 0) => METRO.fermate.some(f => { const X = x - f.x, Z = z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw), l = X * c - Z * s, a = X * s + Z * c; return Math.hypot(X, Z) < 5 + m || a > 0 && a < (f.viale || 0) + m && Math.abs(l) < 3.4 + m; });
 { const altri = QUADRI.sgombro; QUADRI.sgombro = (x, z) => altri(x, z) || METRO.sgombro(x, z); }
+{ const L = GAL.aiuole; L.push = q => METRO.sgombro(q[0], q[1], q[2]) ? L.length : Array.prototype.push.call(L, q); }
 
 // la scala che scende: un solo piano a terra, la profondità la calcola lo schermo raggio per raggio
 const scala = () => new THREE.ShaderMaterial({ uniforms: { L: { value: new THREE.Vector2(1.25, 2.6) }, luce: { value: 1 } }, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
@@ -52,8 +59,11 @@ const pezzo = n => new Promise((ok, no) => { const s = document.createElement('s
 METRO.scendi = f => scende = scende || (async () => { A.suggerisci('Scendi nella stazione ' + f.nome + '…'); try { if (!METRO.linea) await pezzo('metro-linea'); await METRO.linea.scendi(f, A); } catch (e) { console.error(e); A.suggerisci('La stazione non si è aperta. Controlla la connessione e riprova.'); } scende = null; })();
 METRO.vai = f => A.velo(() => { VITA.fuori(); A.chiudi(); A.setModo('cammina'); const p = new V3(0, 0, 7.5).applyMatrix4(f.M); Object.assign(A.io, { x: p.x, z: p.z, y: f.y || 0, yaw: f.yaw, pitch: .04, vai: null }); });
 METRO.vicino = () => { if (!A || A.modo() !== 'cammina') return null; if (METRO.qui) return METRO.linea.vicino(); if (MONDO.interno || A.io.y > 3) return null; const f = METRO.fermate.find(f => f.fuori && Math.hypot(A.io.x - f.fuori.x, A.io.z - f.fuori.z) < 3.4); return f ? ['Scendi in metropolitana', () => METRO.scendi(f)] : null; };
-let armato = null, giro = 0;
+let armato = null, giro = 0, attesa = null;
 METRO.anima = (t, dt, cam) => { if (!A) return; if (METRO.linea) METRO.linea.anima(t, dt, cam); if (MONDO.interno || giro++ % 6) return; if (buco) buco.uniforms.luce.value = 1 - .86 * CITTA.U.notte.value; for (const f of METRO.fermate) if (f.G) f.G.visible = cam.position.distanceTo(f.c) < 260;
+  if (A.modo() !== 'cammina' || A.io.y > 3) return;
+  // si esce in un quartiere che si sta ancora componendo: finché non è pronto non si può camminare, meglio dirlo
+  { const f = METRO.fermate.find(f => Math.hypot(A.io.x - f.x, A.io.z - f.z) < 12), q = f && QUARTI.lista.find(q => q.stato !== 3 && Math.hypot(f.x - q.c.x, f.z - q.c.z) < q.R); if (q && attesa !== q) A.suggerisci(q.nome + ' si sta componendo intorno a te. Un momento e si cammina.'); else if (!q && attesa) A.suggerisci(attesa.nome + ': tutto pronto, buona passeggiata.'); attesa = q || null; }
   // chi cammina sui gradini scende davvero
-  if (A.modo() !== 'cammina' || A.io.y > 3) return; for (const f of METRO.fermate) { const p = new V3(A.io.x, 0, A.io.z).applyMatrix4(f.inv = f.inv || f.M.clone().invert()), sotto = Math.abs(p.x) < 1.2 && p.z < 1.9 && p.z > -2.6; if (Math.hypot(p.x, p.z) > 4.5) { if (armato === f) armato = null; } else if (!sotto) armato = f; else if (armato === f && !scende) { armato = null; METRO.scendi(f); } } };
+  for (const f of METRO.fermate) { const p = new V3(A.io.x, 0, A.io.z).applyMatrix4(f.inv = f.inv || f.M.clone().invert()), sotto = Math.abs(p.x) < 1.2 && p.z < 1.9 && p.z > -2.6; if (Math.hypot(p.x, p.z) > 4.5) { if (armato === f) armato = null; } else if (!sotto) armato = f; else if (armato === f && !scende) { armato = null; METRO.scendi(f); } } };
 }
