@@ -149,6 +149,7 @@ const battito = () => {
     // nei caffè si chiacchiera e tintinnano i bicchieri
     const S = STANZE.qui; if (S && MONDO.interno.g === S.G && /caff|cabaret/i.test(S.tipo)) { T('voci', .42, { hz: 2600, pan: -.25 }); T('voci2', .32, { da: 'voci', tono: 1.09, pan: .35, hz: 1900 }); ogni('bicchieri', 3, 9, () => intorno('scintilla', .14, { da: 2, a: 7, tono: caso(1.1, 1.6), eco: .1 })); }
     // dentro Alisea: il mare al di là delle costole, il cuore a tempo con la luce che pulsa, un canto lontano
+    if (S && MONDO.interno.g === S.G && S.tipo === 'abisso') { T('sciabordio', .16, { hz: 420, lento: 1.4 }); T('notte', .16, { lento: 1.6 }); ogni('cantoB', 40, 90, () => BALENA.canto(.16), 14); }
     if (S && MONDO.interno.g === S.G && S.tipo === 'balena') { T('sciabordio', .26, { hz: 900, lento: 1 }); T('notte', .2, { lento: 1.5 }); const c = CITTA.U.t.value * .92 % 1, m = ((1.06 - c) % 1) / .92; if (m < .2 && q - cuoreQ > .6) { cuoreQ = q; uno('tonfo', .3, { tono: .75, hz: 170, fra: m }); uno('tonfo', .19, { tono: .82, hz: 170, fra: m + .23 }); } ogni('cantoB', 28, 55, () => BALENA.canto(.45), 9); } }
   mezzo(piedi, T); for (const id in tappeti) if (!attivi.has(id)) tappeto(id, 0);
 };
