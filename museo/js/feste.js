@@ -4,7 +4,7 @@ const FESTE = { ora: CALENDARIO.ora, cade: true };
 {
 const T = THREE, V3 = T.Vector3, M4 = T.Matrix4, TAU = Math.PI * 2, F = FESTE.ora, POSTO = [-17, 12], V = (x, y, z) => new V3(x, y, z), r = K.rng(2412), scegli = a => a[r() * a.length | 0];
 const COPIA = { natale: ['#ffb84d', '#ffb84d', '#ffdf9e', '#ff2a1a', '#1fd45a', '#2f7dff'], carnevale: ['#ff5a3c', '#ffc02e', '#3fa9ff', '#36d6a0', '#ff5fc0', '#a77bff'], primavera: ['#ffd9a0', '#ffc6d6', '#fff1dc'] }[F] || [];
-const U = { fT: null, fN: { value: null }, fQ: { value: 1 }, fA: { value: 1 }, fPx: { value: 500 }, cam: { value: V(0, 0, 0) }, box: { value: V(40, 26, 40) }, giu: { value: 1 }, notte: null };
+const U = { fT: null, fN: { value: null }, fQ: { value: 1 }, fA: { value: 1 }, fPx: { value: 500 }, cam: { value: V(0, 0, 0) }, box: { value: V(40, 26, 40) }, giu: { value: 1 }, notte: null }; FESTE.strato = U.fQ;
 
 // ---------- mappa delle altezze: la città vista dal cielo. La neve si posa solo dove il cielo si vede: non sotto i portici, non nelle stanze ----------
 const LA = 270, LB = 840, ALT = `uniform sampler2D fN; float fH(vec3 p){ float m=max(abs(p.x),abs(p.z)); if(m>${LB - 3}.) return -10.; bool v=m<${LA - 3}.; vec2 u=vec2(p.x,-p.z)/(v?${LA * 2}.:${LB * 2}.)+.5; u.x=u.x*.5+(v?0.:.5); vec2 c=texture2D(fN,u).rg; return (c.r+c.g/255.)*170.-10.; }\n`;
