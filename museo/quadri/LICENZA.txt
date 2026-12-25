@@ -46,8 +46,10 @@ Non contiene fotografie dei dipinti: modigliani.webp è una veduta della scena s
 Il bar delle Folies-Bergère: ricostruzione tridimensionale originale, ispirata al dipinto di Édouard Manet del 1882 (l'autore è morto nel 1883), di pubblico dominio.
 Non contiene fotografie del dipinto: manet.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La musica è il Galop di Offenbach già presente in musica/ (crediti in musica/LICENZA.txt).
 
-La lattaia: ricostruzione tridimensionale originale, ispirata ai dipinti La lattaia (1658 circa) e La ragazza con l'orecchino di perla (1665 circa) di Johannes Vermeer (morto nel 1675), di pubblico dominio.
-Non contiene fotografie dei dipinti: vermeer.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La carta geografica è inventata.
+Johannes Vermeer, La lattaia (Het melkmeisje), 1658 circa, Rijksmuseum, Amsterdam.
+Dipinto di pubblico dominio (autore morto nel 1675). Riproduzione fotografica da Wikimedia Commons, file "Johannes Vermeer - Het melkmeisje - Google Art Project.jpg", pubblico dominio.
+vermeer.webp e vero-lattaia* vengono da quella riproduzione: la donna, il tavolo e gli oggetti sono ritagliati dal dipinto e messi in rilievo; muro, finestra e pavimento continuano oltre la tela con la materia dello stesso dipinto. Le parti nascoste dalle figure, la seconda finestra, il soffitto e le pareti alle spalle sono completate da noi.
+Strumenti usati per ritaglio, profondità e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), Depth Anything (Apache 2.0), LaMa (Apache 2.0).
 
 fankuan.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Viaggiatori tra monti e torrenti» di Fan Kuan (morto dopo il 1023), 1000 circa, Museo Nazionale del Palazzo, Taipei. Opera di pubblico dominio. La parte del paesaggio alle spalle e ai lati, il sentiero percorribile e i volti dei viaggiatori sono immaginati.
 
