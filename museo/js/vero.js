@@ -2,7 +2,7 @@
 // Chi arriva vede prima il quadro esatto, dal punto in cui stava il pittore; poi lo sguardo si scioglie e si cammina nella stanza con i propri occhi, senza avatar davanti alla tela.
 const VERO = {};
 {
-const T = THREE, V3 = T.Vector3; VERO.V = '?v=11';
+const T = THREE, V3 = T.Vector3; VERO.V = '?v=14';
 const foto = u => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = K.AN || 4; t.needsUpdate = true; ok(t); }; im.onerror = () => no(new Error(u)); im.src = u + VERO.V; }); VERO.foto = (s, n, specchio) => foto('quadri/vero-' + n + '.webp').then(t => { if (specchio) t.wrapS = t.wrapT = T.MirroredRepeatWrapping; s.tex.push(t); return t; });
 const leggi = async u => { const r = await fetch(u + VERO.V); if (!r.ok) throw new Error(u); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true); return { H: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), b, o: 4 + n }; };
 // vivo: { nome: [ampiezza del respiro, altezza da cui comincia, altezza piena] }
