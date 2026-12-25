@@ -40,8 +40,10 @@ Non contiene fotografie del dipinto: degas.webp è una veduta della scena stessa
 Ta matete: ricostruzione tridimensionale originale, ispirata al dipinto di Paul Gauguin del 1892 (l'autore è morto nel 1903), di pubblico dominio.
 Non contiene fotografie del dipinto: gauguin.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
 
-Lo studio di Modigliani: ricostruzione tridimensionale originale, ispirata a Jeanne Hébuterne con il maglione giallo (1918-19), La bambina in azzurro (1918), Il piccolo contadino (1918), alle teste di pietra e ai paesaggi del Sud di Amedeo Modigliani (morto nel 1920), di pubblico dominio.
-Non contiene fotografie dei dipinti: modigliani.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+Amedeo Modigliani, Jeanne Hébuterne, 1919, The Metropolitan Museum of Art, New York (dono di Nate B. Spingold, 1956).
+Dipinto di pubblico dominio (autore morto nel 1920). Fotografia: The Metropolitan Museum of Art, Open Access, CC0, da Wikimedia Commons, file "Jeanne Hébuterne (1898–1920) MET DT2180.jpg".
+modigliani.webp e vero-jeanne* vengono da quella fotografia: la figura e la sedia sono ritagliate dal dipinto e messe in rilievo; le pareti continuano oltre la tela con la stessa pittura. La gonna sotto il bordo della tela, il pavimento, il soffitto e il resto della stanza sono completati da noi.
+Strumenti usati per ritaglio, profondità e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), Depth Anything (Apache 2.0), LaMa (Apache 2.0).
 
 Il bar delle Folies-Bergère: ricostruzione tridimensionale originale, ispirata al dipinto di Édouard Manet del 1882 (l'autore è morto nel 1883), di pubblico dominio.
 Non contiene fotografie del dipinto: manet.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città. La musica è il Galop di Offenbach già presente in musica/ (crediti in musica/LICENZA.txt).
@@ -58,7 +60,7 @@ goya.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a tre o
 persia.webp: immagine ricavata dalla scena 3D di questo progetto, ispirata a «Il concorso degli uccelli» di Habiballah di Sava, dal «Verbo degli uccelli» di Attar, 1600 circa, The Metropolitan Museum of Art, New York (63.210.11). Opera di pubblico dominio (Open Access del museo). La valle intera, il bordo miniato e il posto di ogni uccello sono immaginati.
 
 Caravaggio, Vocazione di san Matteo, 1599-1600, Cappella Contarelli, San Luigi dei Francesi, Roma.
-Dipinto di pubblico dominio (autore morto nel 1610). Riproduzioni fotografiche da Wikimedia Commons, pubblico dominio: "Caravaggio — The Calling of Saint Matthew.jpg" (disegno e dettaglio) e "The Calling of Saint Matthew-Caravaggo (1599-1600).jpg" (intonazione dei colori).
+Dipinto di pubblico dominio (autore morto nel 1610). Riproduzioni fotografiche da Wikimedia Commons: "Caravaggio — The Calling of Saint Matthew.jpg" (CC0, disegno e dettaglio) e "The Calling of Saint Matthew-Caravaggo (1599-1600).jpg" (pubblico dominio, intonazione dei colori).
 caravaggio.webp e vero-matteo* vengono da quelle riproduzioni: le figure, il tavolo e lo scuro della finestra sono ritagliati dal dipinto e messi in rilievo; il muro continua oltre la tela con la stessa materia. Sono completati da noi le parti nascoste dalle figure, la stanza oltre i bordi, il soffitto e il pavimento vicino a chi guarda.
 Strumenti usati per ritaglio, profondità e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), Depth Anything (Apache 2.0), LaMa (Apache 2.0).
 
