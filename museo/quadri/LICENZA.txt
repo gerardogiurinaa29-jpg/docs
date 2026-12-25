@@ -25,8 +25,10 @@ Non contiene fotografie dei dipinti: ninfee.webp è una veduta della scena stess
 Caronte attraversa lo Stige: ricostruzione tridimensionale originale, ispirata al dipinto di Joachim Patinir (morto nel 1524), di pubblico dominio.
 Non contiene fotografie del dipinto: stige.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
 
-L'urlo: ricostruzione tridimensionale originale, ispirata al dipinto di Edvard Munch del 1893 (l'autore è morto nel 1944), di pubblico dominio.
-Non contiene fotografie del dipinto: urlo.webp è una veduta della scena stessa e le sculture sono state modellate da zero per questa città.
+Edvard Munch, L'urlo, 1893, Nasjonalmuseet, Oslo.
+Dipinto di pubblico dominio (autore morto nel 1944). Riproduzione fotografica da Wikimedia Commons, file "Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg", pubblico dominio.
+urlo.webp e vero-urlo* vengono da quella riproduzione, senza la fascia rossa del bordo destro: la figura e i due passanti sono ritagliati dal dipinto e messi in rilievo, assi e parapetto sono raddrizzati seguendo la prospettiva. Sono completati da noi le parti nascoste dalle figure, il parapetto di sinistra, il ponte alle spalle e il paesaggio intorno, continuati con la stessa pittura.
+Strumenti usati per ritaglio, profondità e completamento (non inclusi nel sito): Segment Anything (Apache 2.0), Depth Anything (Apache 2.0), LaMa (Apache 2.0).
 
 Caspar David Friedrich, Viandante sul mare di nebbia, 1818 circa, Hamburger Kunsthalle.
 Dipinto di pubblico dominio (autore morto nel 1840). Riproduzione fotografica da Wikimedia Commons, file "Caspar David Friedrich - Wanderer above the sea of fog.jpg", pubblico dominio.

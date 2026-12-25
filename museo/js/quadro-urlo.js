@@ -1,79 +1,30 @@
-// Edvard Munch, L'urlo, 1893, Museo nazionale di Oslo. Opera di pubblico dominio (l'autore è morto nel 1944).
-// Tutto è costruito da zero: il ponte, il fiordo, le colline e il cielo sono fatti di pennellate che scorrono; le figure sono scolpite. Vicino a chi urla il paesaggio vibra di più.
-QUADRI.aggiungi({ id: 'urlo', nome: 'L’urlo', titolo: 'L’urlo', autore: 'Edvard Munch', anno: '1893', w: 2.9, h: 3.6, img: 'urlo.webp', yaw: .30,
+// Edvard Munch, L'urlo, 1893, Nasjonalmuseet, Oslo. Opera di pubblico dominio (l'autore è morto nel 1944).
+// La figura, i due passanti, il parapetto, le assi, il fiordo e il cielo sono il dipinto vero, con la profondità ricavata dalla sua prospettiva.
+// Immaginato: ciò che la figura nasconde, il parapetto di sinistra, il ponte alle spalle di chi guarda e il paesaggio intorno, continuati con la stessa pittura.
+QUADRI.aggiungi({ id: 'urlo', nome: 'L’urlo', titolo: 'L’urlo', autore: 'Edvard Munch', anno: '1893', w: 2.7, h: 3.63, img: 'urlo.webp', yaw: .3747,
 suoni: { strati: { vento: .34, sciabordio: .12, voci: .03 }, eventi: [], suolo: 'legno', eco: .16 },
-file: () => [['citta.webp']],
-fa(G, [citta], s) {
-  const V3 = THREE.Vector3, HD = K.HD > 1, R = K.rng(1893), TAU = Math.PI * 2, A = .50, DX = -Math.sin(A), DZ = -Math.cos(A), NX = Math.cos(A), NZ = -Math.sin(A), LA = 2.35, ACQUA = -8.5;
-  // u lungo il ponte, v di traverso (positivo verso il fiordo)
-  const P = (u, v, y = 0) => new V3(DX * u + NX * v, y, DZ * u + NZ * v), UV = (x, z) => [x * DX + z * DZ, x * NX + z * NZ], sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  const URLO = [6.4, .75], pu = P(...URLO), un = { occhio: { value: new V3() }, urlo: { value: new V3(pu.x, 1.55, pu.z) }, grido: { value: 0 }, fase: { value: 0 }, O: { value: new V3() } };
-  const lin = c => { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
-  const BASE = `uniform float t,grido,fase; uniform vec3 occhio,urlo;
-    const vec2 DD=vec2(${DX.toFixed(5)},${DZ.toFixed(5)}),NN=vec2(${NX.toFixed(5)},${NZ.toFixed(5)});
-    // setole: una coperta di segni lunghi, sempre della stessa finezza sullo schermo
-    float setola(vec2 q){ return qn(q*vec2(.9,7.))*.36+qn(q*vec2(1.8,14.)+9.)*.28+qn(q*vec2(3.6,28.)+3.)*.21+qn(q*vec2(7.2,56.)+6.)*.15; }
-    vec2 tratto(vec2 q,float d){ float L=log2(max(d,.6)*.3), f=fract(L), k=exp2(-floor(L)); float a=setola(q*k), b=setola(q*k*.5); float n=mix(a,b,f), p=mix(qn(q*k*vec2(.35,2.2)+1.7),qn(q*k*vec2(.175,1.1)+1.7),f); return vec2(n,p); }
-    // tre colori posati uno sull'altro, con il cartone grezzo che affiora
-    vec3 pitta(vec2 q,float d,vec3 a,vec3 b,vec3 c){ vec2 n=tratto(q,d); vec3 o=mix(a,b,smoothstep(.42,.52,n.x*.55+n.y*.45)); o=mix(o,c,smoothstep(.56,.62,n.y*.6+n.x*.4)*.85); o*=.66+.70*n.x; return mix(o,${lin('#c2a06a')},smoothstep(.64,.70,n.x)*.4); }
-    // l'onda del grido, che parte dalla figura
-    float onda(vec3 p){ float r=distance(p,urlo); return grido*(.6*sin(r*.55-fase)+.35*sin(r*1.3-fase*1.7))*exp(-r*.012); }
-    vec3 aria(vec3 c,vec3 p){ float d=distance(p,occhio); return mix(c,vec3(.42,.25,.13),(1.-exp(-d*.0021))*.6); }`;
-  const VS = 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', metti = (g, m, o = {}) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; Object.assign(q, o); G.add(q); return q; };
-
-  // ---------- il cielo di sangue e d'oro ----------
-  metti(new THREE.SphereGeometry(420, 48, 32), QUADRI.materia(un, VS, `${BASE} varying vec3 vP;
-    vec3 fascia(float i){ i=mod(i,8.); return i<1.?${lin('#d9632f')}:i<2.?${lin('#e8953a')}:i<3.?${lin('#c2412a')}:i<4.?${lin('#e9b552')}:i<5.?${lin('#d4512b')}:i<6.?${lin('#a9b3a0')}:i<7.?${lin('#e27a33')}:${lin('#b83427')}; }
-    void main(){ vec3 n=normalize(vP); float az=atan(n.x,-n.z), el=asin(clamp(n.y,-1.,1.)), c1=cos(az), s1=sin(az); float sw=.050*sin(az*3.+.7+el*4.+t*.05)+.034*sin(az*5.-el*7.+1.9-t*.04)+.016*sin(az*11.+el*13.+t*.07)+.02*grido*sin(el*16.-fase*.8);
-      float e=el+sw*smoothstep(-.02,.22,el), b=e*15.; vec2 q=vec2((s1*.7+c1*.4+.30*sin(az*2.))*9.+el*3.,e*9.); vec2 m=tratto(q,2.6); float bb=b+(m.x-.5)*1.5+(m.y-.5)*1.1; float i=floor(bb), f=fract(bb); vec3 c=mix(fascia(i),fascia(i+1.),smoothstep(.62,1.,f)); c=mix(c,fascia(i+3.),smoothstep(.60,.72,m.y)*.55); c*=.80+.40*m.x;
-      c=mix(c,${lin('#dcae5c')}*(.8+.4*m.x),smoothstep(.13,.02,el)*.75); c=mix(c,${lin('#8da09a')},smoothstep(.60,.75,m.y)*smoothstep(.2,.03,el)*.8); c=mix(c,${lin('#c2a06a')},smoothstep(.70,.80,m.x)*.4); gl_FragColor=vec4(c,1.);${QUADRI.FINE}}`, { side: THREE.BackSide }), { renderOrder: -1 });
-
-  // ---------- la terra: a sinistra il pendio, a destra la riva scura che scende al fiordo, in fondo i monti ----------
-  const onde = (x, z) => Math.sin(x * .052 + 1.6 * Math.sin(z * .031)) * 1.1 + Math.sin(z * .083 + x * .04) * .7;
-  const terra = (x, z) => { const [u, v] = UV(x, z), r = Math.hypot(u - 40, v - 72), cosa = 1 - sm(46, 66, Math.hypot((u - 48) * .72, v - 78) + 3 * Math.sin(Math.atan2(v - 78, u - 48) * 3 + 1)); let h = v < 0 ? -1.1 + sm(3, 46, -v) * 15 + sm(30, 160, -v) * 26 : -1.1 - sm(2.6, 17, v) * 9; h += onde(x, z) * sm(4, 26, Math.abs(v)) * 1.1; const lon = Math.max(0, Math.hypot(u - 45, v - 70) - 96); h += sm(0, 90, lon) * (20 + 13 * Math.sin(Math.atan2(v - 70, u - 45) * 4 + .5) + 8 * Math.sin(Math.atan2(v - 70, u - 45) * 9)); if (v > 2.6) { h = Math.max(h, -9 + sm(50, 96, r) * 7); h = h * (1 - cosa) + (ACQUA - 3) * cosa; } return h; };
-  { const N = HD ? 230 : 160, g = new THREE.PlaneGeometry(2, 2, N, N).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = v => Math.sign(v) * (Math.abs(v) * .22 + Math.pow(Math.abs(v), 2.6) * .78) * 330, x = f(p.getX(i)) + 6, z = f(p.getZ(i)) - 10; p.setXYZ(i, x, terra(x, z), z); } g.computeVertexNormals();
-    metti(g, QUADRI.materia(un, 'varying vec3 vP,vN; void main(){ vP=position; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', `${BASE} varying vec3 vP,vN; void main(){ vec3 N=normalize(vN); float d=distance(vP,occhio), v=dot(vP.xz,NN), u=dot(vP.xz,DD); vec2 g=N.xz/max(length(N.xz),.02);
-      float w=onda(vP); // le pennellate seguono le curve del terreno e salgono nelle colline
-      float s=vP.y*1.15+2.2*sin(vP.x*.045+vP.z*.03)+1.2*sin(vP.x*.11-vP.z*.07)+w*.8; float lung=dot(vP.xz,vec2(-g.y,g.x)); float ripido=smoothstep(.10,.32,1.-N.y); vec2 q=mix(vec2(u*.9+v*.25,v*1.0+2.*sin(u*.11)+w),vec2(u*.6+v*.45,s*1.5),step(.5,ripido*.5+.25*qn(vP.xz*.08)+.25));
-      float b=.5+.5*sin(s*.62+qn(vP.xz*.05)*5.); float monte=smoothstep(110.,190.,length(vec2(u-45.,v-70.))); float dx=step(2.,v);
-      vec3 a1=mix(${lin('#33472f')},${lin('#1d2c38')},dx), a2=mix(${lin('#75723a')},${lin('#3b5650')},b), a3=mix(${lin('#a8823f')},${lin('#8a5a35')},qn(vP.xz*.03+4.)); vec3 c=pitta(q,d,mix(a1,a1*.55,b),a2,a3);
-      vec3 m=pitta(vec2(u*.5+v*.5,s*1.1),d,${lin('#24344f')},${lin('#41607a')},${lin('#8c8f7e')}); c=mix(c,m,monte); float riva=smoothstep(1.6,.0,abs(vP.y-(${ACQUA.toFixed(1)}+.5+w*.2)))*step(2.6,v); c=mix(c,${lin('#d3a95e')}*(.75+.5*tratto(q,d).x),riva*.8); c*=.62+.55*max(0.,dot(N,normalize(vec3(.35,.8,-.45)))); gl_FragColor=vec4(aria(c,vP),1.);${QUADRI.FINE}}`)); }
-
-  // ---------- il fiordo: gorghi blu e ocra ----------
-  { const c = P(48, 78, ACQUA); const g = new THREE.CircleGeometry(150, 64).rotateX(-Math.PI / 2); g.translate(c.x, ACQUA, c.z); const o = [c.x, c.z].map(v => v.toFixed(2)).join();
-    metti(g, QUADRI.materia(un, VS, `${BASE} varying vec3 vP; void main(){ vec2 p=vP.xz-vec2(${o}); float d=distance(vP,occhio), w=onda(vP); float n=qn(p*.035+t*.012)*2.+qn(p*.09)*.7; vec2 e=vec2(dot(p,DD),dot(p,NN)); e+=vec2(26.,16.)*(vec2(qn(p*.017+3.),qn(p*.017+11.))-.5)*2.+vec2(9.,6.)*(vec2(qn(p*.05+5.),qn(p*.05+8.))-.5); e*=vec2(.62,1.3); e.x+=.012*e.y*e.y-8.; float r=length(e), a=atan(e.y,e.x); float s=r*.105+.8*sin(a+.6+r*.03)+n*.6+w*.35-t*.035; vec2 q=vec2(a*r*.62,(r+4.*n+w*1.6)*.9+t*.05);
-      float k=.5+.5*sin(s*2.6); vec3 blu=pitta(q,d,${lin('#1b2c4d')},${lin('#39597c')},${lin('#6f8f93')}), oro=pitta(q+7.,d,${lin('#c08a44')},${lin('#e0b565')},${lin('#8a9b8d')}); vec3 c=mix(blu,oro,smoothstep(.56,.86,k)*(.35+.65*smoothstep(95.,20.,r))); vec3 V=normalize(vP-occhio); float cie=pow(1.-clamp(-V.y,0.,1.),5.); vec2 m=tratto(q*vec2(.6,1.4),d); c=mix(c,${lin('#e08a45')},cie*smoothstep(.48,.66,m.y+.08*sin(t*.7+r))*.75); gl_FragColor=vec4(aria(c,vP),1.);${QUADRI.FINE}}`)); }
-
-  // ---------- legno: assito, travi e pali del ponte ----------
-  { const L = [], pr = []; const trave = (c, m, tipo, seme) => { const g0 = new THREE.BoxGeometry(...m, m[0] > 20 ? 60 : 1, 1, 1), M = new THREE.Matrix4().makeBasis(new V3(DX, 0, DZ), new V3(0, 1, 0), new V3(-NX, 0, -NZ)).setPosition(c), g = g0.applyMatrix4(M).toNonIndexed(), n = g.attributes.position.count; g.setAttribute('k', new THREE.BufferAttribute(new Float32Array(n * 2).map((_, i) => i % 2 ? seme : tipo), 2)); L.push(g); };
-    const U0 = -46, U1 = 132, C = (U0 + U1) / 2, W = U1 - U0; const assi = 17, lw = LA * 2 / assi; for (let i = 0; i < assi; i++) trave(P(C, -LA + (i + .5) * lw, -.055 + (R() - .5) * .008), [W, .1, lw - .018], 0, R() * 60);
-    trave(P(C, 0, -.18), [W, .1, LA * 2], 3, 1); trave(P(C, LA + .02, -.2), [W, .34, .16], 1, 3); trave(P(C, -LA - .02, -.2), [W, .34, .16], 1, 8);
-    for (const q of [-1, 1]) { for (const [y, h, w] of [[1.17, .13, .15], [.80, .095, .085], [.42, .095, .085]]) trave(P(C, q * (LA + .03), y), [W, h, w], 1, R() * 60); for (let u = U0 + 1; u < U1; u += 3.1) { const c = P(u, q * (LA + .03), .3); trave(c, [.15, 1.72, .15], 2, R() * 60); } }
-    for (let u = U0 + 2; u < U1; u += 9) for (const q of [-.8, .8]) trave(P(u, q * LA, -6), [.4, 11.8, .4], 2, R() * 60);
-    const n = L.reduce((a, g) => a + g.attributes.position.count, 0), g = new THREE.BufferGeometry(); for (const [k, d] of [['position', 3], ['normal', 3], ['k', 2]]) { const a = new Float32Array(n * d); let o = 0; for (const q of L) { a.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, d)); } L.forEach(q => q.dispose());
-    metti(g, QUADRI.materia(un, 'attribute vec2 k; varying vec3 vP,vN; varying vec2 vK; void main(){ vP=position; vN=normal; vK=k; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', `${BASE} varying vec3 vP,vN; varying vec2 vK; void main(){ float d=distance(vP,occhio), u=dot(vP.xz,DD), v=dot(vP.xz,NN); vec3 N=normalize(vN); float tr=abs(N.y)>.5?v:vP.y; vec2 q=vK.x>1.5?vec2(vP.y+vK.y,(u+v)*1.):vec2(u+vK.y*3.,tr+vK.y); float w=onda(vP); q.y+=w*.03; vec3 c; if(vK.x>2.5){ gl_FragColor=vec4(.02,.012,.012,1.); return; } float h=fract(vK.y*.618);
-      if(vK.x<.5){ float b=.5+.5*sin(u*.23+vK.y+qn(vec2(u*.11,vK.y))*5.); c=pitta(q,d*.8,mix(${lin('#6d3b2b')},${lin('#4a4b57')},b*h),mix(${lin('#a4653c')},${lin('#78828a')},smoothstep(.35,.9,h)*b),mix(${lin('#c79a5e')},${lin('#93503a')},h)); float g=abs(fract((v+${LA.toFixed(3)})/${lw.toFixed(5)})-.5); c*=1.-.65*smoothstep(.40,.49,g)*exp(-d*.03); c*=1.-.42*smoothstep(.55,.0,abs(abs(v)-${LA.toFixed(2)})); }
-      else { c=pitta(q,d*.8,${lin('#7c3d28')},${lin('#b3713f')},${lin('#d3a868')}); c=mix(c,${lin('#3f4a5c')}*(.7+.6*tratto(q,d).x),smoothstep(.2,-.5,N.y)*.75); }
-      float s=distance(vP.xz,urlo.xz); if(vK.x<.5) c*=1.-.50*smoothstep(.62,.12,s); c*=.66+.44*max(0.,N.y)+.16*max(0.,dot(N.xz,NN)); gl_FragColor=vec4(aria(c,vP),1.);${QUADRI.FINE}}`)); }
-
-  // ---------- le figure ----------
-  const VF = `attribute vec4 color; varying vec3 vP,vN,vL; varying vec4 vK; uniform vec3 O; uniform float t,grido; void main(){ vec3 p=position; vL=(modelMatrix*vec4(p,0.)).xyz; vec4 w=modelMatrix*vec4(p,1.); vec3 w0=w.xyz; vP=w.xyz-O; vN=normalize(mat3(modelMatrix)*normal); float y=max(vP.y,0.); w.x+=.035*y*sin(y*2.1-t*1.1)*(.4+grido); vK=color; gl_Position=projectionMatrix*(modelViewMatrix*vec4(p,1.)+viewMatrix*vec4(w.xyz-w0,0.)); }`;
-  const mf = QUADRI.materia(un, VF, `${BASE} varying vec3 vP,vN,vL; varying vec4 vK; void main(){ vec3 N=normalize(vN), c=pow(vK.rgb,vec3(2.2)); float d=distance(vP,occhio), a=atan(N.x,N.z), lu=dot(c,vec3(.33)); float scuro=smoothstep(.10,.045,lu)*smoothstep(-.004,.004,c.b-c.r); float pi=vL.x*2.2+vL.z*1.7+.10*sin(vL.y*3.+vL.x*5.)+a*.05; vec2 m=tratto(vec2(vL.y*.8+vL.x*.3,pi),d); vec3 L=normalize(vec3(.45,.5,.55)); float k=.5+.5*dot(N,L);
-      vec3 o=c*(.52+1.0*k)*mix(1.,vK.a,.85); vec3 pe=c*pitta(vec2(vL.y*1.1,a*.5+vL.x*2.),d*.6,vec3(.80,.86,.74),vec3(1.12,1.02,.84),vec3(1.0,.72,.48))*1.25; o=mix(o*(.74+.52*m.x),pe*(.42+.80*k)*mix(1.,vK.a,.9),.75); vec3 ve=pitta(vec2(vL.y*1.2+vL.x*.4,pi*1.9),d,${lin('#10131f')},${lin('#2a3d52')},${lin('#4a352b')}); o=mix(o,ve*(.45+1.1*k)*mix(1.,vK.a,.7),scuro*.8); o+=vec3(.55,.20,.05)*pow(1.-abs(dot(N,normalize(occhio-vP))),3.)*.30*vK.a; gl_FragColor=vec4(aria(o,vP),1.);${QUADRI.FINE}}`);
-  const vivo = () => !s.finito && (G.parent || !s.visto), figure = [];
-  const statua = async (k, u, v, gira, sc = 1) => { const g = await DELIZIE.leggi(k, HD ? 'a' : k === 'urlo' ? 'a' : 'b'); if (!vivo()) return g.dispose(); const { B, E } = g.userData, m = new THREE.Mesh(g, mf), h = new THREE.Group(); m.scale.setScalar(E); m.position.set(...B); h.add(m); h.scale.setScalar(sc); h.position.copy(P(u, v)); h.rotation.y = gira; h.traverse(o => o.frustumCulled = false); G.add(h); return h; };
-  const avanti = Math.atan2(DX, DZ);
-  statua('urlo', ...URLO, avanti + Math.PI - .12, 1.0).catch(() => { }); for (const [k, u, v] of [['signore1', 34, -1.1], ['signore2', 35.6, -.1]]) statua(k, u, v, avanti, 1).then(h => h && figure.push([h, u, v])).catch(() => { });
-
-  // ---------- due barche ferme nel fiordo ----------
-  { const P3 = [], I = []; const pezzo = (g, m) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m); P3.push(...g.attributes.position.array); }; for (const [u, v, k] of [[78, 66, 1.5], [96, 52, 1.1]]) { const c = P(u, v, ACQUA), M = (x, y, z, sx, sy, sz) => new THREE.Matrix4().makeRotationY(.6).setPosition(c).multiply(new THREE.Matrix4().makeTranslation(x * k, y * k, z * k)).multiply(new THREE.Matrix4().makeScale(sx * k, sy * k, sz * k)); pezzo(new THREE.SphereGeometry(1, 16, 10, 0, TAU, Math.PI / 2, Math.PI / 2), M(0, .9, 0, 4.4, 1.1, 1)); for (const x of [-1.8, 1.4]) { pezzo(new THREE.CylinderGeometry(.06, .09, 7, 8), M(x, 4.2, 0, 1, 1, 1)); pezzo(new THREE.CylinderGeometry(.05, .05, 2.6, 6).rotateZ(Math.PI / 2), M(x, 5.4, 0, 1, 1, 1)); pezzo(new THREE.CylinderGeometry(.05, .05, 2, 6).rotateZ(Math.PI / 2), M(x, 6.4, 0, 1, 1, 1)); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); metti(g, QUADRI.materia(un, VS, `${BASE} varying vec3 vP; void main(){ float d=distance(vP,occhio); gl_FragColor=vec4(aria(pitta(vP.xy,d,${lin('#2a1d1c')},${lin('#4a3030')},${lin('#8a6a45')}),vP),1.);${QUADRI.FINE}}`, { side: THREE.DoubleSide })); }
-
-  // la cornice d'uscita alle spalle di chi arriva
-  { const c = P(-9.5, 0, 1.5), a = avanti; const g = new THREE.PlaneGeometry(1.7, 2.5), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: citta, toneMapped: false })); m.position.copy(c); m.rotation.y = a; G.add(m); const o = new THREE.MeshBasicMaterial({ color: '#c9973f', toneMapped: false }); for (const [x, y, w, h] of [[-.93, 0, .16, 2.82], [.93, 0, .16, 2.82], [0, 1.33, 2.02, .16], [0, -1.33, 2.02, .16]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .14), o); b.position.set(x, y, 0); m.add(b); } }
-
-  s.anima.push((t, dt, cam, x, z) => { un.O.value.copy(s.O); un.occhio.value.set(cam.position.x - s.O.x, cam.position.y, cam.position.z - s.O.z); const d = Math.hypot(x - pu.x, z - pu.z), g = .18 + .95 * sm(11, 2, d); dt = Math.min(dt || .016, .1); un.grido.value += (g - un.grido.value) * Math.min(1, dt * 1.6); un.fase.value += dt * (.5 + un.grido.value * 1.5);
-    for (const [h, u, v] of figure) { const w = u + 9 * Math.sin(t * .035), av = Math.cos(t * .035) > 0; h.position.copy(P(w, v, .012 + .018 * Math.abs(Math.sin(t * 2.1 + u)))); h.rotation.y = avanti + (av ? 0 : Math.PI); h.rotation.z = .022 * Math.sin(t * 2.1 + u); } });
-  const e = P(-1.2, -1.45), q = P(-8.6, 0);
-  return { entra: [e.x, e.z], porta: [q.x, q.z], suolo: () => 0, blocca: (x, z, m = .4) => { const [u, v] = UV(x, z); return Math.abs(v) > LA - .12 - m * .5 || u < -9.2 || u > 88 || (x - pu.x) ** 2 + (z - pu.z) ** 2 < (.42 + m * .5) ** 2; } };
+file: () => [['citta.webp'], ['vero-urlo-fondo.webp'], ['vero-urlo-parapetto.webp'], ['vero-urlo-assito.webp']],
+fa(G, [citta, fondo, par, ass], s) {
+  const F = 900, CX = 370, CY = 350, WQ = 744, YE = 1.72, S_ = Math.sin(.3747), C_ = Math.cos(.3747), WR = 1.18, HR = .80, un = { a: { value: fondo }, b: { value: par }, c: { value: ass } };
+  for (const t of [fondo, par, ass]) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.needsUpdate = true; }
+  // il ponte va verso i due passanti: t lungo il cammino, w verso il parapetto dipinto
+  const sul = (t, w) => [w * C_ - t * S_, -(w * S_ + t * C_)], tw = (x, z) => [-x * S_ - z * C_, x * C_ - z * S_];
+  const VTX = 'varying vec3 vP; varying vec2 u; void main(){ u=uv; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
+  const VEDE = `uniform float t; uniform sampler2D a,b,c; varying vec3 vP; varying vec2 u;
+    // davanti c'è il dipinto; intorno lo stesso cielo e lo stesso fiordo, specchiati e mossi piano come le sue linee
+    vec3 intorno(vec3 v){ float az=atan(v.x,-v.z), el=v.y/max(length(v.xz),.001), r=${CY}.-${F}.*(abs(el)<1.?el:sign(el)*(1.+log(abs(el)))); float al=smoothstep(330.,60.,r); float on=al*(9.*sin(az*3.1+t*.16+r*.012)+6.*sin(az*7.3-t*.11+r*.02)); r+=on; float lat=smoothstep(.36,.62,abs(az)); r+=lat*(26.*sin(az*2.3+1.)+14.*sin(az*5.1))*smoothstep(1000.,420.,r);
+      float xx=abs(az)<.40?${CX}.+${F}.*tan(az)*mix(1.,.98,smoothstep(.2,.4,abs(az))):${CX}.+sign(az)*(${(F * Math.tan(.40) * .98).toFixed(2)}+(abs(az)-.40)*${((WQ * 4 - F * Math.tan(.40) * .98) / (Math.PI - .40)).toFixed(3)});
+      float rr=${CY}.-(${CY}.-r)*(abs(az)<.40?1./cos(az):1.0857); rr=rr<4.?4.+(4.-rr)*.62:rr; rr=rr>980.?980.-(rr-980.)*.5:rr; float m=mod(xx,${WQ * 2}.), d0=min(m,${WQ * 2}.-m); d0=sqrt(d0*d0+900.); d0=${WQ}.-sqrt((${WQ}.-d0)*(${WQ}.-d0)+900.); return texture2D(a,vec2(d0/${WQ}.,1.-rr/1000.)).rgb; }`;
+  const metti = (g, f, o = {}, d = {}) => { const m = new THREE.Mesh(g, QUADRI.materia(un, VTX, `${VEDE} void main(){ vec3 o; float al=1.; ${f} gl_FragColor=vec4(o,al);${QUADRI.FINE}}`, o)); m.frustumCulled = false; Object.assign(m, d); G.add(m); return m; };
+  metti(new THREE.SphereGeometry(110, 64, 48).translate(0, YE, 0), `o=intorno(normalize(vP-vec3(0.,${YE},0.)));`, { side: THREE.BackSide });
+  // strisce lungo il ponte
+  const TA = -5, TB = 34, nastro = (w0, y0, w1, y1, f) => { const n = 80, P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const t = TA + (TB - TA) * i / n; for (const [w, y, k] of [[w0, y0, 0], [w1, y1, 1]]) { const [x, z] = sul(t, w); P.push(x, y, z); U.push(t, k); } if (i < n) { const k = i * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return metti(g, f, { side: THREE.DoubleSide }); };
+  nastro(-WR + .04, 0, WR, 0, `float w=mix(${(-WR + .04).toFixed(2)},${WR},u.y); o=texture2D(c,vec2((u.x-2.75)/6.75,1.-abs(w-.02)/1.16)).rgb; o*=mix(.62,1.,smoothstep(0.,.35,min(${WR}-w,w+${WR}))); vec2 q=(vP.xz-vec2(.13,-2.36))/vec2(.42,.30); o*=mix(.55,1.,smoothstep(.3,1.5,length(q)));`);
+  // i parapetti: quello dipinto, e il suo gemello a sinistra
+  nastro(WR, 0, WR, HR, `o=texture2D(b,vec2((u.x-2.2)/6.,u.y*.86)).rgb;`); nastro(WR + .10, -.5, WR + .10, HR, `o=texture2D(b,vec2((u.x-2.2)/6.,u.y*.86)).rgb*.7;`); nastro(WR, HR, WR + .10, HR, `o=texture2D(b,vec2((u.x-2.2)/6.,.80)).rgb*1.12;`);
+  nastro(-WR + .04, 0, -WR + .04, HR, `o=texture2D(b,vec2((u.x+1.3)/6.,u.y*.86)).rgb*.92;`); nastro(-WR + .04, HR, -WR - .06, HR, `o=texture2D(b,vec2((u.x+1.3)/6.,.80)).rgb*1.12;`);
+  VERO.strati(G, s, 'urlo', { u: [.010, .3, 1.2], a: [.004, .5, 1.6] }).catch(e => console.warn('urlo', e));
+  { const [x, z] = sul(-3.6, 0), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = .3747; G.add(g); VERO.uscita(g, citta, 0, 0); }
+  const k = 3 / F; VERO.arrivo(s, { occhio: [0, YE, 0], mira: [0, YE - (500 - CY) * k, -3], occhi: 1.6, alto: 1000 * k, largo: WQ * k, tempo: 5 });
+  return { entra: sul(.1, -.35), porta: sul(-1.75, 0), suolo: () => 0, blocca: (x, z, m = .4) => { const f = m * .4, [t, w] = tw(x, z); return w > WR - .3 - f || w < -WR + .34 + f || t < -3 || t > 7 || Math.hypot(x - .13, z + 2.4) < .42 + f; } };
 } });
