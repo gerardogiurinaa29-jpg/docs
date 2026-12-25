@@ -208,5 +208,7 @@ q.piano = memo(() => { const L = [], r = K.rng(2828), cen = (x, z, a) => [x, z, 
   const bz = { w: [5.6, 7.4], d: [6.6, 8], H: [8.4, 13], tinte: TINTE.B, zona: 'B', falde: 34 }; lungo(cerchio(B.x, B.z, 21, 44, -1.35, TAU - 1.75), 2.2, 1, { ...bz, H: [7.4, 11], dist: .5, gap: [.03, 3.4] }); lungo(STRADE.ripiano.P, 2.2, 1, { ...bz, salto: .46, gap: [.03, 5] }); lungo(STRADE.ripiano.P, 2.2, -1, { ...bz, salto: .16, gap: [.03, 3.4] });
   const vz = { w: [5.4, 7], d: [5.8, 6.8], H: [6.2, 8], tinte: TINTE.V, zona: 'V', falde: 60 }; lungo(cerchio(V.x, V.z, 8.4, 46), 1.6, 1, { ...vz, gap: [.03, 3], dist: .4 });
   const mz = { w: [6.4, 8.6], d: [7, 8.4], H: [7.4, 10.6], tinte: TINTE.M, zona: 'M', falde: 60 }; lungo(cerchio(MARINA.x, MARINA.z, 27, 2.2, -.9, 5.4), 1, 1, { ...mz, dist: .3, gap: [.03, 5], salto: .1 });
-  return { case: L }; });
+  // niente case dove passa un ponte, se il tetto arriva all'altezza di chi cammina o quasi
+  const intralcia = h => COLLINE.ponti.some(p => { for (let s = 0; s <= p.L; s += .7) { const [x, z] = q.loc(p.a[0] + p.dx * s, p.a[2] + p.dz * s); if (h.y + h.H + 3.2 > p.y(s / p.L) && inside(h.p, x, z, p.w / 2 + .9)) return true; } return false; });
+  return { case: L.filter(h => !intralcia(h)) }; });
 }
