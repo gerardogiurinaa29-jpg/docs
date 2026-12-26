@@ -97,5 +97,5 @@ GUARDAROBA.monta = A => { H = A; x = memoria(); const el = A.el, F = $('#avatar'
   $('#vCaso').onclick = caso2; $('#vSpecchio').onclick = () => { if (A.modo() !== 'cammina') { A.chiudi(); A.cammina(-1); setTimeout(() => GUARDAROBA.apri(), 1500); } };
   GUARDAROBA.fa = () => !!gesto; GUARDAROBA.balla = (n, T) => { if (MEZZI.attivo) return A.suggerisci('Prima scendi: in sella non si balla.'); gesto = { n, T, t0: CITTA.U.t.value }; if (A.modo() !== 'cammina') A.cammina(-1); }; GUARDAROBA.scegli = k => { x = memoria(); x.k = k; prova(); }; GUARDAROBA.aspetto = () => x; GUARDAROBA.corpo = () => mio; GUARDAROBA.alto = () => mio && !MEZZI.vista() ? mio.alto : 1; SOMIGLIO.monta(A);
   GUARDAROBA.aggiorna = () => { const s = !F.hidden && A.modo() === 'cammina'; GUARDAROBA.specchio = s; document.body.classList.toggle('allo-specchio', s); $('#vSpecchio').hidden = A.modo() === 'cammina'; };
-  disegna(); prova(); setTimeout(() => CORPO.comparse(), HD() ? 2500 : 7000); };
+  disegna(); prova(); };
 }

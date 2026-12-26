@@ -19,7 +19,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
 
   // ---------- materiali ----------
   await progress(20, 'Impasto intonaci, pietra e tegole');
-  await MATERIA.carica(K.HD > 1).catch(e => console.warn('materia', e)); const FO = MATERIA.pronta, niente = { map: null, bump: null }, F = K.facade(), S = K.shops(), T = FO ? niente : K.roof(), P = FO ? niente : K.paving(), st = (o) => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .85 }, o));
+  await MATERIA.carica(K.HD > 1).catch(e => console.warn('materia', e)); const FO = MATERIA.pronta, niente = { map: null, bump: null }, VS = ABITO.forme, F = (VS || K).facade(), S = (VS || K).shops(), T = FO ? niente : K.roof(), P = FO ? niente : K.paving(), st = (o) => new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .85 }, o));
   const marmoT = K.noiseTex('#ffffff', '#b9ad9c'), warm = '#ffffff';
   const mat = CITTA.mat = {
     muro: st({ map: F.map, bumpMap: F.bump, bumpScale: 2.2, emissive: warm, emissiveMap: F.em, emissiveIntensity: 0 }),
@@ -90,6 +90,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   const inset = (p, d) => { const c = p.reduce((s, v) => s.add(v), V(0, 0, 0)).multiplyScalar(.25); return p.map(v => { const w = v.clone().sub(c); return c.clone().addScaledVector(w, (w.length() + d * 1.35) / w.length()); }); };
   const mur = []; let palazzi = 0;
   const edificio = (p, piani, tinta, opt = {}) => { // p: 4 vertici a terra, in giro
+    const PI = VS ? VS.pietra : '#efe3cc', forza = VS && VS.piatto && !opt.piatto; if (VS) { tinta = VS.tinte[palazzi % VS.tinte.length]; opt = { ...opt, piatto: opt.piatto || VS.piatto, tetto: VS.tetto || opt.tetto }; }
     const base = opt.base ?? 4.6, y0 = opt.y || 0, H = y0 + base + piani * 3.7, c = p[0].clone().add(p[2]).multiplyScalar(.5), at = (v, y) => v.clone().setY(y);
     for (let i = 0; i < 4; i++) {
       const a = p[i], b = p[(i + 1) % 4], L = a.distanceTo(b), out = a.clone().add(b).multiplyScalar(.5).sub(c).setY(0), n = Math.max(1, Math.round(L / 3.7)), o = (R() * 4 | 0) / 4 + (++palazzi * 7 % 53), f = (R() * 4 | 0) / 4, ob = ((1 - (n >> 1)) % 4 + 4) % 4 / 4 + palazzi * 11 % 59; // una porta sempre a metà facciata
@@ -97,9 +98,9 @@ CITTA.costruisci = async (renderer, scene, progress) => {
       B.muro.quad(at(a, y0 + base), at(b, y0 + base), at(b, H), at(a, H), [o, f, o + n / 4, f + piani / 4], tinta, out); K.finestre.segna(at(a, y0), at(b, y0), c, y0 + base, n, piani, o, f);
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, '#efe3cc', out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, '#efe3cc', out); }
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, PI, out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, PI, out); }
     K.finestre.edificio(p, y0, base, H, opt.piatto, g, base && opt.apri);
-    if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, '#e2d3b6', up); CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H + .45; }
+    if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, VS ? PI : '#e2d3b6', up); if (forza && R() < .5) R(); /* il caso va avanti come negli altri stili: le case restano al loro posto */ CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H + .45; }
     let [a, b, d, f] = g.map(v => at(v, H + .45)); if (a.distanceTo(b) < b.distanceTo(d)) [a, b, d, f] = [b, d, f, a];
     const m0 = f.clone().add(a).multiplyScalar(.5), m1 = b.clone().add(d).multiplyScalar(.5), sh = f.distanceTo(a) / 2, ax2 = m1.clone().sub(m0), l = ax2.length(), k = Math.min(sh * .9, l * .46), h = sh * .62; ax2.normalize(); const r0 = m0.clone().addScaledVector(ax2, k).setY(H + .45 + h), r1 = m1.clone().addScaledVector(ax2, -k).setY(H + .45 + h), s = 4, sl = Math.hypot(sh, h) / s, w = '#fff', cw = col(w);
     B[opt.tetto || 'tetto'].tri(a, b, r1, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(a, r1, r0, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(d, f, r0, [0, 0], [l / s, 0], [(l - k) / s, sl], cw, up); B[opt.tetto || 'tetto'].tri(d, r0, r1, [0, 0], [(l - k) / s, sl], [k / s, sl], cw, up);
@@ -119,11 +120,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     // portico (geometria vera) + palazzo civico
     const w = 2 * 64 * Math.sin(Math.PI / 16) - 9.6, rF = 64, sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, 7); sh.lineTo(-w / 2, 7);
     const na = 4, aw = w / na; for (let j = 0; j < na; j++) { const X = -w / 2 + aw * (j + .5), hw = aw * .36, h = new THREE.Path(); h.moveTo(X - hw, 0); h.lineTo(X - hw, 4); h.absarc(X, 4, hw, Math.PI, 0, true); h.lineTo(X + hw, 0); sh.holes.push(h); }
-    const g = new THREE.ExtrudeGeometry(sh, { depth: .8, bevelEnabled: false, curveSegments: 10 }); k.add('pietra', g, TR(0, 0, rF - .4), '#f1e5cd', .15);
-    for (let j = 0; j <= na; j++) k.box('pietra', -w / 2 + aw * j + (j === 0 ? .3 : j === na ? -.3 : 0), 3.5, rF - .5, .55, 7, .35, '#e6d6b8');
-    k.box('pietra', 0, 7.2, rF + 2, w + .8, .5, 5.4, '#eadcc0'); for (const e of [-1, 1]) k.box('pietra', e * (w / 2 - .4), 3.5, rF + 2, .8, 7, 4.6, '#eadcc0');
-    LOGGE.push([am, w, rF]); for (let x = -w / 2 + .3; x < w / 2; x += .42) k.add('pietra', lathe([[.12, 0], [.12, .08], [.07, .12], [.06, .2], [.12, .38], [.12, .5], [.06, .72], [.07, .8], [.12, .86], [.12, .95]], 9), TR(x, 7.47, rF - .4), '#f5ecd9');
-    for (let j = 0; j < na; j++) { const X = -w / 2 + aw * (j + .5), hw = aw * .36; for (const zz of [rF - .42, rF + .42]) k.add('pietra', new THREE.TorusGeometry(hw + .16, .1, 6, 26, Math.PI), TR(X, 4, zz), '#fbf4e4'); k.box('pietra', X, 4 + hw + .16, rF - .42, .42, .6, .34, '#fbf4e4'); for (const e of [-1, 1]) { k.box('pietra', X + e * (hw + .16), 3.95, rF, .42, .2, 1.06, '#fbf4e4'); k.box('pietra', X + e * (hw + .16), .25, rF, .44, .5, 1.08, '#e2d3b6'); } } for (let x = -w / 2 + .2; x < w / 2; x += .4) k.box('pietra', x, 6.86, rF - .56, .2, .22, .3, '#f5ecd9'); k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .8, bevelEnabled: false, curveSegments: 10 }); if (!VS) k.add('pietra', g, TR(0, 0, rF - .4), '#f1e5cd', .15);
+    if (!VS) for (let j = 0; j <= na; j++) k.box('pietra', -w / 2 + aw * j + (j === 0 ? .3 : j === na ? -.3 : 0), 3.5, rF - .5, .55, 7, .35, '#e6d6b8');
+    k.box('pietra', 0, 7.2, rF + 2, w + .8, .5, 5.4, VS ? VS.pietra : '#eadcc0'); for (const e of [-1, 1]) k.box('pietra', e * (w / 2 - .4), 3.5, rF + 2 + (VS ? .5 : 0), .8, 7, VS ? 3.6 : 4.6, VS ? VS.pietra : '#eadcc0');
+    LOGGE.push([am, w, rF]); if (VS) VS.portico({ k, w, rF, TR }); else for (let x = -w / 2 + .3; x < w / 2; x += .42) k.add('pietra', lathe([[.12, 0], [.12, .08], [.07, .12], [.06, .2], [.12, .38], [.12, .5], [.06, .72], [.07, .8], [.12, .86], [.12, .95]], 9), TR(x, 7.47, rF - .4), '#f5ecd9');
+    if (!VS) for (let j = 0; j < na; j++) { const X = -w / 2 + aw * (j + .5), hw = aw * .36; for (const zz of [rF - .42, rF + .42]) k.add('pietra', new THREE.TorusGeometry(hw + .16, .1, 6, 26, Math.PI), TR(X, 4, zz), '#fbf4e4'); k.box('pietra', X, 4 + hw + .16, rF - .42, .42, .6, .34, '#fbf4e4'); for (const e of [-1, 1]) { k.box('pietra', X + e * (hw + .16), 3.95, rF, .42, .2, 1.06, '#fbf4e4'); k.box('pietra', X + e * (hw + .16), .25, rF, .44, .5, 1.08, '#e2d3b6'); } } if (!VS) for (let x = -w / 2 + .2; x < w / 2; x += .4) k.box('pietra', x, 6.86, rF - .56, .2, .22, .3, '#f5ecd9'); if (!VS) k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
     k.box('insegna', 0, 6.55, rF - .45, 0, 0, 0); k.pan('insegna', 0, 6.35, rF - .72, Math.min(w - 1, 12), .95 * Math.min(w - 1, 12) / 7.6, sign(PALAZZI[i]), Math.PI);
     const loc = (x, z) => V(0, 0, 0).addScaledVector(s, x).addScaledVector(d, z), w2 = 2 * 84 * Math.sin(Math.PI / 16) - 9.6;
     edificio([loc(-w / 2, rF + 4.5), loc(w / 2, rF + 4.5), loc(w2 / 2, 84), loc(-w2 / 2, 84)], 3, pick(TINTA), { base: 7.4 });
