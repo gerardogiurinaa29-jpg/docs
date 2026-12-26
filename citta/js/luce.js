@@ -25,9 +25,9 @@ THREE.ShaderChunk.fog_fragment = `
 LUCE_CITTA.grado = `
 vec3 lcF(vec3 v){ vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081; return a/b; }
 vec3 lcACES(vec3 c){ const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777)),O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602)); return clamp(O*lcF(I*(c/.6)),0.,1.); }
-vec3 lcGrado(vec3 c,float sat){ float l=dot(c,vec3(.2126,.7152,.0722)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b)), viv=1.-smoothstep(.15,.9,(mx-mn)/max(mx,.001)); c=mix(vec3(l),c,sat+.10*viv*smoothstep(.02,.3,l)); c*=mix(vec3(.955,.99,1.035),vec3(1.06,1.01,.925),smoothstep(.04,.62,l)); c=clamp(c,0.,1.); vec3 g=sqrt(c); g=mix(g,g*g*(3.-2.*g),.42); return g*g; }
+vec3 lcGrado(vec3 c,float sat){ float l=dot(c,vec3(.2126,.7152,.0722)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b)), viv=1.-smoothstep(.15,.9,(mx-mn)/max(mx,.001)); c=mix(vec3(l),c,sat+.10*viv*smoothstep(.02,.3,l)); c*=mix(vec3(.955,.99,1.035),vec3(1.03,1.005,.965),smoothstep(.04,.62,l)); c=clamp(c,0.,1.); vec3 g=sqrt(c); g=mix(g,g*g*(3.-2.*g),.42); return g*g; }
 `;
-THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', LUCE_CITTA.grado + 'vec3 CustomToneMapping( vec3 color ) { return lcGrado(lcACES(color*toneMappingExposure),1.08); }');
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', LUCE_CITTA.grado + 'vec3 CustomToneMapping( vec3 color ) { return lcGrado(lcACES(color*toneMappingExposure),.95); }');
 // ---------- pavimenti dopo la pioggia ----------
 const NO = `float luH(vec2 p){ p=fract(p*vec2(123.34,456.21)+.137); p+=dot(p,p+45.32); return fract(p.x*p.y); } float luN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(luH(i),luH(i+vec2(1,0)),f.x),mix(luH(i+vec2(0,1)),luH(i+vec2(1,1)),f.x),f.y); }\n`;
 // sui telefoni i riflessi usano il fotogramma appena mostrato: una copia sola, nessun disegno in più
