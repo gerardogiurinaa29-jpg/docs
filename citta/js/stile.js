@@ -1,10 +1,16 @@
 // Lo stile della città: cambia l'architettura, restano uguali vie, spazi, indirizzi e gallerie.
 // Si sceglie all'ingresso o dal menu; la scelta resta su questo dispositivo. Con ?stile=liberty il link apre la città già vestita così.
-const ABITO = { id: '', forme: null, lista: [
+const VESTI = {}; // i vestiti che stanno in un file loro: stile-<nome>.js
+const ABITO = { suo: () => (ABITO.lista.find(l => l[0] === ABITO.id) || [])[3] ? ['stile-' + ABITO.id] : [], id: '', forme: null, lista: [
   ['', 'I-Piero', 'Pietra chiara, persiane e tetti di coppi'],
   ['rinascimentale', 'Rinascimentale', 'Logge, bifore, paraste e simmetria'],
   ['bauhaus', 'Bauhaus', 'Volumi bianchi, vetro e colori primari'],
-  ['liberty', 'Liberty', 'Ferro battuto, fiori e cupole']
+  ['liberty', 'Liberty', 'Ferro battuto, fiori e cupole'],
+  ['modernista', 'Modernista', 'Pietra che ondeggia e mosaici a colori', 1],
+  ['deco', 'Déco', 'Gradoni, scanalature, oro e pietra nera', 1],
+  ['metafisica', 'Metafisica', 'Archi profondi, statue e ombre lunghe', 1],
+  ['mediterranea', 'Mediterranea', 'Calce bianca, azzurro e buganvillee', 1],
+  ['futurista', 'Futurista', 'Vetro, lame d’acciaio e torri', 1]
 ] };
 {
   const K1 = 'ipiero-stile', c = new URLSearchParams(location.search).get('stile'), vale = s => ABITO.lista.some(l => l[0] === s);

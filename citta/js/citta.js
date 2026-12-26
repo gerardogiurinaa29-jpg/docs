@@ -95,7 +95,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     for (let i = 0; i < 4; i++) {
       const a = p[i], b = p[(i + 1) % 4], L = a.distanceTo(b), out = a.clone().add(b).multiplyScalar(.5).sub(c).setY(0), n = Math.max(1, Math.round(L / 3.7)), o = (R() * 4 | 0) / 4 + (++palazzi * 7 % 53), f = (R() * 4 | 0) / 4, ob = ((1 - (n >> 1)) % 4 + 4) % 4 / 4 + palazzi * 11 % 59; // una porta sempre a metà facciata
       if (base && opt.apri === i) VETRI.prenota(a, b, c, opt.viale, i, tinta); else if (base) B.bottega.quad(at(a, y0), at(b, y0), at(b, y0 + base), at(a, y0 + base), [ob, 0, ob + n / 4, 1], '#fff4e2', out);
-      B.muro.quad(at(a, y0 + base), at(b, y0 + base), at(b, H), at(a, H), [o, f, o + n / 4, f + piani / 4], tinta, out); K.finestre.segna(at(a, y0), at(b, y0), c, y0 + base, n, piani, o, f);
+      B.muro.quad(at(a, y0 + base), at(b, y0 + base), at(b, H), at(a, H), [o, f, o + n / 4, f + piani / 4], tinta, out); K.finestre.segna(at(a, y0), at(b, y0), c, y0 + base, n, piani, o, f, tinta);
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, PI, out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, PI, out); }

@@ -116,5 +116,6 @@ if (ABITO.id) ABITO.forme = (() => {
         for (let j = 0; j < n; j++) { const X = -w / 2 + a * (j + .5); for (const z of [-.38, .38]) k.add('pietra', new THREE.TorusGeometry(1, .05, 6, 34, Math.PI), TR(X, 4.2, rF + z, 0, 0, 0, hw + .12, 1.47, 1.4), SA); } k.box('pietra', 0, 6.86, rF - .45, w + .3, .16, .3, SA);
         for (let x = -w / 2 + .5; x < w / 2 - .3; x += .74) { k.add('lucido', new THREE.TorusGeometry(.25, .022, 5, 20), TR(x, 7.98, rF - .4), FE); k.add('lucido', new THREE.TorusGeometry(.12, .018, 5, 14, 4.8), TR(x, 7.98, rF - .4, 0, 0, x * 2), FE); k.box('lucido', x + .37, 7.98, rF - .4, .03, 1, .03, FE); } for (const y of [7.52, 8.5]) k.box('lucido', 0, y, rF - .4, w, .05, .06, FE); } };
   }
-  return FORME[ABITO.id];
+  // gli altri vestiti stanno ognuno nel suo file, e si scarica soltanto quello scelto
+  return FORME[ABITO.id] || VESTI[ABITO.id]({ PX, caso, V3, sh, fogli, vetro, taglia, macchie, ombraSotto, rett, arcata, anello, estr, tubo });
 })();
