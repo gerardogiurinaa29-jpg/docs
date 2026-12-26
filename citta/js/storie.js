@@ -181,6 +181,20 @@ const MUSICHE = [
   ['rhapsody-in-blue', 'Rhapsody in Blue, per pianoforte', 'George Gershwin', 'esecuzione al computer di hmscomp, 2018', 'strum', 'George Gershwin\'s "Rhapsody in Blue" piano solo.ogg'],
   ['reginella', 'Reginella', 'Gaetano Lama e Libero Bovio', 'versione strumentale al computer di Pracchia-78', 'strum', 'Libero Bovio, Gaetano Lama - Reginella.ogg'],
   ['jazzin-babies', 'Jazzin’ Babies Blues', 'Richard M. Jones', 'al piano Richard M. Jones, 1923', 'strum', 'Jazzin\' Babies Blues - Richard M Jones (1923).mp3'],
-  ['st-james', 'St. James Infirmary', 'Tradizionale americano', 'ottoni dell’Accademia aeronautica USA, 2011', 'strum', 'St. James Infirmary - Stellar Brass - United States Air Force Academy Band.mp3']
+  ['st-james', 'St. James Infirmary', 'Tradizionale americano', 'ottoni dell’Accademia aeronautica USA, 2011', 'strum', 'St. James Infirmary - Stellar Brass - United States Air Force Academy Band.mp3'],
+  // musiche originali per I-Piero, composte ed eseguite al computer, senza melodie di altri
+  ['tema-i-piero', 'Il tema di I-Piero', 'musica originale', 'piano elettrico, archi e spazzole, 2026', 'tema'],
+  ['alba-sulla-tela', 'Alba sulla tela', 'musica originale', 'archi e arpa, 2026', 'ambient'],
+  ['notte-di-velluto', 'Notte di velluto', 'musica originale', 'piano elettrico e basso, 2026', 'ambient'],
+  ['stanza-di-vetro', 'Stanza di vetro', 'musica originale', 'armonica di vetro e campane, 2026', 'ambient'],
+  ['marea', 'Marea', 'musica originale', 'voci lontane e onde, 2026', 'ambient'],
+  ['stanza-bianca', 'Stanza bianca', 'musica originale', 'pianoforte con il feltro, 2026', 'ambient'],
+  ['navata', 'Navata', 'musica originale', 'coro e organo, 2026', 'ambient'],
+  ['nebbia-sul-canale', 'Nebbia sul canale', 'musica originale', 'flauto e note tenute, 2026', 'ambient'],
+  ['giardino-d-inverno', 'Giardino d’inverno', 'musica originale', 'kalimba e archi, 2026', 'ambient'],
+  ['filo-d-oro', 'Filo d’oro', 'musica originale', 'due arpe intrecciate, 2026', 'ambient'],
+  ['orbite', 'Orbite', 'musica originale', 'sintetizzatore, 2026', 'ambient'],
+  ['carta-di-riso', 'Carta di riso', 'musica originale', 'corde pizzicate e flauto, 2026', 'ambient'],
+  ['ultima-luce', 'Ultima luce', 'musica originale', 'violoncello e archi, 2026', 'ambient']
 ];
-const UMORI = { napoli: 'Napoli e Caruso', jazz: 'Canzoni americane', blues: 'Blues e spiritual', parigi: 'Parigi', strum: 'Solo strumentali', calma: 'Per passeggiare', cuore: 'Per emozionarsi', festa: 'Barocco e festa', corde: 'Arpa, chitarra, violoncello' };
+const UMORI = { tema: 'La musica di I-Piero', ambient: 'Ambient, per guardare le opere', napoli: 'Napoli e Caruso', jazz: 'Canzoni americane', blues: 'Blues e spiritual', parigi: 'Parigi', strum: 'Solo strumentali', calma: 'Per passeggiare', cuore: 'Per emozionarsi', festa: 'Barocco e festa', corde: 'Arpa, chitarra, violoncello' };
