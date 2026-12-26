@@ -26,3 +26,9 @@ can-can.mp3: Galop infernal, da Orfeo all'inferno (1858). Jacques Offenbach (181
   disco Columbia A5537, inciso il 15 gennaio 1914, finale dell'ouverture (parte 2), con il tema ripetuto. https://www.loc.gov/item/jukebox-750937/
 
 I brani classici sono esecuzioni al computer fatte per questa città, da spartiti CC0 di Mutopia.
+
+Musiche originali per I-Piero (dicembre 2026): composte ed eseguite al computer per questa città con suoni generati da zero, senza campioni
+né melodie di altri autori. Nessuna licenza da pagare.
+tema-portone.mp3: Il tema di I-Piero, scena della chiave (il portone si apre a 5,5 s).
+tema-portone-breve.mp3: la stessa scena dalla seconda volta (il portone si apre a 1,2 s).
+tema-i-piero.mp3: Il tema di I-Piero, versione completa.
