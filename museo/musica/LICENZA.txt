@@ -32,3 +32,15 @@ né melodie di altri autori. Nessuna licenza da pagare.
 tema-portone.mp3: Il tema di I-Piero, scena della chiave (il portone si apre a 5,5 s).
 tema-portone-breve.mp3: la stessa scena dalla seconda volta (il portone si apre a 1,2 s).
 tema-i-piero.mp3: Il tema di I-Piero, versione completa.
+alba-sulla-tela.mp3: Alba sulla tela, archi e arpa.
+notte-di-velluto.mp3: Notte di velluto, piano elettrico e basso.
+stanza-di-vetro.mp3: Stanza di vetro, armonica di vetro e campane.
+marea.mp3: Marea, voci lontane e onde.
+stanza-bianca.mp3: Stanza bianca, pianoforte con il feltro.
+navata.mp3: Navata, coro e organo.
+nebbia-sul-canale.mp3: Nebbia sul canale, flauto e note tenute.
+giardino-d-inverno.mp3: Giardino d’inverno, kalimba e archi.
+filo-d-oro.mp3: Filo d’oro, due arpe intrecciate.
+orbite.mp3: Orbite, sintetizzatore.
+carta-di-riso.mp3: Carta di riso, corde pizzicate e flauto.
+ultima-luce.mp3: Ultima luce, violoncello e archi.
