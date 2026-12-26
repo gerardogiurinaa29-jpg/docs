@@ -56,11 +56,7 @@ MONDO.vie = ({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R }) => {
   const V = K.V, M4 = THREE.Matrix4; VETRI.crea({ kit, TR, B, mat, st });
   // Senecio è uno degli abitanti: si muove in gente.js
   MONDO.senPos = V(7, 1.7, 26);
-  // monete Piero
-  { const pos = []; for (let j = 0; j < 14; j++) { const a = j * .449 + .2, r = 24 + j % 3 * 11; pos.push([Math.sin(a) * r, Math.cos(a) * r]); } for (let i = 0; i < 16; i++) { const d = dir(ang(i)); for (const r of [88, 125]) pos.push([d.x * r + d.z * (i % 2 ? 1.2 : -1.2), d.z * r - d.x * (i % 2 ? 1.2 : -1.2)]); } MONDO.citta.forEach(o => { for (const r of [28, 33]) pos.push([o.c.x + Math.sin(r) * r, o.c.z + Math.cos(r) * r]); });
-    const lib = pos.filter(p => !CITTA.blocca(p[0], p[1], .8)), [c, y] = K.canvas(256, 256), g0 = y.createRadialGradient(110, 100, 20, 128, 128, 128); g0.addColorStop(0, '#fff0c0'); g0.addColorStop(.6, '#f0bb4a'); g0.addColorStop(1, '#a86f16'); y.fillStyle = g0; y.fillRect(0, 0, 256, 256); y.strokeStyle = '#8a5a10'; y.lineWidth = 8; y.beginPath(); y.arc(128, 128, 104, 0, 7); y.stroke(); y.fillStyle = '#7a4c0a'; y.font = '400 150px Oswald, sans-serif'; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText('P', 128, 136);
-    const f = new THREE.MeshStandardMaterial({ map: K.tex(c, true, false), metalness: .75, roughness: .28, emissive: '#ffb53a', emissiveIntensity: .35 }), b = new THREE.MeshStandardMaterial({ color: '#f2b64a', metalness: 1, roughness: .25 }), g = new THREE.CylinderGeometry(.36, .36, .07, 36); g.rotateX(Math.PI / 2); const im = MONDO.imMon = new THREE.InstancedMesh(g, [b, f, f], lib.length); im.frustumCulled = false; im.castShadow = true; scene.add(im); MONDO.monete = lib.map(p => ({ x: p[0], z: p[1], presa: 0 }));
-    const m = new M4(), q = new THREE.Quaternion(), S = V(1, 1, 1), P = V(0, 0, 0); CITTA.anima.push(t => { MONDO.monete.forEach((o, i) => { const k = o.presa ? Math.max(0, 1 - (t - o.presa) * 2.4) : 1; q.setFromAxisAngle(up, t * 1.8 + i); P.set(o.x, 1.25 + Math.sin(t * 2 + i) * .09 + (1 - k) * 2, o.z); S.setScalar(k); im.setMatrixAt(i, m.compose(P, q, S)); }); im.instanceMatrix.needsUpdate = true; }); }
+  MONDO.monete = []; // niente monete per terra: si guadagna fermandosi davanti alle opere (premi.js)
 };
 
 // ---------- infosfera: 50.000 luci, una per ogni spazio ----------

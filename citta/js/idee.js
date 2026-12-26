@@ -29,9 +29,9 @@ const IDEE = (() => {
   const delGiorno = I.delGiorno = g => { const N = ARTISTI.length; return trova(ARTISTI[g * 35 % N].id + '-' + (g / N | 0) % 3); };
   const data = (g, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(g * 864e5).toLocaleDateString('it-IT', { timeZone: 'UTC', ...o });
   const G = foglio('giornoF', '<div class="due"><img class="opera" alt=""><div><p class="chi"></p><h2></h2><p class="di"></p><p class="nota tec"></p><div class="az"><a class="pr wa" target="_blank" rel="noopener">Manda su WhatsApp</a><button class="sec au">Ascolta l’audioguida</button><button class="sec co"></button><button class="sec ca">Fanne una cartolina</button><button class="sec sc">Apri la scheda</button></div><p class="bio"></p></div></div><h3>I giorni scorsi</h3><div class="griglia ieri"></div><div class="az"><button class="sec mia">La mia collezione</button></div>');
-  let corrente = null;
+  let corrente = null; I.domani = () => opera(delGiorno(giorno() + 1), giorno() + 1); // anteprima per chi abita la città
   const opera = I.opera = (o, g) => {
-    corrente = o; const oggi = giorno(); G('.chi').textContent = g === undefined ? (delGiorno(oggi).k === o.k ? 'Opera del giorno, ' + data(oggi) : 'Un’opera per te') : (g === oggi ? 'Opera del giorno, ' : 'L’opera di ') + data(g);
+    corrente = o; const oggi = giorno(); G('.chi').textContent = g === undefined ? (delGiorno(oggi).k === o.k ? 'Opera del giorno, ' + data(oggi) : 'Un’opera per te') : (g === oggi ? 'Opera del giorno, ' : g > oggi ? 'In anteprima, ' : 'L’opera di ') + data(g);
     G('.opera').src = o.hd; G('.opera').alt = o.t; G('h2').textContent = o.t; G('.di').textContent = o.a.n; G('.tec').textContent = o.a.o[o.n].slice(1).filter(Boolean).join(', '); G('.bio').textContent = o.a.b;
     G('.wa').href = wa(`${delGiorno(oggi).k === o.k ? 'L’opera del giorno a I-Piero' : 'Guarda quest’opera'}: ${o.t}, di ${o.a.n}\n${DOCS}opera/${o.k}/`);
     const au = G('.au'); au.hidden = !SITO; au.textContent = 'Ascolta l’audioguida'; au.onclick = () => { if (SUONO.voc.paused) { SUONO.guida(o.a.id); au.textContent = 'Ferma l’audioguida'; } else { SUONO.zitto(); au.textContent = 'Ascolta l’audioguida'; } };

@@ -10,7 +10,7 @@ const PERSONE = [
   ['Male_Adult_13', 'Con il gilet a rombi'], ['Female_Adult_14', 'Con il cappotto'], ['Business_Male_04', 'Con il panciotto'], ['Female_Adult_13', 'In camicetta']];
 
 const AVATAR = (() => {
-  const CHI = 'ipiero-registrato', PERSONA = 'ipiero-persona', DONO = 100, NT = 9, A = {};
+  const CHI = 'ipiero-registrato', PERSONA = 'ipiero-persona', DONO = PREMI.benvenuto, NT = 9, A = {};
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const pulito = A.pulito = s => String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -39,14 +39,14 @@ const AVATAR = (() => {
   const indietro = () => { dopo = null; document.activeElement.blur(); H.chiudi(); if (da === 'avatar') GUARDAROBA.apri(); else if (da === 'incontroF') INCONTRI.apri(); }; q('#reIndietro').onclick = indietro;
   q('form').onsubmit = e => { e.preventDefault(); const nome = pulito(q('#reNome').value); if (nome.length < 2) { q('.err').textContent = 'Scrivi un nome di almeno due lettere.'; return q('#reNome').focus(); }
     const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome }); mem(CHI, io); mem(PERSONA, Object.assign(A.persona(), { k: scelto })); if (H.persona) H.persona(scelto); document.activeElement.blur();
-    if (nuovo) { if (H.guadagna) H.guadagna(DONO); else { mem('ipiero-prova', (+mem('ipiero-prova') || 0) + DONO); const g = mem('ipiero-gioco-v1') || {}; g.xp = (+g.xp || 0) + DONO; mem('ipiero-gioco-v1', g); } }
+    if (nuovo) { if (H.guadagna) H.guadagna(DONO, '', false); else mem('ipiero-prova', (+mem('ipiero-prova') || 0) + DONO); }
     segna(); if (A.suCambio) A.suCambio(); const poi = dopo; dopo = null; if (!nuovo) { if (poi) { H.chiudi(); poi(); } else indietro(); return; }
     q('form').hidden = true; q('.fatto').hidden = false; f.scrollTop = 0; q('.fatto h2').textContent = `Ciao ${nome}, ora sei in città`; q('.fatto strong').textContent = `+${DONO} Piero`; q('.fatto span').textContent = 'Il tuo avatar è registrato. I Piero di prova sono nella tua borsa.';
     const az = q('.fatto .az'); az.replaceChildren(); const b = (t, g, c) => { const x = el('button', c, t); x.onclick = g; az.append(x); };
     if (poi) b('Continua', poi, 'pr'); else { b(H.tre ? 'Entra in città in 3D' : 'Entra in città', () => { H.chiudi(); H.tre ? H.tre() : H.cammina(); }, 'pr'); if (INCONTRI.acceso) b('Incontra qualcuno', () => INCONTRI.apri(), 'sec'); } };
 
   // il nome scelto nella schermata dell'avatar: la prima volta vale il dono di benvenuto
-  A.registra = nome => { const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome: pulito(nome) }); mem(CHI, io); if (nuovo && H.guadagna) H.guadagna(DONO); segna(); if (A.suCambio) A.suCambio(); };
+  A.registra = nome => { const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome: pulito(nome) }); mem(CHI, io); if (nuovo && H.guadagna) H.guadagna(DONO, '', false); segna(); if (A.suCambio) A.suCambio(); };
   const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => H && !H.tre ? SOMIGLIO.apri() : A.apri();
   const segna = A.segna = () => { porta.replaceChildren(io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
     const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Il tuo avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
