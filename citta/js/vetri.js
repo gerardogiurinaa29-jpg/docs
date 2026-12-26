@@ -9,7 +9,7 @@ VETRI.prepara = () => {
 VETRI.specchio = `float vsH(vec2 n){ return fract(sin(dot(n,vec2(12.9898,78.233)))*43758.5453); }
 vec3 vSpecchio(vec3 p,vec3 r,float nt){ float l=max(length(r.xz),.05); vec2 e=r.xz/l; float D=11.,h=p.y+r.y/l*D,s=dot(p.xz+e*D,vec2(.72,.69)); float b=floor(s/14.8),te=15.5+3.*vsH(vec2(b,3.)); vec3 cie=mix(mix(vec3(.80,.88,.95),vec3(.24,.45,.80),smoothstep(0.,.7,r.y)),vec3(.012,.02,.055),smoothstep(.3,1.,nt)); vec3 tin=mix(vec3(.46,.33,.24),vec3(.55,.50,.42),vsH(vec2(b,7.)))*mix(.62,.035,smoothstep(.2,1.,nt));
  vec2 g=vec2(s/3.7,(h-4.6)/3.7),c=floor(g),q=abs(fract(g)-.5); float w=max(fwidth(g.x),fwidth(g.y))+.02, fi=(1.-smoothstep(.17-w,.17+w,q.x))*(1.-smoothstep(.30-w,.30+w,q.y))*step(0.,g.y); vec3 lu=mix(vec3(.10,.12,.14),step(.45,vsH(c+b))*vec3(1.5,.95,.42),smoothstep(.3,1.,nt)); vec3 o=mix(tin*(.9+.2*step(.94,fract(g.y))),lu,fi); if(h<4.6) o=mix(tin*.7,mix(vec3(.30,.27,.22),vec3(.36,.27,.17),smoothstep(.2,1.,nt)),(1.-smoothstep(.34,.36,abs(fract(s/3.7)-.5)))*step(.5,h)*step(h,3.8)); if(h<0.) o=mix(vec3(.42,.40,.37),vec3(.05,.05,.07),smoothstep(.2,1.,nt)); return mix(o,cie,smoothstep(te-.12,te+.12,h)); }
-float vFres(float c){ return .075+.925*pow(1.-clamp(c,0.,1.),4.2); }
+float vFres(float c){ return .115+.885*pow(1.-clamp(c,0.,1.),4.2); }
 `;
 const _vetriGLSL = VETRI.specchio + `
 uniform sampler2D uArt,uMis; uniform float uL,notte; varying vec3 vWp,vWn;

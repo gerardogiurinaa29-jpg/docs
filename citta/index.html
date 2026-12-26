@@ -185,7 +185,7 @@ addEventListener('error', function (e) { if (e.target && e.target.tagName === 'S
 <script>
 // PC: tutta la città. Telefoni e tablet: prima la versione leggera, il 3D solo se lo si chiede.
 (function () {
-  var V = window.V_FILE = '?v=c14', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
+  var V = window.V_FILE = '?v=c15', PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700;
   var BASE = ["taglio", "stile", "premi", "calendario", "opere", "dati", "storie", "aa29", "catalogo", "spazi", "arredi-gallerista", "negozio", "guida", "idee", "personaggi", "avatar", "casa", "ruoli", "leggera"], TRE = ["three.min", "pellicola", "luce", "ombre", "kit", "nitore", "dettaglio", "vestiti", "materia", "resa", "stili", "vetri", "mondo", "interni", "gallerie", "ponti", "museo", "nitido", "stanze", "natura", "verde", "cielo", "figure", "volti", "vivi", "umani", "corpo", "armadio", "somiglianza", "guardaroba", "bestie", "mezzi", "bici", "compagnie", "gente", "citta", "gioco", "vita", "gadget", "chiave", "mobili", "mobili-gallerista", "arredi", "suoni", "apertura", "app"];
   var fatti = {}, carica = function (nomi, poi) { nomi = nomi.filter(function (n) { return !fatti[n] && (fatti[n] = 1); }); if (!nomi.length) { if (poi) poi(); return; } nomi.forEach(function (n, i) { var s = document.createElement('script'); s.src = '../citta/js/' + n + '.js' + V; s.async = false; if (poi && i === nomi.length - 1) s.onload = poi; document.body.appendChild(s); }); };
   // pezzi che servono solo quando si apre la scheda di un arredo
