@@ -191,7 +191,7 @@ ${maglia('Telaio', [[1, 0, 3, 2], [0, 4, 7, 3], [5, 1, 2, 6], [7, 6, 2, 3], [0, 
   q('.x').onclick = () => { F.hidden = true; $('#artista').hidden = false; };
 
   // ---------- il pulsante nella scheda segue l'opera mostrata in grande ----------
-  const b = el('button', 'sec', 'Vedila a casa tua'), s = el('a', 'sec', 'Scrivi alla galleria'), G = $('#oGrande'); b.id = 'oCasa'; b.hidden = s.hidden = true; $('#artista .info > .az').append(b, s);
+  const b = el('button', 'sec', 'Vedila a casa tua'), s = el('a', 'sec', 'Scrivi alla galleria'), G = $('#oGrande'); b.id = 'oCasa'; b.hidden = s.hidden = true; $('#artista .info > .az').append(b); // alla galleria si scrive da «Compra quest’opera»
   const segui = () => {
     const m = /([^/]+)-(\d+)\.jpg$/.exec(G.getAttribute('src') || ''), a = m && ARTISTI.find(a => a.id === m[1]), v = a && a.o[+m[2]]; b.hidden = s.hidden = true; if (!v || !G.complete || !G.naturalWidth) return;
     const o = { k: `${a.id}-${+m[2]}`, a, t: v[0], m: misura(v.slice(1).join(' '), G.naturalWidth / G.naturalHeight) }; b.hidden = !o.m; s.hidden = !!o.m; s.href = posta(o); b.onclick = () => apri(o);

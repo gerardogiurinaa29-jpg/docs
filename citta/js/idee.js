@@ -98,7 +98,7 @@ const IDEE = (() => {
 
   // ---------- pulsanti nella scheda dell'opera: seguono l'opera mostrata in grande ----------
   const inScheda = () => { const m = /([^/]+)\.jpg$/.exec($('#oGrande').getAttribute('src') || ''); return m && trova(m[1]); }, az = $('#artista .info > .az');
-  const bCol = el('button', 'sec', 'Nella mia collezione'), aMan = el('a', 'sec', 'Manda su WhatsApp'); aMan.target = '_blank'; aMan.rel = 'noopener'; bCol.onclick = () => { const o = inScheda(); if (o) cambia(o.k); }; az.append(bCol, aMan);
+  const bCol = el('button', 'sec', 'Nella mia collezione'), aMan = el('a', 'sec', 'Manda su WhatsApp'); aMan.target = '_blank'; aMan.rel = 'noopener'; bCol.onclick = () => { const o = inScheda(); if (o) cambia(o.k); }; az.append(aMan); // in scheda c'è un solo «Salva»: la collezione si allestisce dalla sua pagina
   new MutationObserver(() => { const o = inScheda(); if (!o) return; aMan.href = wa(`Guarda quest’opera: ${o.t}, di ${o.a.n}\n${DOCS}opera/${o.k}/`); etichette(); }).observe($('#oGrande'), { attributes: true, attributeFilter: ['src'] });
 
   // ---------- si aggancia alla città: prima alla versione leggera, poi al 3D se parte ----------
