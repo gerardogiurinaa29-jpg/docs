@@ -28,7 +28,7 @@ const AVATAR = (() => {
   campo.addEventListener('focus', adatta); campo.addEventListener('blur', adatta); if (vv) { vv.addEventListener('resize', adatta); vv.addEventListener('scroll', adatta); }
   q('[type=submit]').addEventListener('pointerdown', e => e.preventDefault()); q('[type=submit]').addEventListener('mousedown', e => e.preventDefault());
 
-  const volti = () => { const G = (A.mio() ? [['Il tuo avatar', '', [['io', 'Ti somiglia']]]] : []).concat(PERSONAGGI.slice(1), [[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
+  const volti = () => { const G = (A.mio() ? [['Il tuo avatar', '', [['io', 'Ti somiglia']]]] : []).concat([[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
     q('.volti').replaceChildren(...G.flatMap(([t, , L]) => [el('h4', '', t), ...L.map(([k, t]) => { const b = el('button', 'viso'), m = new Image(); b.type = 'button'; m.loading = 'lazy'; m.alt = ''; m.src = VISO(k); b.append(m, el('span', '', t)); b.dataset.k = k; b.setAttribute('aria-pressed', k === scelto); b.onclick = () => { scelto = k; q('.volti').querySelectorAll('.viso').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); }; return b; })])); };
   // l'avatar fatto dalla propria foto (somiglianza.js). Gli altri dispositivi ne ricevono solo l'abito, mai il viso
   let mio; A.mio = () => mio === undefined ? mio = mem('ipiero-io') : mio; A.mioCambia = () => { mio = undefined; }; A.perAltri = k => k !== 'io' ? k : A.mio() ? A.mio().o.corpo : PERSONE[2][0];
@@ -45,10 +45,12 @@ const AVATAR = (() => {
     const az = q('.fatto .az'); az.replaceChildren(); const b = (t, g, c) => { const x = el('button', c, t); x.onclick = g; az.append(x); };
     if (poi) b('Continua', poi, 'pr'); else { b(H.tre ? 'Entra in città in 3D' : 'Entra in città', () => { H.chiudi(); H.tre ? H.tre() : H.cammina(); }, 'pr'); if (INCONTRI.acceso) b('Incontra qualcuno', () => INCONTRI.apri(), 'sec'); } };
 
-  const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => A.apri();
+  // il nome scelto nella schermata dell'avatar: la prima volta vale il dono di benvenuto
+  A.registra = nome => { const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome: pulito(nome) }); mem(CHI, io); if (nuovo && H.guadagna) H.guadagna(DONO); segna(); if (A.suCambio) A.suCambio(); };
+  const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => H && !H.tre ? SOMIGLIO.apri() : A.apri();
   const segna = A.segna = () => { porta.replaceChildren(io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
-    const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Cambia avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
+    const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Il tuo avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
     $('#avatar h2').textContent = io ? io.nome : 'Il tuo avatar'; io ? $('#vOcchi').before($('#vReg')) : $('#guarda').before($('#vReg')); $('#vReg').textContent = io ? 'Cambia nome' : `Registra il tuo avatar e ricevi ${DONO} Piero`; };
-  A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => GUARDAROBA.apri('chi'); $('#bInsieme').onclick = () => INCONTRI.apri(); $('#vReg').onclick = () => A.apri(); } segna(); };
+  A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => SOMIGLIO.apri(); $('#bInsieme').onclick = () => INCONTRI.apri(); $('#vReg').onclick = () => A.apri(); } segna(); };
   return A;
 })();
