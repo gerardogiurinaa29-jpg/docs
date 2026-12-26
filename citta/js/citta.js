@@ -79,11 +79,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const pa = i === 1 || i === 9 || QUARTI.varco(i) ? a.clone().lerp(b, 5.6 / L) : i % 2 ? a.clone() : a.clone().lerp(b, 13 / L), pb = i % 2 ? b.clone().lerp(a, 13 / L) : i && i !== 8 && !QUARTI.varco(i + 1) ? b.clone() : b.clone().lerp(a, 5.6 / L), Lp = pa.distanceTo(pb), m = pa.clone().add(pb).multiplyScalar(.5), ry = Math.atan2(b.x - a.x, b.z - a.z) - Math.PI / 2; W.box('pietra', m.x, .5, m.z, Lp, 1.1, 1, '#e5d6b8', ry); W.box('pietra', m.x, 1.12, m.z, Lp, .25, 1.4, '#f2e8d2', ry); });
   disc('selciato', 13, 141, .02, 7, '#e6d9c4'); disc('selciato', 162, 170, .035, 7, '#f3e6cf');
   // pavimento in prospettiva: le caselle si stringono verso il centro come nella Città ideale
-  { const n = 64, q0 = 1 + TAU / n; let r = 11.5, k = 0; const c = ['#f7f0e3', '#c07a5c', '#f1e7d4', '#93a097']; while (r < 64) { const r1 = Math.min(r * q0, 64); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + 1) / n * TAU, p = [[r, a], [r, e], [r1, e], [r1, a]].map(([m, t]) => V(Math.sin(t) * m, .06, Math.cos(t) * m)); const w = (i + k) % 2 ? c[1 + 2 * ((k >> 1) % 2)] : c[0]; B.piazza.quad(p[0], p[1], p[2], p[3], [0, 0, 1, 1], w, up); } r = r1; k++; } }
+  { const n = 64, q0 = 1 + TAU / n; let r = 11.5, k = 0; const c = ['#ece5d8', '#a87762', '#e6dcca', '#8d9790']; while (r < 64) { const r1 = Math.min(r * q0, 64); for (let i = 0; i < n; i++) { const a = i / n * TAU, e = (i + 1) / n * TAU, p = [[r, a], [r, e], [r1, e], [r1, a]].map(([m, t]) => V(Math.sin(t) * m, .06, Math.cos(t) * m)); const w = (i + k) % 2 ? c[1 + 2 * ((k >> 1) % 2)] : c[0]; B.piazza.quad(p[0], p[1], p[2], p[3], [0, 0, 1, 1], w, up); } r = r1; k++; } }
   for (let i = 0; i < 16; i++) { // viali chiari e linea d'oro verso il punto di fuga
     const a = ang(i), d = dir(a), s = V(d.z, 0, -d.x), pt = (r, x, y) => d.clone().multiplyScalar(r).addScaledVector(s, x).setY(y), end = i ? 143 : 262;
     B.lastre.quad(pt(63.5, -4, .07), pt(63.5, 4, .07), pt(end, 4, .07), pt(end, -4, .07), [0, 0, 1.1, (end - 63) / 7], '#fff6e6', up);
-    B.oro.quad(pt(12, -.09, .1), pt(12, .09, .1), pt(end, .09, .1), pt(end, -.09, .1), null, '#fff', up); B.luce.quad(pt(12, -.03, .115), pt(12, .03, .115), pt(end, .03, .115), pt(end, -.03, .115), null, '#ffc861', up);
+    B.oro.quad(pt(12, -.028, .078), pt(12, .028, .078), pt(end, .028, .078), pt(end, -.028, .078), null, '#a08c6c', up); // un filo d'ottone brunito, a filo della pietra
   }
 
   // ---------- edifici ----------
