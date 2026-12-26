@@ -1,6 +1,6 @@
 // La scena della chiave: un piccolo film quando il proprietario apre il suo spazio. Intanto, dietro, la galleria si prepara.
 // La prima volta dura nove secondi, poi si vede in versione breve. Si può sempre saltare.
-const SCENA = { attiva: false, accesa: /[?&]film\b/.test(location.search) }; // accesa: true quando il film è approvato
+const SCENA = { attiva: false, accesa: true };
 {
   const K = 'ipiero-scena', el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const F = el('div'); F.id = 'scena'; F.hidden = true; const v = el('video'), T = el('div', 'ben'), b1 = el('b', '', 'Benvenuto nella tua galleria'), b2 = el('span'), at = el('i'), S = el('button', 'salta', 'Salta'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('aria-hidden', 'true'); T.setAttribute('role', 'status'); T.append(b1, b2, at); F.append(v, T, S); document.body.append(F);
