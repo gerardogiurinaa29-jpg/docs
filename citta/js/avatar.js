@@ -49,7 +49,7 @@ const AVATAR = (() => {
   A.registra = nome => { const nuovo = !io; io = Object.assign({ dal: new Date().toISOString().slice(0, 10) }, io, { nome: pulito(nome) }); mem(CHI, io); if (nuovo && H.guadagna) H.guadagna(DONO, '', false); segna(); if (A.suCambio) A.suCambio(); };
   const porta = el('button', 'sec'); porta.id = 'pReg'; porta.onclick = () => H && !H.tre ? SOMIGLIO.apri() : A.apri();
   const segna = A.segna = () => { porta.replaceChildren(io ? 'Cambia avatar, ' + io.nome : 'Registra il tuo avatar'); if (!io) porta.append(el('b', '', `+${DONO} Piero`)); if (H && H.tre) return;
-    const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Il tuo avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
+    const n = INCONTRI.quanti(), b = $('#bAvatar'), s = $('#bInsieme'); s.textContent = 'Insieme: ' + n; s.setAttribute('aria-label', `Incontro, ${n} persone`); b.textContent = 'Avatar'; b.setAttribute('aria-label', 'Cambia avatar, vestiti e accessori'); b.classList.add('pr');
     $('#avatar h2').textContent = io ? io.nome : 'Il tuo avatar'; io ? $('#vOcchi').before($('#vReg')) : $('#guarda').before($('#vReg')); $('#vReg').textContent = io ? 'Cambia nome' : `Registra il tuo avatar e ricevi ${DONO} Piero`; };
   A.monta = h => { H = h; $('#eVisita').after(porta); if (!h.tre) { $('#bAvatar').onclick = () => SOMIGLIO.apri(); $('#bInsieme').onclick = () => INCONTRI.apri(); $('#vReg').onclick = () => A.apri(); } segna(); };
   return A;
