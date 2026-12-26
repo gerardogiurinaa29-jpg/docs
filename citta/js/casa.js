@@ -129,7 +129,7 @@ ${maglia('Telaio', [[1, 0, 3, 2], [0, 4, 7, 3], [5, 1, 2, 6], [7, 6, 2, 3], [0, 
 
   // ---------- il foglio ----------
   const F = el('section', 'foglio largo'); F.id = 'casaF'; F.hidden = true;
-  F.innerHTML = `<style>#casaF canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;margin:14px auto 0;border-radius:12px;background:#120e0b;touch-action:none;cursor:grab}#casaF .di{font-weight:600}@media(max-width:620px){#casaF.largo{top:calc(12px + var(--st));bottom:calc(12px + var(--sb));max-height:none;z-index:11}#casaF canvas{max-height:46vh}}</style>
+  F.innerHTML = `<style>#casaF canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;margin:14px auto 0;border-radius:12px;background:#120e0b;touch-action:pan-y;cursor:grab}#casaF .di{font-weight:600}@media(max-width:620px){#casaF.largo{top:calc(12px + var(--st));bottom:calc(12px + var(--sb));max-height:none;z-index:11}#casaF canvas{max-height:46vh}}</style>
     <button class="x" aria-label="Torna all’opera">×</button><p class="chi"></p><h2></h2><p class="di"></p>
     <div class="az"><button class="pr vivo">Appendila alla tua parete</button><button class="sec foto">Usa una foto della stanza</button></div><p class="nota come" role="status"></p>
     <canvas role="img"></canvas><div class="scala" hidden><label for="casaL">Quanto è larga la parete che si vede nella foto? <span></span></label><input type="range" id="casaL" min="100" max="800" step="10" value="300"></div><p class="nota sotto"></p>
