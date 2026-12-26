@@ -37,7 +37,7 @@ const LEGGERA = (() => {
     };
     for (const id of ['#oRec', '#oGad', '#oVai', '#zProva']) $(id).classList.add('solo3d');
     const artistaDa = a => { artista(a); $('#artista [data-chiudi]').onclick = () => { SUONO.zitto(); apri('#artisti'); }; };
-    CERCA.monta({ apri, artista: artistaDa }); SPAZI_P.monta({ apri }); NEGOZIO.monta({ apri, guadagna: [['Scrivi, gioca, cammina', 'Con la città in 3D, su questo telefono o al computer', () => chiudi()]], spendi: [] });
+    CERCA.monta({ apri, artista: artistaDa }); SPAZI_P.monta({ apri }); NEGOZIO.monta({ apri, chiudi, prova3D: () => { inCitta(); try { sessionStorage.setItem('ipiero-torna', 'arreda'); } catch (e) { } }, guadagna: [['Scrivi, gioca, cammina', 'Con la città in 3D, su questo telefono o al computer', () => chiudi()]], spendi: [] });
     const aa29 = () => { if (!aa) { aa = true; const carta = (dove, img, t, u) => { const c = el('a', 'carta'), m = el('img'); m.src = img; m.alt = ''; m.loading = 'lazy'; c.href = u; c.target = '_blank'; c.rel = 'noopener'; c.append(m, el('b', '', t)); $(dove).append(c); }; for (const n in AA29.w) AA29.w[n].forEach(f => carta('#aaW', f, n, f)); AA29.x.forEach(x => carta('#aaX', x.f, x.t, x.h)); AA29.t.forEach(([q, t, u]) => { const c = el('a', 'voce'); c.href = u; c.target = '_blank'; c.rel = 'noopener'; c.append(el('b', '', q), el('span', '', t)); $('#aaT').append(c); }); } apri('#aa29'); };
     $('#zVoce').onclick = () => { chiudi(); film([GIRO.find(s => s.v === 'galleria')].map(({ az, ...s }) => s), () => SPAZI_P.apri()); };
     $('#zApp').onclick = () => { location.href = 'mailto:info@reditaliaart.com?subject=' + encodeURIComponent('Appuntamento per I-Piero'); };
