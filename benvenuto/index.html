@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Il portone è aperto</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Ti aspetto a I-Piero, la città dell’arte. Tocca per entrare.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="I-Piero">
+<meta property="og:title" content="Il portone è aperto">
+<meta property="og:description" content="Ti aspetto a I-Piero, la città dell’arte. Tocca per entrare.">
+<meta property="og:url" content="https://gerardogiurinaa29-jpg.github.io/docs/benvenuto/">
+<meta property="og:image" content="https://gerardogiurinaa29-jpg.github.io/docs/benvenuto/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a0d06">
+<link rel="icon" href="../museo/favicon-32.png">
+<style>
+@font-face{font-family:Oswald;src:url(oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+html{background:#1a0d06}
+body{margin:0;height:100vh;height:100svh;min-height:480px;position:relative;overflow:hidden;color:#fff6e4;font:18px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.foto{position:absolute;inset:0;transform-origin:var(--x) var(--y)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:85% 50%}
+.velo{position:absolute;inset:0;background:linear-gradient(#1a0d0600 48%,#1a0d06b8 68%,#1a0d06f2 88%);transition:opacity .4s}
+.testo{position:absolute;left:24px;right:24px;bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+h1{font:400 clamp(44px,14.5vw,72px)/1.04 Oswald,"Arial Narrow",sans-serif;margin:0 0 12px;text-wrap:balance}
+p{margin:0;font-weight:500;text-wrap:balance}
+.tasto{position:absolute;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:12px;background:#f0c46c;color:#241a0d;font-weight:600;font-size:19px;text-decoration:none}
+.tasto:hover{background:#f7d48a}
+.tasto:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.luce{position:absolute;inset:0;background:#fff0d4;opacity:0;pointer-events:none}
+.testo,.tasto{transition:opacity .3s}
+.apre .testo,.apre .tasto,.apre .velo{opacity:0}
+.apre .foto{transform:scale(5);transition:transform 1.5s cubic-bezier(.6,0,.75,.5)}
+.apre .luce{opacity:1;transition:opacity .55s .95s}
+@media(min-aspect-ratio:1/1){
+ .foto img{object-position:85% 50%}
+ .testo{bottom:calc(5vh + 78px);left:4vw;right:auto}
+ .velo{background:linear-gradient(#1a0d0600 40%,#1a0d06e6 96%)}
+ h1{font-size:clamp(40px,5.4vw,96px);margin-bottom:6px}
+ p{font-size:21px}
+ .tasto{left:4vw;right:auto;bottom:5vh;padding:0 36px}
+}
+@media(prefers-reduced-motion:reduce){.apre .foto{transform:none}}
+</style>
+</head>
+<body>
+<div class="foto" id="foto"><picture><source media="(min-aspect-ratio:1/1)" srcset="portone-largo.jpg"><img id="img" src="portone.jpg" alt="Un portone di legno si apre: nella serratura c’è una chiave d’oro con un rubino, oltre la soglia una via al sole porta alla cupola di I-Piero."></picture></div>
+<div class="velo"></div>
+<div class="testo"><h1>Il portone è aperto</h1><p>Ti aspetto a <span style="white-space:nowrap">I-Piero,</span> la città dell’arte.</p></div>
+<a class="tasto" id="apri" href="../citta/">Entra nella città</a>
+<div class="luce"></div>
+<script>
+// Toccando il pulsante si passa oltre il portone: lo zoom va verso la cupola in fondo alla via.
+{
+  const img = document.getElementById('img'), foto = document.getElementById('foto'), apri = document.getElementById('apri');
+  const CENTRO = { verticale: [.27, .5], larga: [.27, .53] };
+  const mira = () => {
+    if (!img.naturalWidth) return;
+    const larga = matchMedia('(min-aspect-ratio:1/1)').matches, [cx, cy] = CENTRO[larga ? 'larga' : 'verticale'];
+    const W = foto.clientWidth, H = foto.clientHeight, s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    foto.style.setProperty('--x', (W - w) * (larga ? .5 : .85) + cx * w + 'px');
+    foto.style.setProperty('--y', (H - h) / 2 + cy * h + 'px');
+  };
+  img.addEventListener('load', mira); addEventListener('resize', mira); mira();
+  apri.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); mira();
+    if (document.body.classList.contains('apre')) return;
+    document.body.classList.add('apre');
+    setTimeout(() => location.href = apri.href, matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1550);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('apre'); });
+}
+</script>
+</body>
+</html>
