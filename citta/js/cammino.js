@@ -3,7 +3,7 @@
 // Gli acquisti li conclude una persona: da qui parte soltanto una richiesta, che scrive e manda chi la fa.
 const CAMMINO = { OPERE: 5, GALLERIE: 3, PAUSA: 75 };
 {
-  const POSTA = 'info@reditaliaart.com', TEL = '+39089301397', $c = q => document.querySelector(q), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const $c = q => document.querySelector(q), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const S = Object.assign({ salvate: [], chieste: [], comprate: [], visto: 0 }, mem('ipiero-cammino')), salva = () => mem('ipiero-cammino', S), apri = id => RUOLO.A.apri(id), chiave = (a, i) => a.id + '-' + i;
   const opera = k => { const j = k.lastIndexOf('-'), a = ARTISTI.find(q => q.id === k.slice(0, j)), i = +k.slice(j + 1); return a && a.o[i] ? { a, i, k, t: a.o[i][0] } : null; };
@@ -16,7 +16,7 @@ const CAMMINO = { OPERE: 5, GALLERIE: 3, PAUSA: 75 };
     ['Visitatore', 'Sei entrato in città.', P[0]],
     ['Curioso', P[1] ? 'Hai visitato ' + conta(ABITA.gallerie(), 'una galleria.', 'gallerie.') : `Fermati in ${CAMMINO.GALLERIE} gallerie: sei a ${g}.`, P[1], 'Cerca una galleria', () => CERCA.apri()],
     ['Appassionato', P[2] ? 'Hai salvato ' + conta(S.salvate.length, 'un’opera.', 'opere.') : `Salva ${CAMMINO.OPERE} opere che ami: sei a ${s}.`, P[2], S.salvate.length ? 'Le tue opere salvate' : 'Scegli le opere', () => S.salvate.length ? CAMMINO.apri(true) : CERCA.apri()],
-    ['Collezionista', P[3] ? 'Hai la tua prima opera.' : ch.length ? `Hai chiesto «${ch[ch.length - 1].t}». La galleria ti conferma quando l’acquisto è concluso.` : 'Compra la tua prima opera.', P[3], ch.length || P[3] ? '' : 'Scegli un’opera', () => S.salvate.length ? CAMMINO.apri(true) : CERCA.apri()],
+    ['Collezionista', P[3] ? 'Hai la tua prima opera.' : ch.length ? `Hai chiesto «${ch[ch.length - 1].t}». La galleria ti conferma quando l’acquisto è concluso.` : 'Compra la tua prima opera.', P[3], P[3] ? '' : ch.length ? 'Vedi la richiesta' : 'Scegli un’opera', () => ch.length ? CAMMINO.compra(ch[ch.length - 1]) : S.salvate.length ? CAMMINO.apri(true) : CERCA.apri()],
     ['Proprietario', P[4] ? 'Hai il tuo spazio.' : 'Apri la tua galleria: acquisto, affitto o riscatto.', P[4], P[4] ? '' : 'Diventa proprietario', () => SPAZI_P.apri()]]; };
   const F = el('section', 'foglio'); F.id = 'cammino'; F.hidden = true; F.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><p class="chi">Il tuo cammino</p><h2></h2><p class="ora"></p><ol class="passi5"></ol><h3 class="ts">Le opere che hai salvato</h3><div class="op3"></div><div class="az"></div><p class="nota">Il cammino resta su questo dispositivo.</p>'; document.body.append(F);
   CAMMINO.apri = aOpere => {
@@ -34,11 +34,9 @@ const CAMMINO = { OPERE: 5, GALLERIE: 3, PAUSA: 75 };
   CAMMINO.cambia = k => { S.salvate = S.salvate.includes(k) ? S.salvate.filter(q => q !== k) : [...S.salvate, k]; salva(); segnaS(); CAMMINO.segna(); };
   bS.onclick = () => qui && CAMMINO.cambia(qui.k); bC.onclick = () => qui && CAMMINO.compra(qui);
 
-  // ---------- la richiesta alla galleria ----------
-  const C = el('section', 'foglio'); C.id = 'compra'; C.hidden = true; C.innerHTML = `<button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Compra quest’opera</h2><div class="cosa"><img alt=""><p><b></b><span></span></p></div><p>Scrivi alla galleria: ti risponde con prezzo, disponibilità e spedizione. Paghi solo dopo, con la galleria.</p><pre class="testo"></pre><div class="az"><a class="pr m">Apri la posta e invia</a><button class="sec c">Copia il testo</button><a href="tel:${TEL}">Chiama 089 301397</a></div><p class="nota">Il messaggio lo invii tu: la città non conserva i tuoi dati e non incassa nulla.</p>`; document.body.append(C);
-  CAMMINO.compra = o => { const did = [o.a.o[o.i][1], o.a.o[o.i][2]].filter(Boolean).join(', '), t = `Buongiorno,\nho visto a I-Piero «${o.t}», di ${o.a.n}${did ? ` (${did})` : ''}, e vorrei comprarla.\n\nMi mandate prezzo, disponibilità e costo di spedizione?\n\nIl mio nome:\nIl mio telefono:\n`, m = C.querySelector('.m'), c = C.querySelector('.c'), im = C.querySelector('img');
-    im.src = `opere/${o.k}.jpg`; im.alt = o.t; C.querySelector('.cosa b').textContent = o.t; C.querySelector('.cosa span').textContent = [o.a.n, did].filter(Boolean).join(' · '); C.querySelector('.testo').textContent = t; m.href = `mailto:${POSTA}?subject=${encodeURIComponent(`Vorrei comprare «${o.t}», di ${o.a.n}`)}&body=${encodeURIComponent(t)}`;
-    const chiesta = () => { if (!S.chieste.includes(o.k)) { S.chieste.push(o.k); salva(); } }; m.onclick = chiesta; C.querySelector('a[href^=tel]').onclick = chiesta; c.textContent = 'Copia il testo'; c.onclick = () => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { c.textContent = 'Copiato'; chiesta(); }, () => c.textContent = 'Non riesco a copiare'); apri('#compra'); };
+  // ---------- la richiesta alla galleria: prezzo, Piero e pagamento stanno in cassa.js ----------
+  CAMMINO.compra = o => CASSA.apri(o, apri);
+  CAMMINO.chiesta = (k, si) => { S.chieste = S.chieste.filter(q => q !== k); if (si) S.chieste.push(k); salva(); };
 
   // ---------- un invito per volta ----------
   const I = el('div'); I.id = 'invito'; I.hidden = true; I.setAttribute('role', 'status'); const iT = el('b'), iS = el('span'), iB = el('button', 'pr'), iB2 = el('button', 'sec'), iX = el('button', 'xx', '×'), iZ = el('div', 'az'); iX.setAttribute('aria-label', 'Chiudi l’invito'); iZ.append(iB, iB2); I.append(iX, iT, iS, iZ); document.body.append(I);
