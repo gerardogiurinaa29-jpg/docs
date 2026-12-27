@@ -45,6 +45,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   if (FO) { MATERIA.riveste(mat.tetto, 'coppi', [1.5, 1.5], { media: .15, macro: .5, rilievo: 1.2, colore: '#fff' }); MATERIA.riveste(mat.selciato, 'sampietrini', [2.6, 2.6], { media: .155, macro: .6, rilievo: 1.1, colore: [3, 3, 3.05] }); MATERIA.riveste(mat.lastre, 'lastre', [1.6, 1.6], { media: .39, macro: .8, rilievo: 1, colore: [1.3, 1.27, 1.22] }); MATERIA.riveste(mat.prato, 'erba', [3.4, 3.4], { media: .1, macro: 1.1, rilievo: 1, colore: [1.5, 1.5, 1.4] }); }
   VETRI.applica(mat.muro, 'muro'); VETRI.applica(mat.bottega, 'bottega');
   const B = {}; for (const k in mat) B[k] = new K.Batch(mat[k], { cast: !['luce', 'selciato', 'lastre', 'piazza', 'prato'].includes(k) });
+  VETRI.scritte({ mat, B });
   mat.stoffa.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position; float k=sin(uv.x*3.1416); transformed.y+=k*(sin(uv.x*9.+t*1.7+position.x*.15)*.55+sin(uv.x*4.-t*1.1+position.z*.2)*.6); transformed.x+=k*sin(t*1.3+uv.x*7.)*.25;`); };
 
   // aggiunge una geometria in un sistema locale (Matrix4 L)
@@ -125,7 +126,6 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     k.box('pietra', 0, 7.2, rF + 2, w + .8, .5, 5.4, VS ? VS.pietra : '#eadcc0'); for (const e of [-1, 1]) k.box('pietra', e * (w / 2 - .4), 3.5, rF + 2 + (VS ? .5 : 0), .8, 7, VS ? 3.6 : 4.6, VS ? VS.pietra : '#eadcc0');
     LOGGE.push([am, w, rF]); if (VS) VS.portico({ k, w, rF, TR }); else for (let x = -w / 2 + .3; x < w / 2; x += .42) k.add('pietra', lathe([[.12, 0], [.12, .08], [.07, .12], [.06, .2], [.12, .38], [.12, .5], [.06, .72], [.07, .8], [.12, .86], [.12, .95]], 9), TR(x, 7.47, rF - .4), '#f5ecd9');
     if (!VS) for (let j = 0; j < na; j++) { const X = -w / 2 + aw * (j + .5), hw = aw * .36; for (const zz of [rF - .42, rF + .42]) k.add('pietra', new THREE.TorusGeometry(hw + .16, .1, 6, 26, Math.PI), TR(X, 4, zz), '#fbf4e4'); k.box('pietra', X, 4 + hw + .16, rF - .42, .42, .6, .34, '#fbf4e4'); for (const e of [-1, 1]) { k.box('pietra', X + e * (hw + .16), 3.95, rF, .42, .2, 1.06, '#fbf4e4'); k.box('pietra', X + e * (hw + .16), .25, rF, .44, .5, 1.08, '#e2d3b6'); } } if (!VS) for (let x = -w / 2 + .2; x < w / 2; x += .4) k.box('pietra', x, 6.86, rF - .56, .2, .22, .3, '#f5ecd9'); if (!VS) k.box('pietra', 0, 8.5, rF - .4, w + .6, .2, .5, '#f5ecd9');
-    k.box('insegna', 0, 6.55, rF - .45, 0, 0, 0); k.pan('insegna', 0, 6.35, rF - .72, Math.min(w - 1, 12), .95 * Math.min(w - 1, 12) / 7.6, sign(PALAZZI[i]), Math.PI);
     const loc = (x, z) => V(0, 0, 0).addScaledVector(s, x).addScaledVector(d, z), w2 = 2 * 84 * Math.sin(Math.PI / 16) - 9.6;
     edificio([loc(-w / 2, rF + 4.5), loc(w / 2, rF + 4.5), loc(w2 / 2, 84), loc(-w2 / 2, 84)], 3, pick(TINTA), { base: 7.4 });
     for (const e of [-1, 0, 1]) CITTA.ostacoli.push([[-.6, 0], [.6, 0], [.6, 1], [-.6, 1]].map(([x, z]) => { const p = loc(x + e * (w / 2 - .6), rF - .5 + z); return [p.x, p.z]; }));
@@ -244,9 +244,10 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   // ---------- le città sorelle e i viali d'arte ----------
   await progress(74, 'Unisco le altre città');
   const segni = {}; CITTA.segno = (t, f, b) => segni[t + f] || (segni[t + f] = sign(t, f, b)); 
-  GAL.c = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U }; GAL.prepara(GAL.c); VETRI.prepara(); for (const k in mat) if (k !== 'arte' && k !== 'insegna') K.spedisci(renderer, mat[k]); await wait(); NATURA.materiali({ mat, B, U });
+  GAL.c = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U }; GAL.prepara(GAL.c); VETRI.prepara(); for (const k in mat) if (k !== 'arte' && k !== 'insegna' && k !== 'scritta') K.spedisci(renderer, mat[k]); await wait(); NATURA.materiali({ mat, B, U });
   GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
-  LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
+  // il nome dei palazzi della piazza: due lastre di vetro sospese negli archi alle estremità del portico
+  LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am), kp = kit(M); for (const e of [-1, 1]) VETRI.lastra(kp, VETRI.righe(PALAZZI[i].split(' · ')[0]), e * w * .375, 3.95, rF, w * .178); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
   GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); acqua.push(...extra.acqua);
   { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); TORRE.prepara(); TORRE.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); MATERIA.citta(mat); LUCE_CITTA.crea(mat); }
   MONDO.vie({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R });

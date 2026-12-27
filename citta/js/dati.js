@@ -28,7 +28,7 @@ const VIALI = [
 ].map(v => ({ ...v, tinte: TINTA }));
 const SPAZI_APERTURA = VIALI.reduce((n, v) => n + (v.spazi || 0), 0), SPAZI_TRAGUARDO = 50000;
 // I 16 palazzi porticati della piazza centrale (uno fra un viale e l'altro)
-const PALAZZI = ['I-Piero Art Estate', 'Galleria aA29', 'Caffè Liberty', 'Wunderkammer', 'Accademia · Scuole e Masterclass', 'Sala Video', 'Casa delle Recensioni', 'Casa d’Aste · Re d’ItalIA Market', 'Bookshop', 'Oggetti d’Artista', 'Officina del Riuso', 'Arena dei Giochi', 'Casa delle Scuole', 'Archivio dei Certificati', 'Palazzo dei Consulenti', 'Palazzo dei Critici e dei Curatori'];
+const PALAZZI = ['I-Piero Art Estate', 'Galleria aA29', 'Caffè Liberty', 'Wunderkammer', 'Accademia · Scuole e Masterclass', 'Sala Video', 'Art Advisor', 'Casa d’Aste · Re d’ItalIA Market', 'Bookshop', 'Periti e stime d’arte', 'Assicurazioni e trasporti d’arte', 'Arena dei Giochi', 'Notai per l’arte', 'Studio legale per l’arte', 'Fiscalisti dell’arte', 'Critici e Curatori'];
 
 // ---------- listino ----------
 // un prezzo solo al metro quadrato, per tutte le misure

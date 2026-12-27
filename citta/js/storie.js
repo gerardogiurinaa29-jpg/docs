@@ -1,5 +1,5 @@
 // ogni palazzo della piazza apre una scena
-const PORTE = ['spazi', 'galleria', 'caffe', 'collezione', 'scuola', 'studio', 'recensioni', 'aste', 'libri', 'oggetti', 'riuso', 'piero', 'scuola', 'certificati', 'eredita', 'critici'];
+const PORTE = ['spazi', 'galleria', 'caffe', 'collezione', 'scuola', 'studio', 'eredita', 'aste', 'libri', 'eredita', 'eredita', 'piero', 'eredita', 'eredita', 'eredita', 'critici'];
 // una sola città: nessuna città sorella
 const SORELLE = [];
 const FONTI = {

@@ -30,7 +30,7 @@ const CAMMINO = { OPERE: 5, GALLERIE: 3, PAUSA: 75 };
   // ---------- nella scheda dell'opera: salva e compra ----------
   let qui = null; const bC = el('button', 'pr', 'Compra quest’opera'), bS = el('button', 'sec'); bC.id = 'oCompra'; bS.id = 'oSalva'; $c('#artista .az').prepend(bC, bS); $c('#oRec').className = 'sec';
   const segnaS = () => { const si = qui && S.salvate.includes(qui.k); bS.textContent = si ? 'Salvata' : 'Salva l’opera'; bS.setAttribute('aria-pressed', !!si); };
-  CAMMINO.mostra = (a, i) => { qui = { a, i, k: chiave(a, i), t: a.o[i][0] }; segnaS(); };
+  CAMMINO.mostra = (a, i) => { qui = CAMMINO.qui = { a, i, k: chiave(a, i), t: a.o[i][0] }; segnaS(); };
   CAMMINO.cambia = k => { S.salvate = S.salvate.includes(k) ? S.salvate.filter(q => q !== k) : [...S.salvate, k]; salva(); segnaS(); CAMMINO.segna(); };
   bS.onclick = () => qui && CAMMINO.cambia(qui.k); bC.onclick = () => qui && CAMMINO.compra(qui);
 

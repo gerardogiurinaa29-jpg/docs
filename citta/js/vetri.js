@@ -59,14 +59,31 @@ vWp=(modelMatrix*wq).xyz; vWn=mat3(modelMatrix)*wn;`);
   m.customProgramCacheKey = () => 'vetri-' + quale;
 };
 
+// ---------- le scritte sui vetri ----------
+// niente insegne: il nome si legge sul vetro, a lettere sottili. Un foglio solo per tutta la città, una casella per ogni nome.
+VETRI.scritte = ({ mat, B }) => {
+  const C = 4, R = 26, W = 512, H = 156, q = K.leggero ? .75 : 1, [c, x] = K.canvas(W * C * q, H * R * q), t = K.tex(c, true, false), fatte = {}; let n = 0; x.scale(q, q); x.fillStyle = 'rgba(255,255,255,.004)'; x.fillRect(0, 0, W * C, H * R); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  mat.scritta = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, vertexColors: true }); B.scritta = new K.Batch(mat.scritta, { cast: false });
+  // la casella di un testo di una, due o tre righe
+  const casella = righe => { const id = righe.join('|'); if (fatte[id]) return fatte[id]; const i = n++ % (C * R - 1), X = i % C * W, Y = (i / C | 0) * H, m = righe.length, a = [0, 74, 72, 50][m]; let s = [0, 92, 74, 48][m]; x.letterSpacing = '1px'; do { x.font = `500 ${s}px Figtree, "Helvetica Neue", Arial, sans-serif`; s -= 1; } while (s > 18 && Math.max(...righe.map(r => x.measureText(r).width)) > W - 10); righe.forEach((r, j) => x.fillText(r, X + W / 2, Y + H / 2 + (j - (m - 1) / 2) * a)); t.needsUpdate = true; return fatte[id] = [(X + 1) / (W * C), 1 - (Y + H - 1) / (H * R), (X + W - 1) / (W * C), 1 - (Y + 1) / (H * R)]; };
+  // un nome lungo va su due righe, spezzato vicino alla metà
+  VETRI.righe = s => { const p = s.split(' '); if (s.length < 13 || p.length < 2) return [s]; let b = 1; for (let i = 1; i < p.length; i++) if (Math.abs(p.slice(0, i).join(' ').length - s.length / 2) < Math.abs(p.slice(0, b).join(' ').length - s.length / 2)) b = i; return [p.slice(0, b).join(' '), p.slice(b).join(' ')]; };
+  VETRI.scrivi = (k, righe, x, y, z, w, col = VETRI.SCURO, ry = Math.PI) => k.pan('scritta', x, y, z, w, w * H / W, casella(righe), ry, col);
+  // dove il vetro non c'è, una lastra satinata sospesa nel varco: l'ultima casella del foglio è tutta satinata
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect((C - 1) * W, (R - 1) * H, W, H); x.fillStyle = '#fff'; const satin = [(C - .9) / C, .1 / R, (C - .1) / C, .9 / R];
+  VETRI.lastra = (k, righe, x, y, z, w, col = VETRI.SCURO) => { k.pan('scritta', x, y, z, w, w * .34, satin, Math.PI, '#eef0ec'); VETRI.scrivi(k, righe, x, y, z - .03, w * .9, col); };
+};
+VETRI.SCURO = '#15120f'; VETRI.CHIARO = '#ffffff';
+
 // ---------- le gallerie sui viali ----------
 // chi costruisce i palazzi prenota qui il lato sul viale: a, b = estremi, c = centro del palazzo
 VETRI.prenota = (a, b, c, i, lato, tinta) => VETRI.posti.push({ a: a.clone(), b: b.clone(), c: c.clone(), i, lato, tinta });
 VETRI.crea = ({ kit, TR, B, mat, st }) => {
   const V = K.V, P = VETRI.posti, QUI = {}, OSP = P.map(() => []); // chi espone dove: ogni artista nella sua via (catalogo.js), diviso fra i civici; chi avanza lascia la galleria libera
   P.forEach((p, j) => (QUI[p.i] = QUI[p.i] || []).push(j)); ARTISTI.forEach((a, q) => { const L = QUI[CATALOGO[a.id].via], m = L.reduce((b, j) => OSP[j].length < OSP[b].length ? j : b, L[0]); OSP[m].push(q); });
-  const [tc, x] = K.canvas(2048, 24 * 128), tt = K.tex(tc, true, false); x.fillStyle = '#17120e'; x.fillRect(0, 0, 2048, 24 * 128); x.textAlign = 'center'; x.textBaseline = 'middle'; ARTISTI.forEach((a, q) => { const X = q % 4 * 512, Y = (q >> 2) * 128; let z = 78; x.fillStyle = '#f3dcae'; do { x.font = `400 ${z}px Oswald, sans-serif`; z -= 2; } while (x.measureText(a.n).width > 470); x.fillText(a.n, X + 256, Y + 68); }); x.font = '400 66px Oswald, sans-serif'; x.fillText('SPAZIO LIBERO', 256, 23 * 128 + 68);
-  mat.targa = st({ map: tt, roughness: .4, emissive: '#fff', emissiveMap: tt, emissiveIntensity: .25, side: THREE.DoubleSide }); B.targa = new K.Batch(mat.targa); const nome = q => { const X = q % 4 / 4, Y = (q >> 2) / 24; return [X + .001, 1 - Y - 1 / 24 + .001, X + .249, 1 - Y - .001]; };
+  // i cartellini con il nome dell'artista sotto le opere del museo: piccoli, basta mezza grandezza
+  { const [tc, x] = K.canvas(1024, 24 * 64), tt = K.tex(tc, true, false); x.scale(.5, .5); x.fillStyle = '#17120e'; x.fillRect(0, 0, 2048, 24 * 128); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f3dcae'; ARTISTI.forEach((a, q) => { let z = 78; do { x.font = `400 ${z}px Oswald, sans-serif`; z -= 2; } while (x.measureText(a.n).width > 470); x.fillText(a.n, q % 4 * 512 + 256, (q >> 2) * 128 + 68); });
+    mat.targa = st({ map: tt, roughness: .4, emissive: '#fff', emissiveMap: tt, emissiveIntensity: .35, side: THREE.DoubleSide }); B.targa = new K.Batch(mat.targa); }
   const STILE = [ // pareti, pavimento, soffitto, cornice, luce
     ['#fbfaf6', 'iRes', 4, '#d9d6d0', 'nero', '#ffffff'], ['#7d2430', 'iSpina', 1.8, '#ffffff', 'oro', '#ffe6c0'], ['#f0e6d2', 'iSpina', 1.8, '#ffffff', 'oro', '#ffeccc'], ['#2f5247', 'iAssi', 2.2, '#ffffff', 'oro', '#ffe6c0'], ['#f7f5f0', 'iAssi', 2.2, '#ffffff', 'legno', '#fff6e6'], ['#dfe4e6', 'iCem', 3, '#efece6', 'nero', '#ffffff'], ['#26324a', 'iMarmo', 4.4, '#ffffff', 'oro', '#ffe9c8'], ['#ffffff', 'iCem', 3, '#efece6', 'nero', '#ffe9c8', 'iMat']];
   P.forEach((p, j) => {
@@ -80,17 +97,16 @@ VETRI.crea = ({ kit, TR, B, mat, st }) => {
     Q.pav(pav, ps, pc); Q.soff('iP', 1, '#fbf9f4'); Q.sx(mur || 'iP', mur ? 2 : 1, col); Q.dx(mur || 'iP', mur ? 2 : 1, col); Q.fondo(mur || 'iP', mur ? 2 : 1, col); for (const s of [-1, 1]) Q.box('iP', s * (w / 2 - .015), .15, d / 2, .03, .16, d, '#f4f0e8'); Q.box('iP', 0, .15, d - .015, w, .16, .03, '#f4f0e8');
     for (const zz of [1.2, d - 1.1]) { Q.box('iLuc', 0, 3.86, zz, w - 1, .04, .05, '#1a1a1a'); for (let e = 0; e < nf + 1; e++) { const X2 = (e - nf / 2) * (w - 2) / nf; Q.cil('iLuc', X2, 3.74, zz, .05, .06, .17, '#1a1a1a', 10, .5); k.sph('iLed', X2, 3.67, zz + .04, .04, '#fff3dc', 1, 8); } }
     if (libera) posti.forEach(l => GAL.tua(Q, l[0], l[1], l[2], 1.5)); posti.forEach((l, e) => { if (ord[e] != null) Q.quadro(...l, cor, ord[e], e < chi.length ? 1.6 : 1.35); }); chi.forEach((q, e) => { const o = MONDO.opere.find(o => o.gal === z && o.q === q && !o.num); if (o) o.via = i; });
-    // facciata: vetrina da terra al soffitto, porta aperta, insegna
-    GAL.vetrina(Q, 3, 1.9, '#2a2119'); for (const s of [-1, 1]) { const g = w / 2 - .95, nn = Math.max(1, Math.round(g / 2)); for (let e = 1; e < nn; e++) k.box('lucido', s * (.95 + g * e / nn), 2.06, 0, .05, 4.12, .08, '#2a2119'); k.box('lucido', s * (.95 + g / 2), .14, 0, g, .28, .16, '#3a2d22'); k.box('pietra', s * (w / 2 + .325), 2.3, .1, .66, 4.6, .5, '#efe3cc'); k.box('pietra', s * (w / 2 + .325), .3, .02, .72, .6, .5, '#d9caad');
+    // facciata: vetrina da terra al soffitto, porta aperta, il nome sui vetri
+    GAL.vetrina(Q, 3, 1.9, '#2a2119'); for (const s of [-1, 1]) { const g = w / 2 - .95, nn = Math.max(1, Math.round(g / 2)); VETRI.scrivi(k, libera ? ['Spazio libero', m2 + ' m²'] : chi.length > 1 ? chi.map(q => ARTISTI[q].n) : VETRI.righe(ARTISTI[chi[0]].n), s * (.95 + g / nn / 2), 2.45, -.05, Math.min(1.9, g / nn - .16)); for (let e = 1; e < nn; e++) k.box('lucido', s * (.95 + g * e / nn), 2.06, 0, .05, 4.12, .08, '#2a2119'); k.box('lucido', s * (.95 + g / 2), .14, 0, g, .28, .16, '#3a2d22'); k.box('pietra', s * (w / 2 + .325), 2.3, .1, .66, 4.6, .5, '#efe3cc'); k.box('pietra', s * (w / 2 + .325), .3, .02, .72, .6, .5, '#d9caad');
       k.pan('trasp', s * .95, 1.55, -.44, .9, 2.85, [0, 0, 1, 1], Math.PI / 2, '#dff1f5'); for (const [y, h, a] of [[.12, .1, .9], [2.95, .1, .9]]) k.box('lucido', s * .95, y, -.44, .05, h, a, '#2a2119'); k.box('lucido', s * .95, 1.53, -.88, .05, 2.9, .06, '#2a2119'); k.cyl('oro', s * .99 - s * .1, 1.15, -.76, .018, .018, .6, '#ffe0a0', 8); k.cyl('lucido', s * (w / 2 + .33), 3.2, -.3, .09, .12, .34, '#1c1a18', 12); k.sph('luce', s * (w / 2 + .33), 3, -.3, .07, '#ffdca0', 1, 8); }
-    k.box('pietra', 0, 4.36, .1, w, .48, .4, '#efe3cc'); const nt = Math.max(1, chi.length), lt = Math.min(2.6, (w - .8) / nt); k.box('lucido', 0, 4.36, -.13, lt * nt + .5, .56, .06, '#17120e'); (libera ? [92] : chi).forEach((q, e) => k.pan('targa', ((nt - 1) / 2 - e) * lt, 4.36, -.165, lt * .9, Math.min(.56, lt * .225), nome(q), Math.PI)); k.box('pietra', 0, .04, -.5, 2.6, .06, 1, '#e6dac4');
+    k.box('pietra', 0, 4.36, .1, w, .48, .4, '#efe3cc'); k.box('pietra', 0, .04, -.5, 2.6, .06, 1, '#e6dac4');
     { const v = VIALI[i], t = [v.q == null ? '#7d2430' : QUARTIERI[v.q].col, '#f4ead6']; /* la tenda ha il colore del quartiere */ if (B.stoffa2) for (const s of [-1, 1]) { const g = w / 2 - 1.2; for (let e = 0; e < 7; e++) k.box('stoffa2', s * (1.2 + g * (e + .5) / 7), 3.55, -.62, g / 7, .03, 1.3, t[e % 2], 0, -.38); } }
     // arredo: panca, pianta o scultura
     const u = j % 3; if (u === 0) GAL.panca(Q, w * .2, 2.4, 1.5, '#2a2119', 0, '#c9b592'); else if (u === 1) GAL.scultura(Q, w * .27, 1.9, j % 5, .95); else GAL.pianta(Q, w / 2 - .5, .7, 2, '#ffffff', j % 4); GAL.scultura(Q, -w * .3, 1.5, (j + 2) % 5, .9);
     // muri e soglia
     Q.muro(-w / 2 - .8, -w / 2, -.12, d); Q.muro(w / 2, w / 2 + .8, -.12, d); Q.muro(-w / 2, w / 2, d, d + .4); for (const s of [-1, 1]) Q.muro(s * .95 - .03, s * .95 + .03, -.9, 0, 0, 3); const g = V(0, 0, -.6).applyMatrix4(M); VETRI.gallerie.push({ x: g.x, z: g.z, chi, zona: z, i, M, w, m2, civico });
   });
-  tt.needsUpdate = true;
   VETRI.portali(kit);
 };
 // true/false se il punto è dentro una galleria del viale, altrimenti undefined
@@ -107,7 +123,7 @@ VETRI.fascia = (k, x, z, w, d, h, ry = 0) => { const s0 = Math.abs(k.L.elements[
 // ---------- ingressi delle torri e delle cupole: [luogo, x, z, raggio, stanza, seme, nome, z della porta] ----------
 VETRI.ingressi = [];
 VETRI.portali = kit => { const L = [
-  [CITTA.quartieri[1], 0, 5, 7, 'casa', 61, 'Torre degli Architetti', .15], [CITTA.quartieri[1], -13.5, -5, 5.6, 'scuola', 62, 'Cupola di vetro', -10.35], [CITTA.quartieri[13], -14, 9, 5.2, 'atelier', 63, 'La Fornace', null], [CITTA.quartieri[12], 0, 4, 7.4, 'atelier', 64, 'Torre dei Pixel', -1.05],
+  [CITTA.quartieri[1], 0, 5, 7, 'galleria', 61, 'Torre degli Architetti', .15], [CITTA.quartieri[1], -13.5, -5, 5.6, 'galleria', 62, 'Cupola di vetro', -10.35], [CITTA.quartieri[13], -14, 9, 5.2, 'galleria', 63, 'La Fornace', null], [CITTA.quartieri[12], 0, 4, 7.4, 'galleria', 64, 'Torre dei Pixel', -1.05],
   ...MONDO.citta.flatMap(o => ({ legno: [[o, 0, 0, 8, 'riuso', 65, 'Torre di legno', -6]], collezionisti: [[o, 0, 0, 11.6, 'wunder', 66, 'Torre delle Collezioni', -5.6]], giovani: [[o, 0, 0, 8.4, 'atelier', 67, 'Torre dei Giovani', -7.75]], vetro: [[o, 0, 0, 17, 'cinema', 68, 'L’Occhio, sala video', -9.9]] })[o.id] || [])];
-  for (const [l, x, z, r, tipo, seme, nome, zp] of L) { const M = new THREE.Matrix4().makeRotationY(l.a).setPosition(l.c), p = new THREE.Vector3(x, 0, z).applyMatrix4(M); VETRI.ingressi.push({ x: p.x, z: p.z, r, d: { tipo, seme, nome, mest: l.mest } }); if (zp == null) continue; const k = kit(M); k.box('lucido', x, 1.6, zp, 3, 3.2, .3, '#2a2119'); for (const s of [-1, 1]) { k.box('luce', x + s * .68, 1.45, zp - .16, 1.2, 2.6, .02, '#ffe0b0'); k.box('trasp', x + s * .68, 1.45, zp - .2, 1.24, 2.7, .03, '#dff1f5'); k.cyl('oro', x + s * .1, 1.3, zp - .24, .02, .02, .7, '#fff', 8); } k.box('lucido', x, 3.3, zp - .7, 3.6, .14, 1.7, '#2a2119'); k.pan('insegna', x, 3.5, zp - 1.6, 3.4, .425, CITTA.segno(nome.toUpperCase()), Math.PI); k.box('lucido', x, 3.5, zp - 1.56, 3.5, .5, .05, '#17120e'); }
+  for (const [l, x, z, r, tipo, seme, nome, zp] of L) { const M = new THREE.Matrix4().makeRotationY(l.a).setPosition(l.c), p = new THREE.Vector3(x, 0, z).applyMatrix4(M); VETRI.ingressi.push({ x: p.x, z: p.z, r, d: { tipo, seme, nome, mest: l.mest } }); if (zp == null) continue; const k = kit(M); k.box('lucido', x, 1.6, zp, 3, 3.2, .3, '#2a2119'); for (const s of [-1, 1]) { k.box('luce', x + s * .68, 1.45, zp - .16, 1.2, 2.6, .02, '#ffe0b0'); k.box('trasp', x + s * .68, 1.45, zp - .2, 1.24, 2.7, .03, '#dff1f5'); k.cyl('oro', x + s * .1, 1.3, zp - .24, .02, .02, .7, '#fff', 8); } k.box('lucido', x, 3.3, zp - .7, 3.6, .14, 1.7, '#2a2119'); for (const s of [-1, 1]) VETRI.scrivi(k, VETRI.righe(nome), x + s * .68, 2.35, zp - .23, 1.1); }
 };
