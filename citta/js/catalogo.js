@@ -7,8 +7,8 @@ const CATALOGO = {};
 {
   // via: indice in VIALI (0 = viale della Porta, 8 = viale del Museo)
   const VIE = { 0: '03 15 22 40 44 54 28 77 63 73 27 79 80 90 88 67', 1: '', 2: '',
-    3: '09 10 13 16 18 25 60 58', 4: '02 04 05 08 24 32 33 37 39 45 72 87', 5: '55 74 26', 6: '49 84 19 69 53 78', 7: '00 43 71 65 59 11 12 14 46 01', 8: '30 36 51 70 83 89 66 75 76 52', 9: '38 42 20', 10: '64 23 85',
-    11: '07 06 21 47 68 82 29 41', 12: '34 62', 13: '31', 14: '91 35 50 57', 15: '61 56 86 17 48 81' };
+    3: '09 10 13 16 18 25 60 26 17 48 81 86 62 57 78', 4: '02 04 05 08 24 32 33 37 39 45 72 87 58 61 85', 5: '55 74', 6: '49 84 19 69 53', 7: '00 43 71 65 59 11 12 14 46 01', 8: '30 36 51 70 83 89 66 75 76 52', 9: '38 42 20', 10: '64 23',
+    11: '07 06 21 47 68 82 29 41', 12: '34', 13: '31', 14: '91 35 50', 15: '56' };
   const STI = { pop: '00 01 03 11 12 31 35 43 59 65 71 74', metafisico: '09 15 28 40 44 54 62 77', concettuale: '06 20 21 23 30 31 34 38 42 53 57 61 84 85', astratto: '04 08 30 32 33 36 37 41 42 50 51 56 66 70 75 83 89 91', informale: '02 05 19 24 39 45 49 52 53 58 69 72 76 87',
     figurativo: '07 09 10 13 14 15 16 17 18 22 25 26 27 29 35 46 47 48 50 51 54 55 56 57 58 60 61 63 64 67 68 73 78 79 80 81 82 86 88 90' };
   // ciò che la didascalia non dice in modo diretto
@@ -23,7 +23,7 @@ const CATALOGO = {};
 }
 // senza accenti e senza maiuscole: «nicolo» trova «Nicolò»
 const liscio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').trim();
-const indirizzo = a => { const v = CATALOGO[a.id].via; return v === 0 ? 'Viale della Porta' : v === 8 ? 'Viale del Museo' : VIALI[v].nome; };
+const indirizzo = a => { const v = CATALOGO[a.id].via; return (v === 0 ? 'Viale della Porta' : v === 8 ? 'Viale del Museo' : VIALI[v].nome) + (PIANTA.dove[a.id] ? ' ' + PIANTA.dove[a.id] : ''); };
 
 // ---------- la ricerca: nome, stile, tecnica. La stessa sul telefono e in 3D ----------
 const CERCA = { stato: { q: '', stile: '', tec: '', scu: '' } };

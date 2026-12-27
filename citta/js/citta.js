@@ -95,7 +95,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     const base = opt.base ?? 4.6, y0 = opt.y || 0, H = y0 + base + piani * 3.7, c = p[0].clone().add(p[2]).multiplyScalar(.5), at = (v, y) => v.clone().setY(y);
     for (let i = 0; i < 4; i++) {
       const a = p[i], b = p[(i + 1) % 4], L = a.distanceTo(b), out = a.clone().add(b).multiplyScalar(.5).sub(c).setY(0), n = Math.max(1, Math.round(L / 3.7)), o = (R() * 4 | 0) / 4 + (++palazzi * 7 % 53), f = (R() * 4 | 0) / 4, ob = ((1 - (n >> 1)) % 4 + 4) % 4 / 4 + palazzi * 11 % 59; // una porta sempre a metà facciata
-      if (base && opt.apri === i) VETRI.prenota(a, b, c, opt.viale, i, tinta); else if (base) B.bottega.quad(at(a, y0), at(b, y0), at(b, y0 + base), at(a, y0 + base), [ob, 0, ob + n / 4, 1], '#fff4e2', out);
+      if (base && opt.apri === i) VETRI.prenota(a, b, c, opt.viale, i, tinta, p[(i + 3) % 4], p[(i + 2) % 4]); else if (base) { const Q4 = [at(a, y0), at(b, y0), at(b, y0 + base), at(a, y0 + base)]; if (opt.lati != null) VETRI.lato(a, b, out, n, opt.lati, (u, s, t, m) => { const da = p => a.clone().lerp(b, p); B.bottega.quad(at(da(s), y0), at(da(t), y0), at(da(t), y0 + base), at(da(s), y0 + base), [u, 0, u + m / 4, 1], '#fff4e2', out); }, ob, opt.apri == null); else B.bottega.quad(...Q4, [20 + ob % 16, 0, 20 + ob % 16 + n / 4, 1], '#fff4e2', out); }
       B.muro.quad(at(a, y0 + base), at(b, y0 + base), at(b, H), at(a, H), [o, f, o + n / 4, f + piani / 4], tinta, out); K.finestre.segna(at(a, y0), at(b, y0), c, y0 + base, n, piani, o, f, tinta);
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
@@ -134,7 +134,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
       const dep = 11 + R() * 3, r2 = r + dep, a0 = lato(i, r, 5.2, 1), b0 = lato(i + 1, r, 5.2, -1), a1 = lato(i, r2, 5.2, 1), b1 = lato(i + 1, r2, 5.2, -1), wid = a0.distanceTo(b0), n = Math.max(1, Math.round(wid / 14));
       for (let j = 0; j < n; j++) { const f = t => t / n, gp = .06 * (n > 1), p = [a0.clone().lerp(b0, f(j + gp)), a0.clone().lerp(b0, f(j + 1 - gp)), a1.clone().lerp(b1, f(j + 1 - gp)), a1.clone().lerp(b1, f(j + gp))], c = p[0].clone().add(p[2]).multiplyScalar(.5);
         const Q = LL.find(l => l.i && Math.min(...p.map(v => v.distanceTo(l.c)), c.distanceTo(l.c)) < l.raggio + 2); if (Q) continue; if (R() < .06 && r > 110) { mur.push(c); continue; }
-        const near = j < n / 2 ? LL[i] : LL[(i + 1) % 16]; edificio(p, 1 + (R() * 2.6 | 0) + (r < 120 ? 1 : 0), pick(near.tinte || ['#ecd3a6', '#e6b98f', '#efe2c8', '#d99a77']), n > 1 && r < 132 && (j === 0 || j === n - 1) ? { apri: j ? 1 : 3, viale: j ? (i + 1) % 16 : i } : {}); }
+        const near = j < n / 2 ? LL[i] : LL[(i + 1) % 16]; edificio(p, 1 + (R() * 2.6 | 0) + (r < 120 ? 1 : 0), pick(near.tinte || ['#ecd3a6', '#e6b98f', '#efe2c8', '#d99a77']), n > 1 && r < 132 && (j === 0 || j === n - 1) ? { apri: j ? 1 : 3, viale: j ? (i + 1) % 16 : i, lati: near.i } : { lati: near.i }); }
       r = r2 + 4.2; }
   }
 
