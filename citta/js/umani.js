@@ -76,7 +76,7 @@ const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines ||
 #endif
  ${VOLTI.taglio()} if(zo>.8) tx.a=1.; else if(zo<.4){ gPe=clamp(tx.a*2.-1.,0.,1.); float ab=(1.-gPe)*vSt.x*mix(smoothstep(uVi-.006,uVi+.006,vAlt),1.,uVe); float lu=dot(tx.rgb,vec3(.3,.59,.11))/uLm; tx.rgb=mix(tx.rgb,vTi*clamp(lu,0.,2.4),ab); } else gPe=1.; if(vOr>.5) tx.rgb=vec3(1.,.66,.24)*(.55+.9*sqrt(dot(tx.rgb,vec3(.333)))); 
 #if PESI==4
- if(vOr<.5&&zo<.4){ vec2 qu=vec2(vMapUv.x*2.5,vMapUv.y); float px=max(length(dFdx(qu)),length(dFdy(qu))), vt=(1.-smoothstep(.0004,.0012,px))*(1.-gPe); if(vt>.01){ vec2 w=qu*760.; float tr=sin((w.x+w.y)*3.1416)*.5+sin(w.y*6.2832)*.25+sin(w.x*6.2832)*.25; tx.rgb*=1.+.12*tr*vt; } }
+ if(vOr<.5&&zo<.4){ vec2 qu=vec2(vMapUv.x*2.5,vMapUv.y); float px=max(length(dFdx(qu)),length(dFdy(qu))), vt=0.; if(vt>.01){ vec2 w=qu*760.; float tr=sin((w.x+w.y)*3.1416)*.5+sin(w.y*6.2832)*.25+sin(w.x*6.2832)*.25; tx.rgb*=1.+.12*tr*vt; } }
  if(vOr<.5) ${VOLTI.colore(q => `LUM(texture2D(uViso,${q}).rgb)`).replace('if(vi>.01)','if(vi>.01&&uHd.x>0.)')}
 #else
  gCa=zo>.8?1.:0.; gPe*=1.-gCa;
@@ -87,7 +87,7 @@ ${VOLTI.luce}
 #else
  reflectedLight.indirectDiffuse*=vAo; reflectedLight.indirectSpecular*=vAo*vAo; reflectedLight.directDiffuse*=mix(1.,vAo,.35);
 #endif
- { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(.10)*(1.-gCa),vec3(.12,.05,.03),gPe)*bo*vAo*(.35+.65*float(NUM_DIR_LIGHTS>0)); }`); VOLTI.fine(s); if (pesi === 4) OMBRE.riceve(s, VOLTI.mondo); }; if (pesi === 4 && VOLTI.punte()) m.alphaToCoverage = true; return m; };
+ { float bo=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(.10)*(1.-gCa),vec3(.12,.05,.03),gPe)*bo*vAo*(.35+.65*float(NUM_DIR_LIGHTS>0)); }`); VOLTI.fine(s); if (pesi === 4) OMBRE.riceve(s, VOLTI.mondo, '.0015'); }; if (pesi === 4 && VOLTI.punte()) m.alphaToCoverage = true; return m; };
 
 UMANI.immagine = (C, url, srgb) => new Promise(ok => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.premultiplyAlpha = false; t.anisotropy = Math.min(8, K.AN || 4); t.needsUpdate = true; ok(t); }; im.onerror = () => ok(null); im.src = url; });
 UMANI.vuoto = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); UMANI.vuoto.needsUpdate = true;

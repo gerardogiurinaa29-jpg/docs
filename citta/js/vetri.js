@@ -52,18 +52,20 @@ wq=instanceMatrix*wq; wn=mat3(instanceMatrix)*wn;
 #endif
 vWp=(modelMatrix*wq).xyz; vWn=mat3(modelMatrix)*wn;`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', _vetriGLSL + 'void main() {').replace('#include <emissivemap_fragment>', `
-{ float mk=texture2D(emissiveMap,vEmissiveMapUv).r; vec3 N=normalize(vWn),vv=vWp-cameraPosition; float dist=length(vv); vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5)); T*=dFdx(vMapUv.x)*dot(dFdx(vWp),T)+dFdy(vMapUv.x)*dot(dFdy(vWp),T)<0.?-1.:1.;
+{ float mk=texture2D(emissiveMap,vEmissiveMapUv).r, vetD=1., vetO=1.; vec3 N=normalize(vWn),vv=vWp-cameraPosition; float dist=length(vv); vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5)); T*=dFdx(vMapUv.x)*dot(dFdx(vWp),T)+dFdy(vMapUv.x)*dot(dFdy(vWp),T)<0.?-1.:1.;
   totalEmissiveRadiance=vec3(0.); if(mk>.02&&abs(N.y)<.5){ vec3 d=vv/dist; d=vec3(dot(d,T),d.y,max(.02,-dot(d,N))); d/=length(d); vec2 g=vMapUv*vec2(${cx}.,${cy}.); vec3 c; float seme,lit;
-  ${casa ? `seme=floor(g.x)+floor(g.y)*17.3; lit=step(vh(seme+.31),.62)*smoothstep(.12,.7,notte); vec3 q=vec3(fract(g.x)*${W.toFixed(1)},fract(g.y)*${H.toFixed(1)},0.); float giorno=.34*(1.-notte*.95);
+  ${casa ? `seme=floor(g.x)+floor(g.y)*17.3; lit=step(vh(seme+.31),.62)*smoothstep(.12,.7,notte); vec3 q=vec3(fract(g.x)*${W.toFixed(1)},fract(g.y)*${H.toFixed(1)},0.); float giorno=.21*(1.-notte*.92);
     if(dist<150.) c=vStanza(q,d,vec3(${W.toFixed(1)},${H.toFixed(1)},4.4),seme,dist,1.,lit); else c=vec3(.42,.36,.28); c=mix(c,vec3(.42,.36,.28),smoothstep(100.,150.,dist)); c*=giorno+lit*vec3(1.05,.8,.5);
     { float o=abs(fract(g.x)-.5)*${W.toFixed(1)}+d.x/d.z*.12*sign(fract(g.x)-.5),r=vh(seme+6.); if(r<.6){ float te=smoothstep(${quale === 'torre' ? '.72,.76' : '.3,.33'},o); vec3 tc=(r<.35?vec3(.8,.76,.68):r<.48?vec3(.5,.16,.14):vec3(.26,.34,.36))*(.72+.28*sin(o*95.)); c=mix(c,tc*(giorno*1.2+lit*vec3(.7,.5,.3)),te*.93); } }
-    roughnessFactor=.05; metalnessFactor=.42; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.5,.56),mk);`
+    /* il vetro sta sedici centimetri dentro il muro: di lato si vede lo spessore, in alto scende l'ombra */
+    vec2 sp=vec2(d.x,d.y)/d.z*.16/vec2(${(cx*W).toFixed(2)},${(cy*H).toFixed(2)}); vetD=texture2D(emissiveMap,vEmissiveMapUv+sp*smoothstep(70.,40.,dist)).r; vetO=.45+.55*texture2D(emissiveMap,vEmissiveMapUv+vec2(0.,${(.20/(cy*H)).toFixed(4)})).r;
+    roughnessFactor=.05; metalnessFactor=0.; diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*.42,vec3(.012,.016,.018),vetD),mk);`
     : `{ // spazi veri (u da 40 in su): la parte intera dice chi ci abita e quante campate ha; le altre botteghe sono stanze vuote
     float o=vMapUv.x,hb=clamp(vWp.y/max(vMapUv.y,.03),3.5,9.),L=7.4,sx=fract(g.x*.5)*7.4; vViva=o>19.5&&o<39.5?1.:0.; vChi=-1.; seme=floor(g.x*.5)*1.37+3.;
     if(o>39.5){ float k=floor(o)-40.,n=mod(k,3.)+1.; vChi=floor(k/3.+.01)-1.; L=n*3.7; sx=(g.x-4.*floor(o)-(n>2.5?0.:1.))*3.7; seme=k*1.37+3.; }
     vec3 q=vec3(sx,max(.02,vWp.y-.08),0.); if(dist<170.) c=vStanza(q,d,vec3(L,hb-.35,5.4),seme,dist,0.,1.); else c=vec3(.62,.5,.36); c=mix(c,vec3(.6,.49,.36),smoothstep(120.,170.,dist)); c*=vec3(1.04,.97,.86)*(.58+.36*notte); }
     roughnessFactor=.04; metalnessFactor=.06; diffuseColor.rgb*=1.-mk;`}
-  totalEmissiveRadiance=c*uL*mk; { vec3 vd=vv/dist, oN=dot(N,vd)>0.?-N:N; oN=normalize(oN+vec3(vh(floor(g.x)+floor(g.y)*7.)-.5,vh(floor(g.x)*3.+floor(g.y)*5.)-.5,vh(floor(g.x)*11.+floor(g.y))-.5)*.035); float fr=vFres(-dot(vd,oN)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vSpecchio(vWp,reflect(vd,oN),notte),fr*mk*${casa ? '.55' : '.85'}*smoothstep(190.,120.,dist)); } } }`); };
+  totalEmissiveRadiance=c*uL*mk; { vec3 vd=vv/dist, oN=dot(N,vd)>0.?-N:N; oN=normalize(oN+vec3(vh(floor(g.x)+floor(g.y)*7.)-.5,vh(floor(g.x)*3.+floor(g.y)*5.)-.5,vh(floor(g.x)*11.+floor(g.y))-.5)*.035); float fr=vFres(-dot(vd,oN)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vSpecchio(vWp,reflect(vd,oN),notte),${casa ? '(.10+.90*fr)' : 'fr*.85'}*mk*smoothstep(190.,120.,dist)); totalEmissiveRadiance*=vetD*vetO; } } }`); };
   m.customProgramCacheKey = () => 'vetri-' + quale;
 };
 
