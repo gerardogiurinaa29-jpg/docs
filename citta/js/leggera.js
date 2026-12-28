@@ -23,7 +23,7 @@ const LEGGERA = (() => {
     B.classList.add('leggera'); $('#carica').hidden = true;
     const chiudi = () => { SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); vIng.play().catch(() => { }); };
     const apri = id => { document.querySelectorAll('.foglio').forEach(f => f.hidden = true); vIng.pause(); $(id).hidden = false; $(id).scrollTop = 0; };
-    document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = chiudi);
+    document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = chiudi); CATA.fuori = chiudi;
     const film = (scene, fine) => { $('#ingresso').hidden = true; vIng.pause(); $('#ritr').play().catch(() => { }); FILM.apri(scene, { fine: () => { $('#ritr').pause(); $('#ingresso').hidden = false; vIng.play().catch(() => { }); fine && fine(); } }); $('#fEsci').textContent = 'Chiudi'; };
     const visita = () => film(GIRO.filter(s => !s.tre).map(({ az, ...s }) => s));
     $('#fPrec').onclick = () => FILM.vai(-1); $('#fSucc').onclick = () => FILM.vai(1); $('#fPausa').onclick = () => FILM.pausa(); $('#fEsci').onclick = () => FILM.chiudi(false); $('#fMuto').onclick = () => { SUONO.silenzia(!SUONO.muta); $('#fMuto').textContent = SUONO.muta ? 'Voce spenta' : 'Voce accesa'; };
