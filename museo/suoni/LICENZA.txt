@@ -13,3 +13,7 @@ nitrito.mp3     Wiehern, Hü. Pubblico dominio. https://commons.wikimedia.org/wi
 barrito.mp3     Elephant voice - trumpeting, தகவலுழவன். CC0. https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
 
 Le prime sei vengono dalla raccolta di Blanket (github.com/rafaelmardojai/blanket), che ne elenca autori e licenze in SOUNDS_LICENSING.md.
+
+voci2.mp3       Restaurant crowd talking ambience (444). Mixkit, Sound Effects Free License (uso commerciale consentito dentro un progetto più ampio, non come file a sé). https://mixkit.co/license/
+risa-*.mp3      Female cheerful laughter (416), Females laugh (425), Human male casual laugh (411), Small man crowd laughing (423), Laughing teenagers (429), Laughing teenager (428), Happy child laughing (2265), Kid giggle laugh (431), Big crowd laughing (460). Mixkit, stessa licenza. https://mixkit.co/free-sound-effects/laugh/
+casa-*.mp3      36 secondi ad anello dai brani omonimi di musica/, con le fonti in musica/LICENZA.txt.
