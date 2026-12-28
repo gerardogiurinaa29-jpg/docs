@@ -76,16 +76,16 @@ const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines ||
 #if PESI==4
  if(zo>.4&&zo<.8&&uHd.x>0.) tx.rgb=mix(tx.rgb,texture2D(uViso,vec2((zo-.4)*2.5,vMapUv.y)).rgb,uHd.x); else if(zo<.4&&uHd.y>0.) tx=mix(tx,texture2D(uAbito,vec2(zo*2.5,vMapUv.y)),uHd.y);
 #endif
- ${VOLTI.taglio()} if(zo>.8) tx.a=1.; else if(zo<.4){ gPe=clamp(tx.a*2.-1.,0.,1.); float ab=(1.-gPe)*vSt.x*mix(smoothstep(uVi-.006,uVi+.006,vAlt),1.,uVe); float lu=dot(tx.rgb,vec3(.3,.59,.11))/uLm; tx.rgb=mix(tx.rgb,vTi*clamp(lu,0.,2.4),ab); } else gPe=1.; if(vOr>.5) tx.rgb=vec3(1.,.66,.24)*(.55+.9*sqrt(dot(tx.rgb,vec3(.333)))); 
+ ${VOLTI.taglio()} if(zo>.8) tx.a=1.; else if(zo<.4){ gPe=clamp(tx.a*2.-1.,0.,1.); float ab=(1.-gPe)*vSt.x*mix(smoothstep(uVi-.006,uVi+.006,vAlt),1.,uVe); float lu=dot(tx.rgb,vec3(.3,.59,.11))/uLm; tx.rgb=mix(tx.rgb,vTi*clamp(lu,0.,2.4),ab); } else gPe=1.; if(vOr>.5) tx.rgb=vec3(1.,.66,.24)*(zo>.8?.80:.55+.9*sqrt(dot(tx.rgb,vec3(.333)))); 
 #if PESI==4
  if(vOr<.5&&zo<.4){ vec2 qu=vec2(vMapUv.x*2.5,vMapUv.y); float px=max(length(dFdx(qu)),length(dFdy(qu))), vt=0.; if(vt>.01){ vec2 w=qu*760.; float tr=sin((w.x+w.y)*3.1416)*.5+sin(w.y*6.2832)*.25+sin(w.x*6.2832)*.25; tx.rgb*=1.+.12*tr*vt; } }
  if(vOr<.5) ${VOLTI.colore(q => `LUM(texture2D(uViso,${q}).rgb)`).replace('if(vi>.01)','if(vi>.01&&uHd.x>0.)')}
 #else
  gCa=zo>.8?1.:0.; gPe*=1.-gCa;
 #endif
- diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:' + VOLTI.ruvido + ';').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vOr*.92;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if PESI==4\n' + VOLTI.normale + '\n#endif').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+ diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:' + VOLTI.ruvido + ';').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vOr*.92;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if PESI==4\n' + VOLTI.normaleFolla + '\n#endif\n if(vOr>.5&&vMapUv.x>.8) normal=normalize(vNormal); /* statua d\'oro: capelli dello stesso metallo */\n').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if PESI==4
-${VOLTI.luce}
+${VOLTI.luceFolla()}
 #else
  reflectedLight.indirectDiffuse*=vAo; reflectedLight.indirectSpecular*=vAo*vAo; reflectedLight.directDiffuse*=mix(1.,vAo,.35);
 #endif
@@ -106,7 +106,7 @@ UMANI.carica = async (U, HD, base = 'umani/') => { const v = MATERIA.V, AL = !HD
   const CO = [['Bimba_01', 'Bambina'], ['Bimbo_01', 'Bambino'], ['Piccolo_01', 'Piccolo'], ['Anziana_01', 'Nonna'], ['Bimbo_02', 'Bambino'], ['Piccola_01', 'Piccola'], ['Anziano_01', 'Nonno'], ['Bimba_02', 'Bambina con il velo']], nCo = HD || AL ? 8 : LEGGERA.livello ? 3 : 5, da = L.length; L.push(...CO.slice(0, nCo));
   const [A, ...R] = await Promise.all([prendi(base + 'moti.bin' + v), ...L.map(c => prendi(base + c[0] + '.bin' + v))]), famiglia = {};
   const CA = await Promise.all(R.map((C, i) => C.ao || VOLTI.cavo(L[i][0], false, C.q.length / 4)));
-  UMANI.tipi = R.map((C, i) => { const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); at('ao', CA[i], 1, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
+  UMANI.tipi = R.map((C, i) => { VOLTI.chioma(C); const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); at('ao', CA[i], 1, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
     const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', comp: i >= da, foto: C.h.foto || L[i][0], anni: C.h.anni || 0, dita: C.h.anni || C.h.anziano ? .6 : 0, tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uVivi: VIVI.u.uVivi, uForme: { value: UMANI.vuoto }, uFq: { value: new Array(8).fill(0) }, uFp: { value: 0 }, uOcA: { value: new V3() }, uOcB: { value: new V3() }, uOssa: { value: ossa(C, A) }, uBr: { value: [new M4(), new M4(), new M4()] }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: C.h.orlo || ORLO[L[i][0]] || .92 } };
     // l'abito e il volto arrivano mentre la città è già aperta: prima di allora la persona non si vede
     const metti = t => { const v = T.map; for (const m of T.mats) { m.map = t; if (!v) m.needsUpdate = true; } T.map = t; T.visto = true; for (const q of T.piccoli || []) q.riceve(t); if (v) v.dispose(); }, rilievo = n => { for (const q of T.piccoli || []) q.rilievo(n); if (n) for (const m of T.mats) if (m.defines.PESI > 1) { m.normalMap = n; m.normalScale = new THREE.Vector2(.8, -.8); m.needsUpdate = true; } T.nor = n; };
