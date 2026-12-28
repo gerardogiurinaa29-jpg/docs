@@ -1891,4 +1891,15 @@ LINGUE.metti('bn', {"Città I-Piero in 3D":"I-Piero থ্রিডি শহর
 "Padiglione di {0}":"{0}-এর প্যাভিলিয়ন",
 "Un duplex così per te":"আপনার জন্য এমন একটি ডুপ্লেক্স",
 "I-Piero Art Estate, Isola di Cristallo":"I-Piero Art Estate, স্ফটিক দ্বীপ",
-"Il cammino insieme":"একসঙ্গে পথচলা"});
+"Il cammino insieme":"একসঙ্গে পথচলা",
+"Art advisory":"শিল্প পরামর্শ",
+"Perizie e stime":"বিশেষজ্ঞ মত ও মূল্যায়ন",
+"Assicurazioni e trasporti":"বিমা ও পরিবহন",
+"Studio notarile":"নোটারি দপ্তর",
+"Studio tributario":"কর পরামর্শ",
+"Critica e curatela":"সমালোচনা ও কিউরেশন",
+"Conversazioni e risate":"কথাবার্তা ও হাসি",
+"licenza gratuita per gli effetti sonori":"শব্দ প্রভাবের বিনামূল্য লাইসেন্স",
+"Musica dalle case":"বাড়ি থেকে ভেসে আসা সংগীত",
+"brani del menu Musica":"সংগীত মেনুর সুর",
+"pubblico dominio o CC0":"পাবলিক ডোমেইন বা CC0"});

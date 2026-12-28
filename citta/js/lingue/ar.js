@@ -1891,4 +1891,15 @@ LINGUE.metti('ar', {"Città I-Piero in 3D":"مدينة I-Piero ثلاثية ال
 "Padiglione di {0}":"جناح {0}",
 "Un duplex così per te":"دوبلكس كهذا لك",
 "I-Piero Art Estate, Isola di Cristallo":"I-Piero Art Estate، جزيرة الكريستال",
-"Il cammino insieme":"المسيرة معًا"});
+"Il cammino insieme":"المسيرة معًا",
+"Art advisory":"استشارات فنية",
+"Perizie e stime":"خبرة وتقييم",
+"Assicurazioni e trasporti":"تأمين ونقل",
+"Studio notarile":"مكتب كاتب العدل",
+"Studio tributario":"مكتب استشارات ضريبية",
+"Critica e curatela":"نقد وتنسيق معارض",
+"Conversazioni e risate":"أحاديث وضحكات",
+"licenza gratuita per gli effetti sonori":"ترخيص مجاني للمؤثرات الصوتية",
+"Musica dalle case":"موسيقى من البيوت",
+"brani del menu Musica":"مقطوعات من قائمة الموسيقى",
+"pubblico dominio o CC0":"ملك عام أو CC0"});
