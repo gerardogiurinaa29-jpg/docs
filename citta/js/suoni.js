@@ -2,7 +2,7 @@
 // Quasi tutto è generato qui, al momento. Le poche registrazioni stanno in suoni/ (crediti in fondo e in suoni/LICENZA.txt) e si caricano solo quando servono.
 // Un quadro nuovo può portare la sua atmosfera: QUADRI.aggiungi({ ..., suoni: { strati: { vento: .3 }, eventi: [['uccellino', 2, 6, .5]], suolo: 'erba', eco: 0 } }).
 // Chi suona una musica sua (uno spettacolo, un cabaret) mette SUONI.scena = .3 all'inizio e SUONI.scena = 1 alla fine: l'ambiente si abbassa e poi torna.
-const SUONI = { pronti: false, scena: 1, spenti: false };
+const SUONI = { regia: null, pronti: false, scena: 1, spenti: false };
 {
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, caso = (a, b) => a + Math.random() * (b - a), scegli = a => a[Math.random() * a.length | 0];
 const CHIAVE = 'ipiero-suoni', conf = Object.assign({ spenti: false, vol: 80, passi: 'avatar' }, (() => { try { return JSON.parse(localStorage.getItem(CHIAVE)); } catch (e) { return null; } })()), salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(conf)); } catch (e) { } };
@@ -123,7 +123,7 @@ let cuoreQ = 0, oraPrima = null, tic = 0, ultimaFolla = null, ultimoMare = null,
 const zittisci = () => { for (const id in tappeti) tappeto(id, 0); motore(null); };
 const video = () => FILM.attivo || !$('#svV').paused || document.body.classList.contains('infilm');
 const battito = () => {
-  if (!x || x.state !== 'running') return; const A = QUADRI.regia, q = x.currentTime; tic++; if (tic % 16 === 0) pulisci();
+  if (!x || x.state !== 'running') return; const A = SUONI.regia, q = x.currentTime; tic++; if (tic % 16 === 0) pulisci();
   const modo = A && document.body.classList.contains('dentro') ? A.modo() : null, zitto = conf.spenti || !modo || modo === 'mondo' || video() || document.hidden, parla = !SUONO.voc.paused && !SUONO.voc.muted, canta = SUONO.acceso && !SUONO.mus.paused && !SUONO.mus.ended;
   const vol = (conf.vol / 100) ** 1.5 * 1.25; SUONI.livello = zitto ? 0 : vol * Math.min(parla ? .2 : canta ? .4 : 1, SUONI.scena); uscita.gain.setTargetAtTime(SUONI.livello, q, zitto || parla ? .18 : .5); if (zitto) { if (!SUONI.fermo) { SUONI.fermo = true; zittisci(); } return; } SUONI.fermo = false;
   const piedi = modo === 'cammina', e = A.cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; io.rx = e[0] / l; io.rz = e[2] / l; io.fx = io.rz; io.fz = -io.rx; if (piedi) { io.x = A.io.x; io.y = A.io.y; io.z = A.io.z; } else { io.x = e[12]; io.y = e[13]; io.z = e[14]; }
@@ -175,7 +175,7 @@ const donna = k => k >= 11 ? /female/i.test((UMANI.tipi[k - 11] || {}).nome) : K
 const tacchi = k => conf.passi === 'tacchi' || conf.passi === 'avatar' && donna(k);
 const passo = (s, tac, v, o) => { const duro = s !== 'erba' && s !== 'schizzo'; if (tac && duro) { uno('tacco', v * .5, { ...o, tono: caso(.95, 1.05) * (s === 'legno' ? .8 : s === 'vetro' ? 1.2 : 1) }); uno('punta', v * .3, { ...o, fra: .055 }); if (s === 'legno') uno('legno', v * .25, o); } else { const [n, f] = SOPRA[s] || SOPRA.pietra; uno(n, v * f, { ...o, tono: caso(.93, 1.07) }); } };
 const cammino = () => {
-  const A = QUADRI.regia, G = GENTE.io, X = A.io.x, Z = A.io.z, d = Math.hypot(X - px, Z - pz); px = X; pz = Z; if (d < 5) { metri += d; strada += d; } const f = Math.floor(G.fase / Math.PI + .5), mez = !MONDO.interno && MEZZI.attivo ? qualeMezzo() : null;
+  const A = SUONI.regia, G = GENTE.io, X = A.io.x, Z = A.io.z, d = Math.hypot(X - px, Z - pz); px = X; pz = Z; if (d < 5) { metri += d; strada += d; } const f = Math.floor(G.fase / Math.PI + .5), mez = !MONDO.interno && MEZZI.attivo ? qualeMezzo() : null;
   if (f !== faseP) { faseP = f; if (!mez && !VITA.corsa && d < 5) { sotto = suolo(); const ec = chiuso ? chiuso.eco : QUADRI.qui ? (atm(quadroQui() || {}).eco || 0) : .03, bagnato = !chiuso && !QUADRI.qui ? NATURA.forza || 0 : 0; passo(sotto, tacchi(G.k), caso(.85, 1) * (.75 + .25 * Math.min(1, G.passo)), { pan: f % 2 ? .12 : -.12, eco: ec }); if (bagnato > .25) uno('schizzo', .13 * bagnato, { tono: caso(.9, 1.2) }); } }
   if (mez) { const w = Math.floor(mez.ali || 0), j = Math.floor(mez.salta || 0); if (w !== aliM) { aliM = w; if (mez.vola && !mez.ronza) uno('ala', .5, { tono: (ALE[mez.tipo] || 1) * caso(.94, 1.06) }); } if (j !== saltiM) { saltiM = j; uno('erba', .3, { tono: 1.3 }); uno('zolla', .16, { fra: .3 }); }
     const n = Math.floor(mez.passo || 0), b = BATTUTA[mez.tipo]; if (n !== passoM) { if (b && mez.v > .15) { sotto = suolo(); const mol = sotto === 'erba' && b === 'zoccolo', nome = mol ? 'zolla' : b; uno(nome, FORZA[mez.tipo] * caso(.75, 1), { tono: caso(.92, 1.08) * (sotto === 'legno' && !mol ? .78 : 1), pan: n % 2 ? .15 : -.15, eco: .04 }); if (mez.tipo === 'carrozza' && Math.random() < .5) uno('scintilla', .1, { tono: caso(1, 1.3) }); if (/unicorno/.test(mez.id) && Math.random() < .4) uno('scintilla', .3, { tono: scegli([1, 1.125, 1.26, 1.5]) }); } passoM = n; } if (/skate|pattini/.test(mez.tipo) && metri > 2.4) { metri = 0; uno('giunto', .13 * Math.min(1, mez.v / 5), { tono: caso(.9, 1.1) }); } }
@@ -188,14 +188,15 @@ const accendi = () => { try {
   if (!x) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { } } else if (/iP(hone|ad|od)/.test(navigator.userAgent)) { // iPhone meno recenti: un file muto in riproduzione fa sentire i suoni anche con la levetta su silenzioso
       const n = 4000, w = new DataView(new ArrayBuffer(44 + n)), t = (o, s) => [...s].forEach((c, i) => w.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); w.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 1, true); w.setUint32(24, 8000, true); w.setUint32(28, 8000, true); w.setUint16(32, 1, true); w.setUint16(34, 8, true); t(36, 'data'); w.setUint32(40, n, true); for (let i = 0; i < n; i++) w.setUint8(44 + i, 128); muto = new Audio(URL.createObjectURL(new Blob([w], { type: 'audio/wav' }))); muto.loop = true; }
-    x = new AC(); const C = x.createDynamicsCompressor(); C.threshold.value = -12; C.ratio.value = 4; C.attack.value = .004; C.release.value = .2; uscita = x.createGain(); uscita.gain.value = 0; uscita.connect(C); C.connect(x.destination);
+    x = window.AUDIO_CITTA || new AC(); const C = x.createDynamicsCompressor(); C.threshold.value = -12; C.ratio.value = 4; C.attack.value = .004; C.release.value = .2; uscita = x.createGain(); uscita.gain.value = 0; uscita.connect(C); C.connect(x.destination);
     eco = x.createConvolver(); { const N = x.sampleRate * 1.7 | 0, b = x.createBuffer(1, N, x.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < N; i++) { const u = i / N; p += (rum() - p) * (.75 - .6 * u); d[i] = p * (1 - u) ** 3.2; } eco.buffer = b; } eco.connect(uscita); SUONI.pronti = true; SUONI.x = x; SUONI.uscita = uscita; }
   if (conf.spenti || document.hidden) return; if (muto && muto.paused) muto.play().catch(() => { }); if (x.state !== 'running') x.resume().catch(() => { });
 } catch (e) { console.warn('suoni', e); } };
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!conf.spenti && (!x || x.state !== 'running')) accendi(); }, { capture: true, passive: true });
+if (window.AUDIO_CITTA) accendi(); // il primo tocco, sulla copertina, ha già aperto l'audio: i suoni ci sono fin dall'arrivo
 document.addEventListener('visibilitychange', () => { if (!x) return; if (document.hidden) { x.suspend().catch(() => { }); if (muto) muto.pause(); } else accendi(); });
 setInterval(() => { try { battito(); } catch (e) { if (!SUONI.errore) { SUONI.errore = e; console.warn('suoni', e); } } }, 125);
-CITTA.anima.push(() => { if (!x || x.state !== 'running' || conf.spenti || SUONI.fermo || !QUADRI.regia || QUADRI.regia.modo() !== 'cammina') return; try { cammino(); } catch (e) { if (!SUONI.errore) { SUONI.errore = e; console.warn('suoni', e); } } });
+CITTA.anima.push(() => { if (!x || x.state !== 'running' || conf.spenti || SUONI.fermo || !SUONI.regia || SUONI.regia.modo() !== 'cammina') return; try { cammino(); } catch (e) { if (!SUONI.errore) { SUONI.errore = e; console.warn('suoni', e); } } });
 // la pioggia e il volo dei piccioni avevano già un suono: ora passano da qui, così si abbassano e si spengono con gli altri
 NATURA.suono = accendi; NATURA.frullo = () => { intorno('frullo', .6, { da: 3, a: 7 }); intorno('frullo', .45, { da: 4, a: 9, fra: .18 }); };
 
@@ -209,6 +210,6 @@ const CREDITI = [['Chiacchiericcio', 'stephan', 'pubblico dominio', 'https://sou
   const cr = el('details', 'nota'), ul = el('ul', 'elenco'); cr.append(el('summary', '', 'Da dove vengono i suoni'), el('p', '', 'Passi, zoccoli, campane, motorino, pioggia, vento e quasi tutto il resto nascono qui, al momento. Queste sono le registrazioni:')); CREDITI.forEach(([t, a, l, u]) => { const li = el('li'), c = el('a', '', `${t}: ${a}, ${l}`); c.href = u; c.target = '_blank'; c.rel = 'noopener'; li.append(c); ul.append(li); }); cr.append(ul);
   box.append(el('h3', '', 'Suoni della città'), az, vl, vo, pt, pz, cr); $('#mLista').before(box); box.after(el('h3', '', 'I brani'));
   const mostra = () => { const s = !(SUONI.spenti = conf.spenti); b.setAttribute('aria-pressed', s); b.setAttribute('aria-label', s ? 'Spegni i suoni della città' : 'Accendi i suoni della città'); acc.textContent = s ? 'Spegni i suoni' : 'Accendi i suoni'; scelte.forEach(c => c.setAttribute('aria-pressed', c.dataset.k === conf.passi)); };
-  SUONI.alterna = () => { conf.spenti = !conf.spenti; salva(); mostra(); if (conf.spenti) { if (muto) muto.pause(); setTimeout(() => { if (conf.spenti && x) x.suspend().catch(() => { }); }, 900); } else accendi(); QUADRI.regia && QUADRI.regia.suggerisci(conf.spenti ? 'Suoni della città spenti' : 'Suoni della città accesi'); }; b.onclick = acc.onclick = SUONI.alterna; mostra(); }
+  SUONI.alterna = () => { conf.spenti = !conf.spenti; salva(); mostra(); if (conf.spenti) { if (muto) muto.pause(); setTimeout(() => { if (conf.spenti && x) x.suspend().catch(() => { }); }, 900); } else accendi(); SUONI.regia && SUONI.regia.suggerisci(conf.spenti ? 'Suoni della città spenti' : 'Suoni della città accesi'); }; b.onclick = acc.onclick = SUONI.alterna; mostra(); }
 SUONI.prova = () => ({ io, tappeti, dorme, conf, chiuso, sotto, mot, uno, suolo, FATTI, REG, VARIE, disegna: suonoDi, ascolta: c => { x = c; } });
 }

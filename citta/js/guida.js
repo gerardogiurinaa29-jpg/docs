@@ -15,6 +15,9 @@ const SUONO = (() => {
   return S;
 })();
 
+// iPhone apre l'audio solo durante un tocco, e il primo arriva sulla copertina, prima che la città e i suoi suoni (suoni.js) siano caricati: si apre qui e si tiene pronto
+{ const apri = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || typeof SUONI !== 'undefined' && SUONI.pronti) return via(); if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) { } const x = window.AUDIO_CITTA = window.AUDIO_CITTA || new AC(); if (x.state === 'running') return via(); x.resume().then(via, () => { }); } catch (e) { via(); } }, via = () => ['touchend', 'click', 'keydown'].forEach(e => removeEventListener(e, apri, true)); ['touchend', 'click', 'keydown'].forEach(e => addEventListener(e, apri, { capture: true, passive: true })); }
+
 // il foglio della musica, lo stesso nella versione leggera e in 3D
 const MUSICA = { monta() {
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; }, lista = $('#mLista'), fonti = $('#mFonti'); lista.replaceChildren(); fonti.replaceChildren();
