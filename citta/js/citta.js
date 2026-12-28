@@ -43,7 +43,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     verde: st({ map: K.noiseTex('#ffffff', '#5a6a40', 9000), roughness: 1 }),
     stoffa: st({ side: THREE.DoubleSide, roughness: .75 })
   };
-  if (FO) { MATERIA.riveste(mat.tetto, 'coppi', [1.5, 1.5], { media: .15, macro: .5, rilievo: 1.2, colore: '#fff' }); MATERIA.riveste(mat.selciato, 'sampietrini', [2.6, 2.6], { media: .155, macro: .6, rilievo: 1.1, colore: CO ? [2.5, 2.85, 3.5] : [3, 3, 3.05] }); MATERIA.riveste(mat.lastre, 'lastre', [1.6, 1.6], { media: .39, macro: .8, rilievo: 1, colore: CO ? [1.02, 1.2, 1.58] : [1.3, 1.27, 1.22] }); MATERIA.riveste(mat.prato, 'erba', [3.4, 3.4], { media: .1, macro: 1.1, rilievo: 1, colore: [1.5, 1.5, 1.4] }); }
+  if (FO) { MATERIA.riveste(mat.tetto, 'coppi', [1.5, 1.5], { media: .15, macro: .5, rilievo: 1.2, colore: '#fff' }); MATERIA.riveste(mat.selciato, 'sampietrini', [2.6, 2.6], { media: .155, macro: .6, rilievo: 1.1, colore: CO ? [2.72, 2.85, 3.08] : [3, 3, 3.05] }); MATERIA.riveste(mat.lastre, 'lastre', [1.6, 1.6], { media: .39, macro: .8, rilievo: 1, colore: CO ? [1.13, 1.18, 1.30] : [1.3, 1.27, 1.22] }); MATERIA.riveste(mat.prato, 'erba', [3.4, 3.4], { media: .1, macro: 1.1, rilievo: 1, colore: [1.5, 1.5, 1.4] }); }
   VETRI.applica(mat.muro, 'muro'); VETRI.applica(mat.bottega, 'bottega');
   const B = {}; for (const k in mat) B[k] = new K.Batch(mat[k], { cast: !['luce', 'selciato', 'lastre', 'piazza', 'prato'].includes(k) });
   VETRI.scritte({ mat, B });

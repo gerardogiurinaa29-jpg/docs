@@ -1,7 +1,7 @@
 // Contemporanea: volumi chiari a tetto piano, vetrate a tutta altezza sfalsate, lame verticali, pensiline sottili e attici arretrati.
 // È l'abito con cui la città si apre. nuova = cambia anche piazza, Tempietto, fontane, lampioni e vasi (contemporaneo.js e citta.js).
 VESTI.contemporanea = ({ caso, sh, fogli, vetro, taglia, rett, estr }) => {
-  const BI = '#f4f4f2', GH = '#26282b', BR = '#9a6f4e', AL = '#c3c7ca', LU = '#fff1d8', VE = '#4a5b66';
+  const BI = '#f4f4f2', GH = '#26282b', BR = '#8b7564', AL = '#c3c7ca', LU = '#fff1d8', VE = '#4a5b66';
   // a ogni piano la vetrata scivola da una parte: X = inizio, w = larghezza, sui 256 punti della campata
   const PIANI = [[10, 160], [86, 160], [10, 236], [10, 160]];
   return { nuova: true, tinte: ['#f3f3f1', '#dededb', '#f6f6f4', '#c2c3c2', '#ececea', '#efeae4'], pietra: BI, cornici: BI, piatto: true, intonaco: { tinta: .22, macro: .3, rilievo: .1 }, pietraF: { tinta: .1, macro: .12, rilievo: .1 },
