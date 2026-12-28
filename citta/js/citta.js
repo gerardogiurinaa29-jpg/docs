@@ -100,7 +100,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     }
     const e = inset(p, .25), g = inset(p, .55); // cornicione
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, out = p[i].clone().add(p[j]).multiplyScalar(.5).sub(c); B.pietra.quad(at(p[i], H - .1), at(p[j], H - .1), at(g[j], H + .45), at(g[i], H + .45), null, PI, out); if (base) B.pietra.quad(at(p[i], y0 + base - .1), at(p[j], y0 + base - .1), at(e[j], y0 + base + .25), at(e[i], y0 + base + .25), null, PI, out); }
-    K.finestre.edificio(p, y0, base, H, opt.piatto, g, base && opt.apri);
+    K.finestre.edificio(p, y0, base, H, opt.piatto, g, base && opt.apri); (CITTA.palazzi = CITTA.palazzi || []).push({ p, y0, base, piani, H, piatto: !!opt.piatto }); // per i giardini sui tetti e il verde sulle facciate
     if (opt.piatto) { B.pietra.quad(at(g[0], H + .45), at(g[1], H + .45), at(g[2], H + .45), at(g[3], H + .45), null, VS ? PI : '#e2d3b6', up); if (forza && R() < .5) R(); /* il caso va avanti come negli altri stili: le case restano al loro posto */ CITTA.ostacoli.push(p.map(v => [v.x, v.z])); return H + .45; }
     let [a, b, d, f] = g.map(v => at(v, H + .45)); if (a.distanceTo(b) < b.distanceTo(d)) [a, b, d, f] = [b, d, f, a];
     const m0 = f.clone().add(a).multiplyScalar(.5), m1 = b.clone().add(d).multiplyScalar(.5), sh = f.distanceTo(a) / 2, ax2 = m1.clone().sub(m0), l = ax2.length(), k = Math.min(sh * .9, l * .46), h = sh * .62; ax2.normalize(); const r0 = m0.clone().addScaledVector(ax2, k).setY(H + .45 + h), r1 = m1.clone().addScaledVector(ax2, -k).setY(H + .45 + h), s = 4, sl = Math.hypot(sh, h) / s, w = '#fff', cw = col(w);
