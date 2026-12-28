@@ -7,7 +7,7 @@ const SUONO = (() => {
   S.suona = n => { i = (n + MUSICHE.length) % MUSICHE.length; acceso = true; mus.src = 'musica/' + MUSICHE[i][0] + '.mp3'; mus.play().then(() => { if (parla && !regolabile) mus.pause(); }).catch(() => { }); S.suCambio(); };
   S.alterna = () => { if (acceso) { acceso = false; mus.pause(); S.suCambio(); } else if (mus.src) { acceso = true; mus.play().catch(() => { }); S.suCambio(); } else S.suona(i); };
   S.volume = v => { vol = v; cala(); }; S.regolabile = regolabile; mus.addEventListener('ended', () => S.suona(i + 1));
-  S.di = id => { if (id === 'spazi' || id === 'gallerie') id = 'galleria'; voc.src = 'voce/' + id + '.mp3'; voc.muted = S.muta; parla = !S.muta; cala(); return voc.play().catch(() => { }); };
+  S.di = id => { if (id === 'gallerie') id = 'galleria'; voc.src = 'voce/' + id + '.mp3?v=2'; voc.muted = S.muta; parla = !S.muta; cala(); return voc.play().catch(() => { }); };
   S.guida = id => { voc.src = 'visita/audio/' + id + '.m4a'; voc.muted = false; parla = true; cala(); voc.play().catch(() => { }); };
   S.zitto = () => { voc.pause(); if (parla) { parla = false; cala(); } }; S.riprendi = () => { parla = !S.muta; cala(); voc.play().catch(() => { }); }; voc.addEventListener('ended', () => { parla = false; cala(); document.querySelectorAll('#oGuida, #giornoF .au').forEach(b => b.textContent = 'Ascolta l’audioguida'); });
   S.silenzia = m => { S.muta = m; voc.muted = m; parla = !m && !voc.paused; cala(); };

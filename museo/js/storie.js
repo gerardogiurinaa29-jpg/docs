@@ -22,99 +22,101 @@ const VOCI = {
  "ciao": {
   "t": "Benvenuto",
   "x": "Benvenuto. È un piacere averti qui. Io sono Senecio, la guida di I-Piero. Porto il nome di un quadro di Paul Klee, e il mio mestiere è ascoltare: gli artisti, i collezionisti, chi l’arte la guarda per la prima volta. Se vuoi, ti accompagno.",
-  "d": 15.5
+  "d": 17.4
  },
  "mondo": {
   "t": "Un mondo da abitare",
   "x": "Le piattaforme digitali si sfogliano. I-Piero si abita. Qui cammini per le strade, entri nelle botteghe, incontri le persone. Tante città, ognuna con il suo carattere, formeranno una città sola. Gli spazi sono cinquantamila, e non ne verranno creati altri.",
-  "d": 16.7
+  "d": 19.4
  },
  "ecosistema": {
   "t": "L’infosfera dell’arte",
   "x": "Ora guarda la città dall’alto. Non è una vetrina: è un ecosistema, un’infosfera digitale. Ogni luce è uno spazio. Artisti, collezionisti, visitatori, curatori, scuole, musei e mostre reali sono collegati fra loro, e quello che accade in un punto fa bene a tutti gli altri.",
-  "d": 18.1
+  "d": 20.3
  },
  "crisi": {
   "t": "Perché serve un sistema nuovo",
   "x": "Ti parlo con sincerità, e con le fonti. Nomisma, con Intesa Sanpaolo, nel 2025 ha contato 1.618 gallerie in Italia e scrive che il loro numero e il loro fatturato reale diminuiscono. Il rapporto Art Basel e UBS del 2026 dice che nel 2025 le vendite sono scese del 2% in Italia e del 10% in Germania, mentre alle gallerie le fiere sono costate il 9% in più. The Art Newspaper, a novembre 2026, ha raccontato gallerie che chiudono a Vienna.",
-  "d": 35.2
+  "d": 35.4
  },
  "esclusi": {
   "t": "Chi resta fuori",
   "x": "Il punto non è la bravura dei galleristi. È lo spazio che manca, il tempo che manca, il denaro che manca. A Berlino, una delle capitali dell’arte in Europa, l’associazione degli artisti bbk ha chiesto a chi ci lavora: solo il 5,3% ha una galleria che lo rappresenta. E gli altri? Per loro nasce I-Piero.",
-  "d": 20.0
+  "d": 22.5
  },
  "possibilita": {
   "t": "Una possibilità per tutti",
   "x": "I-Piero non pretende di dire chi entrerà nella storia dell’arte. Vuole dare a tutti gli artisti la possibilità di mostrare le proprie opere a quanti più visitatori possibile, e di aumentare così le probabilità di vendere. La vendita non te la promette nessuno. La possibilità, sì.",
-  "d": 17.7
+  "d": 18.5
  },
  "recensioni": {
   "t": "Il tuo giudizio conta",
   "x": "Qui la recensione del visitatore conta come il giudizio di critici e curatori, che in città ci saranno. Non serve un titolo per emozionarsi davanti a un’opera. Guardi, scrivi quello che senti, e la tua voce accompagna il percorso dell’artista.",
-  "d": 15.0
+  "d": 15.6
  },
  "incontro": {
   "t": "Senecio presenta",
   "x": "Mi piace far incontrare le persone. Imparo i tuoi gusti, ti presento gli artisti che cercavi e forse non conoscevi. Poi mi faccio da parte: artista e collezionista si stringono la mano, e fra loro non c’è nessuno.",
-  "d": 13.8
+  "d": 14.7
  },
  "aste": {
   "t": "La Casa d’Aste",
   "x": "Questa è la Casa d’Aste di I-Piero. Puoi partecipare in sala, oppure collegarti da qualunque parte del mondo. E quando l’asta è finita, il Market resta aperto: giorno e notte.",
-  "d": 11.4
+  "d": 11.7
  },
  "piero": {
   "t": "Guadagnare Piero",
   "x": "In città il tempo ha un valore, e la moneta si chiama Piero. La guadagni frequentando la città, scrivendo recensioni, andando alle inaugurazioni, giocando, invitando gli amici. E quando trovi l’opera che ami, puoi pagarne fino a metà con i tuoi Piero. Non si cambiano in denaro: servono a vivere l’arte.",
-  "d": 18.9
+  "d": 20.6
  },
  "semplice": {
   "t": "Comprare arte, con semplicità",
   "x": "Oggi prenoti un viaggio con pochi tocchi. Vogliamo che acquistare un’opera sia altrettanto semplice, e più vantaggioso. Il prezzo non sarà un mistero: la quotazione terrà conto delle mostre, degli anni di attività, dei cataloghi, e anche delle ore di lavoro che l’artista ha dedicato a quell’opera.",
-  "d": 18.4
+  "d": 18.7
  },
  "certificati": {
   "t": "Autentico, per sempre",
   "x": "Ogni opera porta con sé la sua storia. Il certificato di autenticità con la firma dell’artista, la registrazione su blockchain, e per fotografie e sculture stampabili il numero di copie deciso dall’artista. Prima di acquistare, provi l’opera sulla parete di casa, a misura reale.",
-  "d": 17.9
+  "d": 18.8
  },
  "galleria": {
   "t": "La tua galleria, aperta sempre",
   "x": "Il tuo spazio è una galleria aperta ventiquattro ore su ventiquattro. Mandi l’invito all’inaugurazione dal telefono e arriva in tutto il mondo. Quando un visitatore entra, l’app ti avvisa, e puoi parlargli. E se hai una mostra reale, con un codice QR continua qui, anche dopo la chiusura.",
-  "d": 17.9
+  "d": 20.1
  },
  "spazi": {
   "t": "Gli spazi, oggi",
   "x": "Gli spazi si possono acquistare già oggi. Venti metri quadrati digitali costano mille euro più IVA, e puoi anche fermarli con metà della somma. È un diritto d’uso nella città digitale: si può lasciare in eredità, affittare a un artista, rivendere. Non è un investimento con un rendimento garantito: è una casa per la tua arte.",
-  "d": 20.8
+  "d": 21.7
  },
  "saluto": {
   "t": "La città è tua",
   "x": "Adesso cammina, vola, scegli la musica che ti fa stare bene. Quando hai bisogno di me, chiamami: ti accompagno dove vuoi. Buona passeggiata.",
-  "d": 9.0
+  "d": 10.4
  },
  "gallerie": {
   "t": "Spazi in cui entrare",
   "x": "Entra pure, la porta è aperta. Qui trovi spazi di ogni misura: venti, trenta, sessanta e novanta metri quadrati, e due palazzi da cinquecento. Contemporanei, liberty, classici con la boiserie, anche su due piani. Cammina, guarda, e immagina le tue opere alle pareti.",
-  "d": 17.2
+  "d": 21.0
  },
  "gioco": {
   "t": "Tesori e giochi",
   "x": "In città ci sono tesori nascosti. Segui gli indizi, apri i forzieri, gioca con le opere: ogni scoperta vale qualche Piero. E mentre giochi, impari a guardare.",
-  "d": 10.4
+  "d": 11.9
  },
  "agenzia": {
   "t": "I-Piero Art Estate",
   "x": "Benvenuto all’agenzia I-Piero Art Estate. Un consulente ti aiuta a scegliere il tuo spazio, dalla prima galleria al palazzo. Indica il giorno e l’ora che preferisci, e prepara la tua richiesta di appuntamento.",
-  "d": 13.3
+  "d": 14.6
  },
  "edicola": {
   "t": "L’edicola",
   "x": "Questa è l’edicola. Qui arriveranno le riviste d’arte, di design e di cultura. Intanto puoi già sfogliare i cataloghi delle nostre fiere.",
-  "d": 8.8
+  "d": 9.4
  }
 };
+// la registrazione degli spazi segue i prezzi della città nuova: qui parla quella della galleria
+VOCI.spazi = VOCI.galleria;
 const GIRO = [
   { v: 'ciao', film: ['gusti', 'artisti', 'portici', 'coppie'] },
   { v: 'mondo', film: ['piazza', 'via', 'portici', 'sala'] },
