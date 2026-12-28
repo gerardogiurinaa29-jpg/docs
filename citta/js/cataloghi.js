@@ -3,16 +3,16 @@
 const CATA = {
   // i negozi, con la pagina del libro
   libri: {
-    miami: { n: 'Catalogo Miami 2026', isbn: '9788898325016', negozi: [
+    miami: { n: 'Catalogo Miami 2026', isbn: '9788898325016', dm: 'https://www.daphnemuseum.net/miami2026.html', negozi: [
       ['Amazon', 'https://www.amazon.it/dp/8898325010'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016'],
       ['Mondadori', 'https://www.mondadoristore.it/miami-2026-catalogo-internazionale-d-arte-ediz-italiana-e-inglese-libro-re-d-italia-art/p/9788898325016'],
       ['IBS', 'https://www.ibs.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016']] },
-    bruxelles: { n: 'Catalogo Bruxelles 2025', isbn: '9788898325948', negozi: [ // la pagina di Mondadori non è ancora stata trovata
+    bruxelles: { n: 'Catalogo Bruxelles 2025', isbn: '9788898325948', dm: 'https://www.daphnemuseum.net/bruxelles2025.html', negozi: [ // la pagina di Mondadori non è ancora stata trovata
       ['Amazon', 'https://www.amazon.it/dp/8898325940'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948'],
       ['IBS', 'https://www.ibs.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948']] },
-    dubai: { n: 'Catalogo Dubai 2025', isbn: '9788898325900', negozi: [
+    dubai: { n: 'Catalogo Dubai 2025', isbn: '9788898325900', dm: 'https://www.daphnemuseum.net/dubai2025.html', negozi: [
       ['Amazon', 'https://www.amazon.it/dp/8898325908'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/dubai-2025-private-italian-art-libro-vari/e/9788898325900'],
       ['Mondadori', 'https://www.mondadoristore.it/dubai-2025-private-italian-art-collections-collezioni-private-d-arte-italiana-catalogo-della-mostra-dubai-17-20-aprile-2025-ediz-illustrata-libro/p/9788898325900'],
@@ -31,8 +31,10 @@ const CATA = {
   CATA.di = a => PAG[a.id] || []; // i cataloghi in cui c'è l'artista: [[catalogo, pagina], …]
 
   // ---------- la riga con i negozi ----------
-  document.head.append(el('style', '', `.negozi{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;font-size:14px;line-height:1.3}.negozi p{margin:0;flex-basis:100%;text-align:center;color:#e2d3bb}.negozi a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff1c;color:#f7ecd8;text-decoration:none;font-weight:600}.negozi a:hover,.negozi a:focus-visible{background:var(--oro);color:#241a0d}#libro .negozi{margin-top:10px}.conneg{display:flex;flex-direction:column;gap:8px;min-width:0}.conneg .negozi{justify-content:flex-start}.conneg .negozi p{text-align:left}@media(max-width:620px){#libro .negozi a{padding:0 11px}}@media(max-height:500px){#libro .negozi{margin-top:6px;flex-wrap:nowrap}#libro .negozi p{flex-basis:auto;text-align:left}}`));
-  CATA.negozi = id => { const l = CATA.libri[id], d = el('div', 'negozi'); d.append(el('p', '', 'In distribuzione nelle librerie Feltrinelli e Mondadori. Compralo online:')); l.negozi.forEach(([n, u]) => { const a = el('a', '', n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Compra ${l.n} su ${n}`); d.append(a); }); return d; };
+  document.head.append(el('style', '', `.negozi{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;font-size:14px;line-height:1.3}.negozi p{margin:0;flex-basis:100%;text-align:center;color:#e2d3bb}.negozi a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff1c;color:#f7ecd8;text-decoration:none;font-weight:600}.negozi a:hover,.negozi a:focus-visible{background:var(--oro);color:#241a0d}.negozi .dm{background:none;box-shadow:inset 0 0 0 1px var(--oro);color:var(--oro)}.suoi .negozi{justify-content:flex-start;margin-top:12px}#libro .negozi{margin-top:10px}.conneg{display:flex;flex-direction:column;gap:8px;min-width:0}.conneg .negozi{justify-content:flex-start}.conneg .negozi p{text-align:left}@media(max-width:620px){#libro .negozi a{padding:0 11px}}@media(max-height:500px){#libro .negozi{margin-top:6px;flex-wrap:nowrap}#libro .negozi p{flex-basis:auto;text-align:left}}`));
+  // il museo digitale dell'editore: non ha pagine per artista, quindi si va alla pagina del catalogo in cui l'artista è pubblicato
+  const daphne = (id, t) => { const a = el('a', 'dm', t); a.href = CATA.libri[id].dm; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${CATA.libri[id].n} sul Daphne Museum`); return a; };
+  CATA.negozi = id => { const l = CATA.libri[id], d = el('div', 'negozi'); d.append(el('p', '', 'In distribuzione nelle librerie Feltrinelli e Mondadori. Compralo online:')); l.negozi.forEach(([n, u]) => { const a = el('a', '', n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Compra ${l.n} su ${n}`); d.append(a); }); d.append(daphne(id, 'Daphne Museum')); return d; };
   CATA.sotto = (libro, id) => { const v = libro.querySelector('.negozi'); if (v) v.remove(); libro.append(CATA.negozi(id)); };
   CATA.scheda = (carta, id) => { const d = el('div', 'conneg'); d.append(carta, CATA.negozi(id)); return d; };
 
@@ -40,7 +42,7 @@ const CATA = {
   // in città si apre il lettore; nella versione leggera, che non ce l'ha, la pagina del catalogo
   CATA.sfoglia = (id, p = 1) => { if (typeof VITA !== 'undefined' && VITA.sfoglia) VITA.sfoglia(CATALOGHI.find(c => c[1] === id), p); else open(`../cataloghi/${id}/#p${p}`, '_blank', 'noopener'); };
   // nella scheda dell'artista, un tasto per ogni catalogo che lo pubblica
-  CATA.suScheda = a => { const v = document.querySelector('#artista .leggi'); let d = v.querySelector('.suoi'); if (!d) { d = el('div', 'suoi'); v.append(d); } d.replaceChildren(); const L = CATA.di(a); d.hidden = !L.length; d.append(el('h3', '', 'Nei cataloghi')); const s = el('div', 'scelte'); L.forEach(([c, p]) => { const b = el('button', '', `Sfoglia il ${CATA.libri[c].n}, pagina ${p}`); b.onclick = () => CATA.sfoglia(c, p); s.append(b); }); d.append(s); };
+  CATA.suScheda = a => { const v = document.querySelector('#artista .leggi'); let d = v.querySelector('.suoi'); if (!d) { d = el('div', 'suoi'); v.append(d); } d.replaceChildren(); const L = CATA.di(a); d.hidden = !L.length; d.append(el('h3', '', 'Nei cataloghi')); const s = el('div', 'scelte'); L.forEach(([c, p]) => { const b = el('button', '', `Sfoglia il ${CATA.libri[c].n}, pagina ${p}`); b.onclick = () => CATA.sfoglia(c, p); s.append(b); }); d.append(s, el('h3', '', 'Sul Daphne Museum')); const m = el('div', 'negozi'); L.forEach(([c]) => m.append(daphne(c, CATA.libri[c].n.replace('Catalogo ', '')))); d.append(m); };
 
   // ---------- l'espositore nelle gallerie ----------
   // un foglio solo con le tre copertine, nell'ordine di CATA.libri
