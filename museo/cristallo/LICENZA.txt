@@ -1,0 +1,12 @@
+Isola di Cristallo: provenienza dei materiali
+
+inchiostri.mp4, fumo.mp4
+  Video Mixkit n. 99927 e n. 99925 (https://mixkit.co), Mixkit Stock Video Free License.
+  Ridotti a 1024x576 e ricompressi per la cupola delle proiezioni.
+
+sculture.webp, occhiali.webp
+  Ritagli dalle fotografie delle opere del Catalogo Miami 2026.
+  Diritti delle opere e delle immagini: dei rispettivi artisti.
+
+Scansioni 3D delle sculture classiche: vedi ../sculture/LICENZA.txt
+Aurora boreale, pittura liquida e installazioni: generate dal codice della città, a scopo dimostrativo.
