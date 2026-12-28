@@ -49,6 +49,7 @@ const cane = (scene, k) => { const c = BESTIE.cane('rossi'), [al, f] = MANTI[k],
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); corpo.geometry = g; corpo.material = BESTIE.macchie(BESTIE.PELO(), null, '#fff', 1); c.g.scale.setScalar(al); c.g.userData.vivo = 1; c.g.visible = false; scene.add(c.g); return { ...c, al, x: 0, z: 0, a: 0, v: 0, q: 0, fermo: 0 }; };
 
 // ---------- le mani: dove, con le dita verso D e il palmo verso N ----------
+COMPAGNIE.stringi = (...a) => stringi(...a);
 const segno = (T, j) => { const s = T.sgM = T.sgM || []; if (s[j]) return s[j]; const p = T.pr[j], x = p[4] * p[8] - p[5] * p[7], y = p[5] * p[6] - p[3] * p[8], z = p[3] * p[7] - p[4] * p[6]; return s[j] = x * p[0] + y * p[1] + z * p[2] < 0 ? -1 : 1; };
 const stringi = (p, j, x, y, z, dx, dy, dz, nx, ny, nz, dita, k = 1, fuori) => { const T = p.T; if (!T.pr) return; const M = p.mani = p.mani || [null, null], m = M[j] = M[j] || {}, s = segno(T, j); m.x = x; m.y = y; m.z = z; m.nx = nx; m.ny = ny; m.nz = nz; dx *= s; dy *= s; dz *= s; m.ax = ny * dz - nz * dy; m.ay = nz * dx - nx * dz; m.az = nx * dy - ny * dx; m.dita = dita; m.k = k; m.fuori = fuori; };
 // due che si tengono per mano: a dà la mano j (0 sinistra, 1 destra) a b
