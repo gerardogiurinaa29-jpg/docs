@@ -236,8 +236,9 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   GAL.zone = GAL.zone.filter(z => z.tempio); const extra = MONDO.sorelle({ kit, TR, W, B, mat, st, edificio, scene, surf, lathe, dir, ang, up, sign, uvArt, R, pick, col, U });
   // 8 Il museo Re d’ItalIA: vetro, lame bianche, facciata luminosa e lettere in rilievo (contemporaneo.js)
   CONTEMPO.museo({ k: D[8], TR, lathe, up, B, V }); CONTEMPO.schermo(scene, CONTEMPO.led.M, CONTEMPO.led.w, CONTEMPO.led.h);
-  // il nome dei palazzi della piazza: due lastre di vetro sospese negli archi alle estremità del portico
-  LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am), kp = kit(M); for (const e of [-1, 1]) VETRI.lastra(kp, VETRI.righe(PALAZZI[i].split(' · ')[0]), e * w * .375, 3.95, rF, w * .178); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
+  // il nome dei palazzi della piazza: gli studi hanno solo una targa accanto all'ingresso, i luoghi aperti a tutti una scritta sottile sul vetro
+  const nome = (k, i, w, rF) => { const id = VETRI.studio(i); if (id) return ABITO.forme && ABITO.forme.nuova ? VETRI.targa(k, id, -(w / 2 - .3), 1.55, rF + .7) : VETRI.targa(k, id, -(w / 2 - .8), 1.55, rF + 1.4, Math.PI / 2); VETRI.scrivi(k, VETRI.righe(PALAZZI[i].split(' · ')[0]), -w * .16, 2.75, rF + 4.3, 2.1, VETRI.CHIARO); };
+  LOGGE.forEach(([am, w, rF], i) => { const M = new M4().makeRotationY(am), kp = kit(M); nome(kp, i, w, rF); STILI.piattaforma(M, -w / 2 + .5, w / 2 - .5, rF + .35, rF + 3.9, 7.45).luogo = 'Loggia: ' + PALAZZI[i].split(' · ')[0]; const p = dir(am).multiplyScalar(rF + 1.6); MONDO.affacci.push({ x: p.x, y: 7.45, z: p.z, yaw: am, n: 'Loggia' }); });
   GAL.crea({ kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, uvArt, R, pick, col, U, extra }); VETRERIA.crea({ scene, B, extra }); acqua.push(...extra.acqua);
   { const cc = { kit, TR, W, B, mat, st, scene, surf, lathe, dir, ang, up, col, U, R }; await progress(77, 'Getto i ponti fra le isole'); PONTI.crea(cc); TORRE.prepara(); TORRE.crea(cc); INSTALLA.crea(); INSTALLA.avvia(); MATERIA.citta(mat); LUCE_CITTA.crea(mat); }
   MONDO.vie({ kit, TR, W, B, mat, st, scene, dir, ang, up, col, U, R });

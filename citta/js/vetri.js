@@ -86,6 +86,20 @@ VETRI.scritte = ({ mat, B }) => {
   VETRI.stele = (k, x, z, a, nome, w = 1.7) => { const h = .92, y = 1.32, X = Math.cos(a), Z = -Math.sin(a); for (const e of [-1, 1]) k.box('lucido', x + e * (w / 2 + .02) * X, .9, z + e * (w / 2 + .02) * Z, .03, 1.8, .03, '#26282b', a); k.box('lucido', x, .03, z, w + .1, .05, .3, '#26282b', a);
     for (const e of [-1, 1]) { const o = d => [x + e * d * Math.sin(a), y, z + e * d * Math.cos(a)], ry = a + (e < 0 ? Math.PI : 0); k.pan('scritta', ...o(.006), w, h, satin, ry, '#f4f5f2'); VETRI.scrivi(k, VETRI.righe(nome), ...o(.02), w * .88, VETRI.SCURO, ry); } k.ostacolo(x, z, .9); };
 };
+// ---------- le targhe degli studi ----------
+// avvocati, notai, fiscalisti: come nel mondo vero, una piccola targa di ottone satinato accanto all'ingresso, all'altezza degli occhi, con il campanello sotto
+VETRI.STUDI = { advisor: 'Art advisory', stime: 'Perizie e stime', tutela: 'Assicurazioni e trasporti', notai: 'Studio notarile', legale: 'Studio legale', fisco: 'Studio tributario', critici: 'Critica e curatela' };
+VETRI.studio = i => ({ 6: 'advisor', 9: 'stime', 10: 'tutela', 12: 'notai', 13: 'legale', 14: 'fisco', 15: 'critici' })[i]; // quale palazzo della piazza (PALAZZI in dati.js)
+VETRI.targa = (k, id, x, y, z, ry = Math.PI) => { const { mat, B, st } = GAL.c, ID = Object.keys(VETRI.STUDI), W = 768, H = 480, n = ID.length;
+  if (!B.ottone) { const q = K.leggero ? .5 : 1, [c, x] = K.canvas(W * 2 * q, H * 4 * q), r = K.rng(41), F = 'Figtree, "Helvetica Neue", Arial, sans-serif'; x.scale(q, q); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#dccaa6'; x.fillRect(0, 0, W * 2, H * 4); for (let i = 0; i < 2600; i++) { x.fillStyle = r() < .5 ? 'rgba(255,240,205,.07)' : 'rgba(80,55,20,.06)'; x.fillRect(r() * W * 2 - 200, r() * H * 4, 200 + r() * 500, 1); } // satinatura
+    const inciso = (t, X, Y, corpo, peso, sp, largo) => { x.letterSpacing = sp + 'px'; do { x.font = `${peso} ${corpo}px ${F}`; corpo -= 2; } while (corpo > 20 && x.measureText(t).width > largo); x.fillStyle = 'rgba(255,246,220,.75)'; x.fillText(t, X, Y + 2); x.fillStyle = '#2b2013'; x.fillText(t, X, Y); };
+    ID.forEach((id, i) => { const X = i % 2 * W, Y = (i / 2 | 0) * H; x.strokeStyle = 'rgba(43,32,19,.55)'; x.lineWidth = 2; x.strokeRect(X + 30, Y + 30, W - 60, H - 60); inciso(VETRI.STUDI[id], X + W / 2, Y + 196, 104, 500, 3, W - 120); x.fillStyle = 'rgba(43,32,19,.7)'; x.fillRect(X + W / 2 - 40, Y + 268, 80, 2); inciso(PROFESSIONI[id].sotto, X + W / 2, Y + 334, 46, 400, 1, W - 120);
+      for (const [a, b] of [[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]]) { x.beginPath(); x.arc(X + a, Y + b, 7, 0, 7); x.fillStyle = '#6d5630'; x.fill(); } });
+    mat.ottone = st({ map: K.tex(c, true, false), roughness: .42, metalness: .2 }); B.ottone = new K.Batch(mat.ottone, { cast: false }); }
+  const i = ID.indexOf(id), u = i % 2 / 2, v = 1 - (i / 2 | 0) / 4, w = .5, h = w * H / W, s = Math.sin(ry), c = Math.cos(ry), o = (d, y) => [x + s * d, y, z + c * d];
+  k.box('lucido', ...o(.011, y), w, h, .022, '#a48a5c', ry); k.pan('ottone', ...o(.03, y), w, h, [u + .001, v - .249, u + .499, v - .001], ry, '#ffffff');
+  k.box('lucido', ...o(.01, y - h / 2 - .16), .1, .15, .02, '#a48a5c', ry); k.sph('lucido', ...o(.022, y - h / 2 - .16), .02, '#f3efe6'); };
 VETRI.SCURO = '#15120f'; VETRI.CHIARO = '#ffffff';
 
 // ---------- le gallerie sui viali ----------
