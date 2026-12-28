@@ -46,19 +46,19 @@ const LEGGERA = (() => {
     // il 3D, solo a richiesta
     const tre = () => {
       attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.livello = +leggi(KO) > 1 ? 1 : 0; L.ricca = /[?&]ricca\b/.test(location.search); /* pesa il triplo e su iPhone faceva chiudere la pagina: solo per prova */ SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Entra in città'; $('#eCerca').hidden = $('#eSpazi').hidden = false;
-      B.classList.remove('leggera'); ['pArt', 'pSpa', 'pNeg', 'pMus', 'p3D', 'pNota'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); $('#eEntra').hidden = false; $('#eEntra').after($('#eCerca'), $('#eSpazi'), $('#eVisita')); porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
+      B.classList.remove('leggera'); ['pArt', 'pSpa', 'pLib', 'pNeg', 'pMus', 'p3D', 'pNota'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); $('#eEntra').hidden = false; $('#eEntra').after($('#eCerca'), $('#eSpazi'), $('#eVisita')); porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
     };
     const b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };
     // un tocco solo: si carica e ci si ritrova già a passeggio
     const inCitta = () => { try { sessionStorage.setItem('ipiero-torna', '1'); } catch (e) { } tre(); }; if (qui) b('p3D', 'sec', 'Entra in città', inCitta); RUOLO.suEntra = r => { inCitta(); try { sessionStorage.setItem('ipiero-torna', r); } catch (e) { } };
     $('#eVisita').textContent = 'Guarda il video con Senecio'; $('#eVisita').onclick = visita; $('#eEntra').hidden = $('#eCerca').hidden = $('#eSpazi').hidden = true;
-    b('pArt', 'pr', qui ? 'Le opere di ' + qui.n : 'Cerca un artista', qui ? () => artista(qui) : () => CERCA.apri()); if (!qui) $('#pArt').className = 'lieve'; b('pSpa', 'lieve', 'Trova uno spazio', () => SPAZI_P.apri()); porte.append($('#eVisita')); $('#eVisita').className = 'lieve'; MUSICA.monta(); RUOLO.monta({ artista, apri, chiudi });
+    b('pArt', 'pr', qui ? 'Le opere di ' + qui.n : 'Cerca un artista', qui ? () => artista(qui) : () => CERCA.apri()); if (!qui) $('#pArt').className = 'lieve'; b('pSpa', 'lieve', 'Trova uno spazio', () => SPAZI_P.apri()); b('pLib', 'lieve', 'Bookshop', () => CATA.bookshop(apri)); porte.append($('#eVisita')); $('#eVisita').className = 'lieve'; MUSICA.monta(); RUOLO.monta({ artista, apri, chiudi });
     const nota = el('p', '', caduta ? 'La città si è chiusa da sola: il telefono aveva finito la memoria. Tocca «Entra in città»: si riapre più leggera e riparti da dove eri.' : 'Dal computer la città si vede ancora più definita.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); if (caduta) porte.prepend(nota); else porte.append(nota); porte.hidden = false;
     IDEE.monta({ apri, chiudi, artista, tre, caduta }); RITRATTO.monta({ apri, chiudi, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta }); INAUGURA.monta({ apri, chiudi, tre, caduta });
     if (BABELE.arrivo()) return;
     if (caduta) return; // dopo una chiusura si riparte sempre dalla copertina
     try { if (sessionStorage.getItem('ipiero-torna')) return tre(); } catch (e) { } // chi ha appena cambiato architettura torna in città da solo
-    if (qui) artista(qui); else if (hash === 'artisti') CERCA.apri(); else if (hash === 'negozio') NEGOZIO.apri(); else if (hash === 'aa29') aa29(); else if (hash === 'spazi') SPAZI_P.apri();
+    if (qui) artista(qui); else if (hash === 'artisti') CERCA.apri(); else if (hash === 'negozio') NEGOZIO.apri(); else if (hash === 'aa29') aa29(); else if (hash === 'spazi') SPAZI_P.apri(); else if (hash === 'bookshop') CATA.bookshop(apri);
   };
   return L;
 })();
