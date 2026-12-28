@@ -1,5 +1,13 @@
-Film d'ingresso (entrata-v.mp4, entrata-o.mp4): crediti dei materiali.
+Film d'ingresso: crediti dei materiali.
 
+L'oro (entrata-v.mp4)
+Persona: ripresa vera "Woman walking on beach towards boulders", Mixkit n. 1012, Mixkit Stock Video Free License. Ritagliata dallo sfondo; il cappotto è aggiunto al computer.
+Architettura dentro la cornice: ricostruita in 3D dalla Pala di Brera di Piero della Francesca (pubblico dominio), fotografia "Piero della Francesca 046.jpg", Wikimedia Commons.
+Cornice e piazza: dall'immagine di copertina di I-Piero.
+Carattere di «Re d'Italia Art»: Jost, SIL Open Font License.
+Suono: sintetizzato per questo film.
+
+La piazza (entrata-o.mp4)
 Figura: Microsoft Rocketbox, licenza MIT.
 Discobolo: scansione 3D di Geoffrey Marchal, CC BY 4.0 (vedi museo/sculture/LICENZA.txt).
 David: fotografia "'David' by Michelangelo Fir JBU005 denoised.jpg" di Jörg Bittner Unna, Wikimedia Commons, con la licenza Creative Commons indicata nella pagina del file. Statua ritagliata dallo sfondo.

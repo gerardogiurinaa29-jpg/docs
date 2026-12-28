@@ -1,5 +1,5 @@
-// L'ingresso del visitatore: una figura cammina nella piazza, attraversa la cornice d'oro e finisce nel tunnel del tempo,
-// da Lascaux a Koons in dieci secondi. Intanto, dietro, la città si prepara. Si può sempre saltare.
+// L'ingresso del visitatore: l'oro fuso scrive I-PIERO e «Re d'Italia Art», la O diventa un uovo di luce e si apre sulla grande cornice,
+// dove una persona vera entra nell'architettura della Pala di Brera. Venti secondi. Intanto, dietro, la città si prepara. Si può sempre saltare.
 const ENTRATA = { attiva: false, accesa: true };
 try { ENTRATA.accesa = !localStorage.getItem('ipiero-3d'); } catch (e) { } // dopo una chiusura improvvisa si torna subito dov'eravamo, senza film
 {
@@ -7,7 +7,7 @@ try { ENTRATA.accesa = !localStorage.getItem('ipiero-3d'); } catch (e) { } // do
   const F = el('div'), v = el('video'), T = el('div', 'ben'), b = el('b', '', 'Sei dentro I-Piero'), s = el('span'), at = el('i'), S = el('button', 'salta', 'Salta');
   F.id = 'entrata'; F.hidden = true; S.type = 'button'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.setAttribute('aria-hidden', 'true'); T.setAttribute('role', 'status'); T.append(b, s, at); F.append(v, T, S); B.append(F);
   const verso = () => innerWidth > innerHeight ? 'o' : 'v', ko = () => { try { return !!localStorage.getItem('ipiero-3d-ko'); } catch (e) { return false; } };
-  ENTRATA.prepara = () => { if (!ENTRATA.accesa || ENTRATA.attiva) return; const f = verso(); if (v.dataset.f === f) return; v.dataset.f = f; v.poster = `../citta/img/entrata-${f}.jpg`; v.preload = 'auto'; v.src = `../citta/video/entrata-${f}.mp4`; v.load(); };
+  ENTRATA.prepara = () => { if (!ENTRATA.accesa || ENTRATA.attiva) return; const f = verso(); if (v.dataset.f === f) return; v.dataset.f = f; v.poster = `../citta/img/film-${f}.jpg`; v.preload = 'auto'; v.src = `../citta/video/entrata-${f}.mp4${V_FILE}`; v.load(); };
   const libera = () => { v.pause(); v.removeAttribute('src'); v.dataset.f = ''; v.load(); };
 
   // parti(entra): entra() porta davvero in città
