@@ -12,7 +12,7 @@ const RUOLO = { K: 'ipiero-chiave', mio: null, suEntra: null, A: {} };
 
   // ---------- all'ingresso ----------
   const porta = (r, t, s, f) => { const b = el('button', 'ruolo ' + (r === 'visitatore' ? 'pr' : 'sec')); b.type = 'button'; b.dataset.r = r; b.append(el('b', '', t), el('span', '', s)); b.onclick = f; return b; };
-  const porte = [porta('visitatore', 'Visitatore', 'Entra e scopri artisti e opere', () => RUOLO.suEntra('visitatore')), porta('proprietario', 'Proprietario', 'Entra nel tuo spazio con la chiave', () => RUOLO.mio ? dentro() : chiedi())];
+  const porte = [porta('visitatore', 'Visitatore', 'Entra e scopri artisti e opere', () => ENTRATA.parti(() => RUOLO.suEntra('visitatore'))), porta('proprietario', 'Proprietario', 'Entra nel tuo spazio con la chiave', () => RUOLO.mio ? dentro() : chiedi())];
   const dentro = () => { NEGOZIO.scegli(RUOLO.mio); const s = RUOLO.mio; if (SCENA.accesa) { NEGOZIO.muto = true; // la musica della città aspetta la fine della scena
     SCENA.apri(`${VIALI[s.via].nome} ${s.c}`, () => !!(NEGOZIO.dentro && NEGOZIO.dentro() && !$r('#velo.su')), () => { NEGOZIO.muto = false; if (typeof SUONO !== 'undefined') setTimeout(() => SUONO.suona(1), 2500); }); } setTimeout(() => RUOLO.suEntra('proprietario'), 60); };
 
