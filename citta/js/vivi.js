@@ -74,7 +74,7 @@ const anima = (p, v, t, dt, o, io) => {
   const re = sin(t * (1.45 + .3 * c.brio) + c.w * 2 + c.curioso * 9), fase = p.fase, kk = dolce(k), incl = lim(-v.vg * v.vel * .055, -.12, .12), avan = lim(v.ac * .022, -.09, .09);
   WQ.set(Q1.subarray(0, 4)); WP[0] = P1[0]; WP[1] = P1[1] - v.giu; WP[2] = P1[2]; const pg = (p.piega || 0) / 3; if (p.recl) gira(0, eul(X, p.recl, 0, 0));
   gira(0, eul(X, avan * .4, 0, incl * .7 + c.fianchi * kk * sin(fase + (C.h.s === 'f' ? PI : 0))));
-  osso(C, 1); gira(1, eul(X, c.curva * .35 + pg + avan * .4 + re * .004, v.ty * .06, incl * .2 - c.fianchi * .5 * kk * sin(fase + (C.h.s === 'f' ? PI : 0)))); osso(C, 2); gira(2, eul(X, c.curva * .4 + pg + re * .006, v.ty * .10, 0)); osso(C, 3); gira(3, eul(X, c.curva * .4 + pg - re * .012, v.ty * .10, 0));
+  osso(C, 1); gira(1, eul(X, c.curva * .35 + pg + avan * .4 + re * .006, v.ty * .06, incl * .2 - c.fianchi * .5 * kk * sin(fase + (C.h.s === 'f' ? PI : 0)))); osso(C, 2); gira(2, eul(X, c.curva * .4 + pg + re * .010, v.ty * .10, 0)); osso(C, 3); gira(3, eul(X, c.curva * .4 + pg - re * .019, v.ty * .10, 0));
   osso(C, 4); NQ.set(WQ.subarray(16, 20)); osso(C, 5);
   // ---- lo sguardo: prima gli occhi, poi la testa, un poco il busto
   const hx = p.x + (WP[15] * cg + WP[17] * sg) * S, hz = p.z + (-WP[15] * sg + WP[17] * cg) * S, hy = .06 + (p.y || 0) + (WP[16] + .07) * S;
@@ -84,12 +84,15 @@ const anima = (p, v, t, dt, o, io) => {
   if (v.nm === undefined) { v.nm = ny; v.pm = np; } v.nm += (ny - v.nm) * (1 - exp(-dt * 2)); v.pm += (np - v.pm) * (1 - exp(-dt * 2));
   const wy = fuori ? 0 : lim(my, -1.25, 1.25) * .86 - v.nm, wp = fuori ? 0 : lim(mp, -.6, .55) * .8 - v.pm * .8; // molla smorzata
   const kt = cammina ? 26 : 34; v.wy = (v.wy || 0) + ((wy - v.ty) * kt - (v.wy || 0) * 9.5) * dt; v.wp = (v.wp || 0) + ((wp - v.tp) * kt - (v.wp || 0) * 9.5) * dt; v.ty += v.wy * dt; v.tp += v.wp * dt; if (v.nato) { v.ty = wy; v.tp = wp; v.wy = v.wp = 0; }
-  gira(4, eul(X, v.tp * .3, v.ty * .28, 0)); osso(C, 5); gira(5, eul(X, v.tp * .7 - c.curva * .9 - pg * 2.4, v.ty * .5, c.testa + (parla ? sin(t * 1.7 + c.w) * .02 : 0) + v.ty * -.05));
+  // la testa non è mai ferma: deriva appena, accompagna le parole, annuisce quando ascolta
+  const vi = v.viso, voce = parla ? vi[4] + vi[5] + vi[6] : 0; v.enf = (v.enf || 0) + (voce - (v.enf || 0)) * (1 - exp(-dt * 6)); if (dial && !parla && !ride && t > (v.annuisce || 0)) { if (v.annuisce) v.cenno = t; v.annuisce = t + caso(2.2, 6.5); } const uc = t - (v.cenno || -9), an = uc < 1.4 ? .075 * sin(uc * 13) * exp(-uc * 2.8) : 0, qui = c.curioso * 40 + c.w * 7;
+  const mp1 = an + v.enf * .07 + .007 * sin(t * .83 + qui) + .005 * sin(t * 1.91 + qui * 2), my1 = .010 * sin(t * .57 + qui * 3) + .006 * sin(t * 1.43 + qui) + v.enf * .05 * sin(t * 1.1 + qui), mr1 = .008 * sin(t * .47 + qui * 2) + v.enf * .03 * sin(t * .9 + qui * 3);
+  gira(4, eul(X, v.tp * .3 + mp1 * .3, v.ty * .28 + my1 * .3, 0)); osso(C, 5); gira(5, eul(X, v.tp * .7 - c.curva * .9 - pg * 2.4 + mp1 * .7, v.ty * .5 + my1 * .7, mr1 + c.testa + (parla ? sin(t * 1.7 + c.w) * .02 : 0) + v.ty * -.05));
   X[0] = -V.bq[20]; X[1] = -V.bq[21]; X[2] = -V.bq[22]; X[3] = V.bq[23]; mulq(Y, 0, WQ, 20, X, 0); ruota(v3, 0, Y, 0, 0, 0, 1); const fy = atan2(v3[0], v3[2]), fp = -Math.asin(lim(v3[1], -1, 1));
   if (t > v.ms) { v.ms = t + caso(.35, 1.9); v.my = caso(-.05, .05); v.mp = caso(-.035, .035); } const oy = fuori ? v.my : lim(giro(my - fy) + v.my, -.34, .34), op = fuori ? v.mp : lim(mp - fp + v.mp, -.13, .22), ks = 1 - exp(-dt * 38); if (abs(oy - v.ey) > .3 && v.b0 < 0 && random() < .4) v.bt = 0; v.ey += (oy - v.ey) * ks; v.ep += (op - v.ep) * ks;
   for (const b of [6, 7, 8]) { Q1.set(V.rl.subarray(b * 4, b * 4 + 4), b * 4); osso(C, b); }
   // ---- braccia: partono dalle spalle, non dal collo che gira
-  for (const [cl, br, av, ma, s] of ARTI) { osso(C, cl, NQ, 0); gira(cl, eul(X, 0, 0, s * (.010 * re - .008))); osso(C, br); gira(br, eul(X, 0, 0, s * (c.largo + .02 * kk))); osso(C, av); osso(C, ma); }
+  for (const [cl, br, av, ma, s] of ARTI) { osso(C, cl, NQ, 0); gira(cl, eul(X, 0, 0, s * (.017 * re - .008))); osso(C, br); gira(br, eul(X, 0, 0, s * (c.largo + .02 * kk))); osso(C, av); osso(C, ma); }
   if (p.mani && T.pr) for (let j = 0; j < 2; j++) if (p.mani[j]) afferra(p, v, T, j, p.mani[j], cg, sg, S);
   if (!p.mani && T.pr && (v.om = lim((v.om || 0) + (p.omb ? dt : -dt) * 2.2, 0, 1)) > 0) afferra(p, v, T, 1, reggi(p, T, cg, sg, S, dolce(v.om)), cg, sg, S); // sotto la pioggia la mano destra tiene il manico
   // ---- gambe e piedi: chi appoggia resta dov'è
@@ -156,7 +159,7 @@ const sguardo = (p, v, c, t, o, io, q) => {
 const volto = (p, v, c, t, dt, q) => { const F = v.viso, M = v.meta;
   if (v.b0 < 0) { v.bt -= dt; if (v.bt <= 0) { v.b0 = 0; v.bt = random() < .12 ? .12 : caso(1.6, 5.8) * (q.opera ? 1.25 : 1); } } let b = 0; if (v.b0 >= 0) { v.b0 += dt; b = v.b0 < .07 ? v.b0 / .07 : v.b0 < .10 ? 1 : 1 - dolce((v.b0 - .10) / .13); if (v.b0 > .23) { v.b0 = -1; b = 0; } } F[0] = min(1, max(b, lim(v.ep * .75, -.05, .32) + .12));
   const sorr = t < (v.sorr || 0) ? .75 : 0; M[1] = q.ride ? 1 : max(sorr, (q.dial ? .16 + .22 * c.lieto : .02 + .16 * c.lieto) + .1 * sin(t * .23 + c.w * 3) * c.lieto); if (p.parla) M[1] = .3;
-  if (t > v.fr) { v.fr = t + caso(.9, 3.2); M[2] = random() < (q.parla ? .5 : .2) ? caso(.25, .8) : 0; M[3] = random() < (q.opera ? .35 : .12) ? caso(.2, .6) : 0; }
+  if (t > v.fr) { v.fr = t + caso(.9, 3.2); M[2] = random() < (q.parla ? .55 : .22) ? caso(.25, .8) : 0; M[3] = random() < (q.opera ? .35 : .12) ? caso(.2, .6) : 0; }
   if (q.parla) { if (t > v.sil) { const r = random(); M[4] = M[5] = M[6] = M[7] = 0; if (r < .1) { v.sil = t + caso(.22, .6); } else { const f = caso(.45, 1), s = caso(.085, .17); if (r < .24) M[7] = .9; else if (r < .55) M[4] = f * .55; else if (r < .78) M[6] = f * .85; else M[5] = f * .7; v.sil = t + s; } } } else { M[4] = q.ride ? .28 + .14 * sin(t * 17) : 0; M[5] = M[6] = M[7] = 0; }
   for (let i = 1; i < 8; i++) F[i] += (M[i] - F[i]) * (1 - exp(-dt * (i > 3 ? 17 : i > 1 ? 9 : 4.5))); };
 
