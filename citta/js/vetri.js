@@ -98,6 +98,7 @@ VETRI.mira = ray => { const c = VETRI.cartelli.filter(c => ray.origin.distanceTo
 VETRI.crea = ({ kit, TR, B, mat, st }) => {
   { const [c, x] = K.canvas(688, 896), t = K.tex(c, true, false); x.fillStyle = '#f7f1e4'; x.fillRect(0, 0, 688, 896); x.fillStyle = '#7d2430'; x.fillRect(0, 448, 688, 448); x.textAlign = 'center'; x.textBaseline = 'middle';
     [['Affitta', '#7d2430', 0], ['Compra', '#f7f1e4', 448]].forEach(([a, f, y]) => { x.fillStyle = f; x.font = '700 150px Figtree, "Helvetica Neue", Arial, sans-serif'; x.fillText(a, 344, y + 168); x.font = '500 92px Figtree, "Helvetica Neue", Arial, sans-serif'; x.fillText('questo spazio', 344, y + 302); });
+    CATA.prepara(mat, B, K);
     mat.cartello = st({ map: t, roughness: .6, emissive: '#fff', emissiveMap: t, emissiveIntensity: .22 }); B.cartello = new K.Batch(mat.cartello); }
   // chi sta dove lo dice la pianta (spazi.js): ogni palazzo sulla via ha uno o due spazi, ogni spazio ha un artista o resta vuoto
   const V = K.V, P = [], conto = {};
@@ -129,6 +130,7 @@ VETRI.crea = ({ kit, TR, B, mat, st }) => {
     { const v = VIALI[i], t = [v.q == null ? '#7d2430' : QUARTIERI[v.q].col, '#f4ead6']; /* la tenda ha il colore del quartiere */ if (B.stoffa2) for (const s of [-1, 1]) { const g = w / 2 - 1.2; for (let e = 0; e < 7; e++) k.box('stoffa2', s * (1.2 + g * (e + .5) / 7), 3.55, -.62, g / 7, .03, 1.3, t[e % 2], 0, -.38); } }
     // arredo: una panca o una pianta. Niente sculture inventate; gli spazi liberi restano vuoti
     if (!libera) { if (j % 2) GAL.panca(Q, w > 8 ? w * .2 : 0, 2.6, 1.5, '#2a2119', 0, '#c9b592'); else GAL.pianta(Q, w / 2 - .5, .7, 2, '#ffffff', j % 4); }
+    if (!libera) CATA.espone(Q, ARTISTI[chi[0]], -w / 2 + .42, 1.2, Math.PI / 2); // i cataloghi in cui c'è l'artista
     if (libera) VETRI.affitta(k, w / 2 - .55, -1.15, M, i, p.s);
     // muri e soglia
     for (const s of [-1, 1]) { const l = Math.max(.8, pil(s)); Q.muro(s < 0 ? -w / 2 - l : w / 2, s < 0 ? -w / 2 : w / 2 + l, -.15, d); } Q.muro(-w / 2, w / 2, d, d + .4); for (const s of [-1, 1]) Q.muro(s * .95 - .03, s * .95 + .03, -.9, 0, 0, 3); const g = V(0, 0, -.6).applyMatrix4(M); VETRI.gallerie.push({ x: g.x, z: g.z, chi, zona: z, i, M, w, m2, civico });

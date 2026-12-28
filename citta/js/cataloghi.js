@@ -1,0 +1,61 @@
+// I cataloghi delle fiere: dove si comprano, a che pagina c'è ogni artista, e l'espositore nelle gallerie.
+// Per aggiungere un catalogo: una voce qui, le pagine in cataloghi/<id>/p/, la riga in CATALOGHI (gallerie.js) e la copertina nel foglio img/cataloghi-coperte.jpg.
+const CATA = {
+  // i negozi, con la pagina del libro. Amazon non si lascia controllare da fuori: il collegamento cerca il codice ISBN, che è uno solo per ogni libro
+  libri: {
+    miami: { n: 'Catalogo Miami 2026', isbn: '9788898325016', negozi: [
+      ['Amazon', 'https://www.amazon.it/s?k=9788898325016'],
+      ['Feltrinelli', 'https://www.lafeltrinelli.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016'],
+      ['Mondadori', 'https://www.mondadoristore.it/miami-2026-catalogo-internazionale-d-arte-ediz-italiana-e-inglese-libro-re-d-italia-art/p/9788898325016'],
+      ['IBS', 'https://www.ibs.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016']] },
+    bruxelles: { n: 'Catalogo Bruxelles 2025', isbn: '9788898325948', negozi: [ // la pagina di Mondadori non è ancora stata trovata
+      ['Amazon', 'https://www.amazon.it/s?k=9788898325948'],
+      ['Feltrinelli', 'https://www.lafeltrinelli.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948'],
+      ['IBS', 'https://www.ibs.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948']] },
+    dubai: { n: 'Catalogo Dubai 2025', isbn: '9788898325900', negozi: [
+      ['Amazon', 'https://www.amazon.it/s?k=9788898325900'],
+      ['Feltrinelli', 'https://www.lafeltrinelli.it/dubai-2025-private-italian-art-libro-vari/e/9788898325900'],
+      ['Mondadori', 'https://www.mondadoristore.it/dubai-2025-private-italian-art-collections-collezioni-private-d-arte-italiana-catalogo-della-mostra-dubai-17-20-aprile-2025-ediz-illustrata-libro/p/9788898325900'],
+      ['IBS', 'https://www.ibs.it/dubai-2025-private-italian-art-libro-vari/e/9788898325900']] }
+  },
+  // artista:pagina, dal testo dei tre PDF
+  pagine: {
+    miami: '00:20 01:24 02:30 03:42 04:54 05:84 06:106 07:108 08:114 09:118 10:122 11:129 12:132 13:147 14:151 15:152 16:153 17:154 18:155 19:156 20:157 21:158 22:159 23:160 24:161 25:162 26:164 27:166 28:167 29:168 30:169 31:170 32:171 33:172 34:173 35:174 36:175 37:176 38:177 39:178 40:179 41:180 42:181 43:182 44:183 45:184 46:185 47:186 48:188 49:189 50:190 51:192 52:193 53:194 54:195 55:196 56:197 57:198 58:199 59:200 60:201 61:202 62:203 63:204 64:205 65:206 66:207 67:208 68:209 69:210 70:211 71:212 72:213 73:214 74:215 75:216 76:217 77:218 78:219 79:220 80:221 81:222 82:223 83:224 84:225 85:226 86:227 87:228 88:229 89:230 90:231 91:232',
+    bruxelles: '00:20 01:24 02:28 03:36 04:44 05:66 06:84 07:86 08:81 09:92 10:96 11:101 12:104 13:63 14:135 19:136 25:140 26:142 41:138 48:159 54:139 59:144 70:146 74:147 80:153',
+    dubai: '00:20 01:22 02:26 03:34 04:42 05:64 06:82 07:86 08:78 09:92 10:98 11:110 12:100 13:60 19:134 25:136 26:140 54:137 59:138 74:158'
+  }, posti: []
+};
+{
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, ID = Object.keys(CATA.libri), PAG = {};
+  ID.forEach(c => CATA.pagine[c].split(' ').forEach(v => { const [a, p] = v.split(':'); (PAG['m' + a] = PAG['m' + a] || []).push([c, +p]); }));
+  CATA.di = a => PAG[a.id] || []; // i cataloghi in cui c'è l'artista: [[catalogo, pagina], …]
+
+  // ---------- la riga con i negozi ----------
+  document.head.append(el('style', '', `.negozi{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;font-size:14px;line-height:1.3}.negozi p{margin:0;flex-basis:100%;text-align:center;color:#e2d3bb}.negozi a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff1c;color:#f7ecd8;text-decoration:none;font-weight:600}.negozi a:hover,.negozi a:focus-visible{background:var(--oro);color:#241a0d}#libro .negozi{margin-top:10px}.conneg{display:flex;flex-direction:column;gap:8px;min-width:0}.conneg .negozi{justify-content:flex-start}.conneg .negozi p{text-align:left}@media(max-width:620px){#libro .negozi a{padding:0 11px}}@media(max-height:500px){#libro .negozi{margin-top:6px;flex-wrap:nowrap}#libro .negozi p{flex-basis:auto;text-align:left}}`));
+  CATA.negozi = id => { const l = CATA.libri[id], d = el('div', 'negozi'); d.append(el('p', '', 'In distribuzione nelle librerie Feltrinelli e Mondadori. Compralo online:')); l.negozi.forEach(([n, u]) => { const a = el('a', '', n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Compra ${l.n} su ${n}`); d.append(a); }); return d; };
+  CATA.sotto = (libro, id) => { const v = libro.querySelector('.negozi'); if (v) v.remove(); libro.append(CATA.negozi(id)); };
+  CATA.scheda = (carta, id) => { const d = el('div', 'conneg'); d.append(carta, CATA.negozi(id)); return d; };
+
+  // ---------- sfogliare ----------
+  // in città si apre il lettore; nella versione leggera, che non ce l'ha, la pagina del catalogo
+  CATA.sfoglia = (id, p = 1) => { if (typeof VITA !== 'undefined' && VITA.sfoglia) VITA.sfoglia(CATALOGHI.find(c => c[1] === id), p); else open(`../cataloghi/${id}/#p${p}`, '_blank', 'noopener'); };
+  // nella scheda dell'artista, un tasto per ogni catalogo che lo pubblica
+  CATA.suScheda = a => { const v = document.querySelector('#artista .leggi'); let d = v.querySelector('.suoi'); if (!d) { d = el('div', 'suoi'); v.append(d); } d.replaceChildren(); const L = CATA.di(a); d.hidden = !L.length; d.append(el('h3', '', 'Nei cataloghi')); const s = el('div', 'scelte'); L.forEach(([c, p]) => { const b = el('button', '', `Sfoglia il ${CATA.libri[c].n}, pagina ${p}`); b.onclick = () => CATA.sfoglia(c, p); s.append(b); }); d.append(s); };
+
+  // ---------- l'espositore nelle gallerie ----------
+  // un foglio solo con le tre copertine, nell'ordine di CATA.libri
+  CATA.prepara = (mat, B, K) => { const t = new THREE.TextureLoader().load('img/cataloghi-coperte.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat.coperta = GAL.interno({ map: t, roughness: .5 }); B.coperta = new K.Batch(mat.coperta); };
+  // x, z = centro; ry = da che parte si legge. Colori e misure si cambiano qui
+  CATA.espone = (Q, a, x, z, ry) => {
+    const L = CATA.di(a), P = .4, l = L.length * P + .12, { TR } = GAL.c, F = TR(x, 0, z, 0, ry, 0), T = (u, y, v, rx = 0) => F.clone().multiply(TR(u, y, v, rx, 0, 0)), bl = (u, y, v, w, h, d, c, rx) => Q.pezzo('iLuc', new THREE.BoxGeometry(w, h, d), T(u, y, v, rx), c), I = .55, c = Math.cos(I), s = Math.sin(I);
+    bl(0, .44, -.02, l - .1, .88, .26, '#f7f4ec'); bl(0, .97, 0, l, .03, .5, '#3a2a1e', I); bl(0, .97 - .235 * s + .025 * c, .235 * c + .025 * s, l, .04, .02, '#3a2a1e', I);
+    L.forEach(([id, p], j) => { const u = (j - (L.length - 1) / 2) * P, i = ID.indexOf(id), g = new THREE.PlaneGeometry(.34, .425), uv = g.attributes.uv; bl(u, .97 + .032 * c, .032 * s, .345, .03, .43, '#e9e2d4', I); for (let q = 0; q < 4; q++) uv.setX(q, (i + .004 + uv.getX(q) * .992) / ID.length);
+      const t = T(u, .97 + .049 * c, .049 * s, I - Math.PI / 2); Q.pezzo('coperta', g, t, '#ffffff', 1.1); CATA.posti.push({ p: new THREE.Vector3().setFromMatrixPosition(t).applyMatrix4(Q.M), zona: Q.zona, id, pag: p }); });
+    const e = Math.abs(Math.sin(ry)) > .5, mx = (e ? .5 : l) / 2, mz = (e ? l : .5) / 2; Q.muro(x - mx, x + mx, z - mz, z + mz, 0, 1.2);
+  };
+  // un leggio del bookshop: il catalogo si apre dalla copertina
+  CATA.leggio = (Q, id, x, y, z) => CATA.posti.push({ p: new THREE.Vector3(x, y, z).applyMatrix4(Q.M), zona: Q.zona, id, pag: 1 });
+  const apri = c => CATA.sfoglia(c.id, c.pag), qui = (x, z, y) => { const g = GAL.dentro(x, z, y); return g ? CATA.posti.filter(c => c.zona === g) : []; };
+  CATA.vicino = (x, z, y) => { const c = qui(x, z, y).reduce((b, c) => { const d = Math.hypot(c.p.x - x, c.p.z - z); return d < b[0] ? [d, c] : b; }, [1.9, null])[1]; return c && ['Sfoglia il ' + CATA.libri[c.id].n, () => apri(c)]; };
+  CATA.mira = (ray, x, z, y) => { const d = c => ray.origin.distanceTo(c.p), c = qui(x, z, y).filter(c => d(c) < 9 && ray.distanceToPoint(c.p) < .24).sort((a, b) => ray.distanceToPoint(a.p) - ray.distanceToPoint(b.p))[0]; if (c) apri(c); return !!c; };
+}
