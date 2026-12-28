@@ -12,10 +12,11 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   const foto = ['wunderkammer', 'museo', 'copertina-E-pianeta-reale', 'viale-metaverso-2', 'ciclo-opera', 'gioco-storia', 'museo-futuristico', 'copertina-D4-giorno'];
   await Promise.all(foto.map((n, k) => new Promise(ok => { const im = new Image(), i = k + 8; im.onload = () => { ax.drawImage(im, (i % 4) * 512, (i >> 2) * 512, 512, 512); ok(); }; im.onerror = () => { K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3); ok(); }; im.src = 'img/512/' + n + '.jpg'; setTimeout(() => im.naturalWidth || (im.onload = im.onerror = null, K.paint(ax, (i % 4) * 512, (i >> 2) * 512, 512, k, i + 3), ok()), 12000); })));
   const artTex = K.tex(ac, true, false), uvArt = i => { const a = (i % 4) / 4 + .001, b = 1 - ((i >> 2) + 1) / 4 + .001; return [a, b, a + .248, b + .248]; };
-  // ---------- insegne ----------
+  // ---------- targhette ----------
+  // niente insegne: una targhetta di vetro satinato larga quanto la scritta. Con fondo 'no' restano solo le lettere
   const SC = CITTA.HD > 1 ? 1 : .5, [sc, sx] = K.canvas(3072 * SC, 4096 * SC), signTex = K.tex(sc, true, false); let sn = 0;
-  sx.scale(SC, SC); sx.fillStyle = '#1b1d1f'; sx.fillRect(0, 0, 3072, 4096);
-  const sign = (t, fg = '#ffffff', bg = '#1b1d1f') => { const i = sn++, X = (i % 3) * 1024, Y = (i / 3 | 0) * 128; sx.fillStyle = bg; sx.fillRect(X, Y, 1024, 128); sx.fillStyle = fg; sx.textAlign = 'center'; sx.textBaseline = 'middle'; let s = 76; do { sx.font = `600 ${s}px Figtree, "Helvetica Neue", Arial, sans-serif`; s -= 3; } while (sx.measureText(t).width > 940); sx.fillText(t, X + 512, Y + 68); signTex.needsUpdate = true; return [(X + 1) / 3072, 1 - (Y + 127) / 4096, (X + 1023) / 3072, 1 - (Y + 1) / 4096]; };
+  sx.scale(SC, SC); sx.fillStyle = 'rgba(255,255,255,.004)'; sx.fillRect(0, 0, 3072, 4096);
+  const sign = (t, fg = '#1b1d1f', bg = 'rgba(250,250,247,.9)') => { const i = sn++, X = (i % 3) * 1024, Y = (i / 3 | 0) * 128; sx.textAlign = 'center'; sx.textBaseline = 'middle'; let s = 60; do { sx.font = `500 ${s}px Figtree, "Helvetica Neue", Arial, sans-serif`; s -= 3; } while (sx.measureText(t).width > 900); if (bg !== 'no') { const l = sx.measureText(t).width + 72; sx.fillStyle = bg; sx.fillRect(X + 512 - l / 2, Y + 14, l, 100); } sx.fillStyle = fg; sx.fillText(t, X + 512, Y + 67); signTex.needsUpdate = true; return [(X + 1) / 3072, 1 - (Y + 127) / 4096, (X + 1023) / 3072, 1 - (Y + 1) / 4096]; };
 
   // ---------- materiali ----------
   await progress(20, 'Impasto intonaci, pietra e tegole');
@@ -32,7 +33,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
     titanio: st({ metalness: .95, roughness: .3, side: THREE.DoubleSide }),
     vetro: st({ metalness: .75, roughness: .06, emissive: '#ffb765', emissiveIntensity: 0, side: THREE.DoubleSide }),
     arte: st({ map: artTex, emissive: warm, emissiveMap: artTex, emissiveIntensity: 0, roughness: .6, side: THREE.DoubleSide }),
-    insegna: st({ map: signTex, emissive: warm, emissiveMap: signTex, emissiveIntensity: .25, roughness: .5, side: THREE.DoubleSide }),
+    insegna: st({ map: signTex, transparent: true, depthWrite: false, emissive: '#fff', emissiveMap: signTex, emissiveIntensity: .25, roughness: .5, side: THREE.DoubleSide }),
     luce: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     selciato: st({ map: P.map, bumpMap: P.bump, bumpScale: 2, roughness: .82 }),
     piazza: st({ map: marmoT, roughness: .42 }),
@@ -164,7 +165,7 @@ CITTA.costruisci = async (renderer, scene, progress) => {
   await progress(68, 'Apro i quartieri dei creativi');
   // coordinate locali: origine = centro della piazza, -z guarda il Tempietto
   const D0 = LL.map(l => { const k = kit(new M4().makeRotationY(l.a).setPosition(l.c)); if (l.i && l.i !== 8) { for (let j = 0; j < 40; j++) { const a = j / 40 * TAU, e = (j + 1) / 40 * TAU, f = (r, t) => V(Math.sin(t) * r, .09, Math.cos(t) * r).applyMatrix4(k.L); B.piazza.quad(f(20, a), f(20, e), f(24.5, e), f(24.5, a), null, CO ? j % 2 ? '#d4d4d1' : '#dededb' : j % 2 ? l.col : '#fbf5e9', up); B.piazza.quad(f(8, a), f(8, e), f(20, e), f(20, a), null, CO ? '#e4e4e1' : j % 2 ? '#efe5d2' : '#e2d3b8', up); B.piazza.tri(f(0, 0), f(8, a), f(8, e), [0, 0], [0, 1], [1, 1], col(l.col), up); } for (const s of [-1, 1]) { if (CO) { k.box('lucido', s * 5.6, 1.7, -24.5, .1, 3.4, .5, '#1b1d1f'); k.box('luce', s * 5.54, 1.7, -24.5, .02, 3.1, .06, '#fff0d4'); } else { k.box('pietra', s * 5.6, 1.6, -24.5, .5, 3.2, .5, '#efe3cc'); k.sph('oro', s * 5.6, 3.45, -24.5, .3); } }
-      k.box('acciaio', -5.6 - 3.2, .1, -24.5, .01, .01, .01); const uv = sign(l.nome); k.box('lucido', 9.6, .62, -23, 6.4, 1.24, .22, '#1b1d1f', -.25); k.pan('insegna', 9.56, .74, -23.13, 6, .75, uv, Math.PI - .25); k.ostacolo(9.6, -23, 2.6); } return k; });
+      k.box('acciaio', -5.6 - 3.2, .1, -24.5, .01, .01, .01); VETRI.stele(k, 7.6, -23.4, -.25, l.nome); } return k; });
   // ogni monumento sta nella via che lo ha scelto (dati.js); quelli senza via non si costruiscono
   const D = []; LL.forEach((l, i) => { if (l.m) D[l.m] = D0[i]; }); D[0] = D0[0]; D[8] = D0[8];
   // 1 Pittura
