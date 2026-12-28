@@ -1,10 +1,10 @@
 // I cataloghi delle fiere: dove si comprano, a che pagina c'è ogni artista, e l'espositore nelle gallerie.
 // Per aggiungere un catalogo: una voce qui, le pagine in cataloghi/<id>/p/, la riga in CATALOGHI (gallerie.js) e la copertina nel foglio img/cataloghi-coperte.jpg.
 const CATA = {
-  // i negozi, con la pagina del libro. Amazon non si lascia controllare da fuori: il collegamento cerca il codice ISBN, che è uno solo per ogni libro
+  // i negozi, con la pagina del libro. Amazon: Miami ha la sua pagina; per gli altri due, finché non è confermata, il collegamento cerca il codice ISBN
   libri: {
     miami: { n: 'Catalogo Miami 2026', isbn: '9788898325016', negozi: [
-      ['Amazon', 'https://www.amazon.it/s?k=9788898325016'],
+      ['Amazon', 'https://www.amazon.it/dp/8898325010'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016'],
       ['Mondadori', 'https://www.mondadoristore.it/miami-2026-catalogo-internazionale-d-arte-ediz-italiana-e-inglese-libro-re-d-italia-art/p/9788898325016'],
       ['IBS', 'https://www.ibs.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016']] },
