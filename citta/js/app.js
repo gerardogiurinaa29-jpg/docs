@@ -12,7 +12,7 @@ const tentativi = v => { try { if (v === undefined) { const o = JSON.parse(local
 
 // ---------- cielo ----------
 const ORE = {
-  giorno: { sun: [.72, .72, .42], sunC: '#ffedd2', sunI: 6.7, top: '#2f6fb5', mid: '#8fbfe0', hor: '#e8eee9', hemi: ['#c3d8f0', '#a8967c', .46], fog: '#cfdbe0', fd: .00095, notte: 0, stelle: 0, nub: '#ffffff', exp: .84, env: .44, mare: '#164f5c' },
+  giorno: { sun: [.72, .72, .42], sunC: '#fff0da', sunI: 6.7, top: '#2f6fb5', mid: '#8fbfe0', hor: '#e8eee9', hemi: ['#d3deec', '#c2b39c', 1.05], fog: '#cfdbe0', fd: .00095, notte: 0, stelle: 0, nub: '#ffffff', exp: .84, env: .56, mare: '#164f5c' },
   tramonto: { sun: [-.72, .43, .5], sunC: '#ffc080', sunI: 7.6, top: '#2a64a8', mid: '#e39a78', hor: '#ffc99c', hemi: ['#b8c0cc', '#a07c5c', .34], fog: '#efc09a', fd: .00072, notte: .32, stelle: 0, nub: '#ffd0a0', exp: 1, env: .4, luf: 1.21, mare: '#18525c' },
   notte: { sun: [.5, .6, .38], sunC: '#9db8ff', sunI: .62, top: '#050b1f', mid: '#14264d', hor: '#3c4a72', hemi: ['#6f7fc8', '#5a4634', .6], fog: '#1c2950', fd: .0006, notte: 1, stelle: 1, nub: '#33446e', exp: 1.5, env: .42, mare: '#0f2f4c' }
 };
