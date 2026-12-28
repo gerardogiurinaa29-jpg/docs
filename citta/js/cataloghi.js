@@ -1,7 +1,7 @@
 // I cataloghi delle fiere: dove si comprano, a che pagina c'è ogni artista, e l'espositore nelle gallerie.
 // Per aggiungere un catalogo: una voce qui, le pagine in cataloghi/<id>/p/, la riga in CATALOGHI (gallerie.js) e la copertina nel foglio img/cataloghi-coperte.jpg.
 const CATA = {
-  // i negozi, con la pagina del libro. Amazon: Miami ha la sua pagina; per gli altri due, finché non è confermata, il collegamento cerca il codice ISBN
+  // i negozi, con la pagina del libro
   libri: {
     miami: { n: 'Catalogo Miami 2026', isbn: '9788898325016', negozi: [
       ['Amazon', 'https://www.amazon.it/dp/8898325010'],
@@ -9,11 +9,11 @@ const CATA = {
       ['Mondadori', 'https://www.mondadoristore.it/miami-2026-catalogo-internazionale-d-arte-ediz-italiana-e-inglese-libro-re-d-italia-art/p/9788898325016'],
       ['IBS', 'https://www.ibs.it/miami-2026-catalogo-internazionale-d-libro-re-d-italia-art/e/9788898325016']] },
     bruxelles: { n: 'Catalogo Bruxelles 2025', isbn: '9788898325948', negozi: [ // la pagina di Mondadori non è ancora stata trovata
-      ['Amazon', 'https://www.amazon.it/s?k=9788898325948'],
+      ['Amazon', 'https://www.amazon.it/dp/8898325940'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948'],
       ['IBS', 'https://www.ibs.it/catalogo-bruxelles-2025-collezioni-private-libro-re-d-italia-art/e/9788898325948']] },
     dubai: { n: 'Catalogo Dubai 2025', isbn: '9788898325900', negozi: [
-      ['Amazon', 'https://www.amazon.it/s?k=9788898325900'],
+      ['Amazon', 'https://www.amazon.it/dp/8898325908'],
       ['Feltrinelli', 'https://www.lafeltrinelli.it/dubai-2025-private-italian-art-libro-vari/e/9788898325900'],
       ['Mondadori', 'https://www.mondadoristore.it/dubai-2025-private-italian-art-collections-collezioni-private-d-arte-italiana-catalogo-della-mostra-dubai-17-20-aprile-2025-ediz-illustrata-libro/p/9788898325900'],
       ['IBS', 'https://www.ibs.it/dubai-2025-private-italian-art-libro-vari/e/9788898325900']] }
