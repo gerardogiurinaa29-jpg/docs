@@ -32,7 +32,7 @@ const GL_CIELO = `uniform float t; ${G3.RUM}
 vec3 cieloV(vec3 d){ float e=max(d.y,0.); vec2 q=d.xz/(e+.30); float a=fbm(q*1.1+vec2(t*.004,0.)+.8*fbm(q*2.1+3.)), b=fbm(q*3.3-t*.006); vec3 c=mix(vec3(.60,.665,.625),vec3(.33,.43,.435),smoothstep(.02,.75,e)); c=mix(c,vec3(.70,.74,.70),smoothstep(.42,.72,a)*.5); c*=.92+.18*b; c=mix(c,vec3(.72,.755,.70),smoothstep(.16,.0,e)*.8); float s=max(0.,dot(normalize(d),${GSOLE})); c+=vec3(1.,.86,.62)*(pow(s,5.)*.16+pow(s,40.)*.35); return pow(c,vec3(1.35))*1.32; }`;
 
 // ---------- costruire ----------
-const cuci = L => { let n = 0; const g0 = L.map(([g, m]) => { g = g.index ? g.toNonIndexed() : g; if (m) g.applyMatrix4(m); n += g.attributes.position.count; return g; }), p = new Float32Array(n * 3), q = new Float32Array(n * 3), u = new Float32Array(n * 2); let k = 0; for (const g of g0) { p.set(g.attributes.position.array, k * 3); q.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) u.set(g.attributes.uv.array, k * 2); k += g.attributes.position.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g; };
+const cuci = G3.cuci;
 const MM = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => new M4().compose(new V3(x, y, z), new Q4().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new V3(s, s, s));
 // scatola con la trama in misura vera
 const cassa = (w, h, d, t = 1.6) => { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, D = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) { const [a, b] = D[i / 4 | 0]; u.setXY(i, u.getX(i) * a / t, u.getY(i) * b / t); } return g; };
