@@ -10,7 +10,7 @@ const memo = {}, F = {
   edera: [() => VERDE.toppa('edera'), 80, 260], bugan: [() => VERDE.toppa('bugan'), 80, 260], pende: [() => VERDE.pende('tralcio', 1.5, .95), 70, 230], pendeF: [() => VERDE.pende('bugan', 1.2, 1), 70, 230],
   siepe: [() => VERDE.croce('leccio', 1.6, 1.25, 3), 95, 300], fiori: [() => VERDE.croce('gerani', .85, .66, 3), 60, 170], erba: [() => VERDE.croce('prato', .95, .7, 3), 60, 170]
 }, forma = n => memo[n] || (memo[n] = F[n][0]());
-let L = {}; const metti = (n, M, c = '#ffffff') => { const e = M.elements; (L[n] = L[n] || []).push(Object.assign([e[12], e[14]], { M, c })); };
+let L = {}; const metti = (n, M, c = '#ffffff') => { if (PIANI.sgombra(M)) return; const e = M.elements; (L[n] = L[n] || []).push(Object.assign([e[12], e[14]], { M, c })); };
 const chiudi = scene => { const HD = K.HD > 1; for (const n in L) for (const Z of VERDE.zona(L[n], HD ? 90 : 75)) { const m = VERDE.copie(scene, forma(n), VERDE.mat, Z, HD && n === 'siepe', e => e.c); PONTI.pezzi.push({ m, c: m.boundingSphere.center, r: m.boundingSphere.radius, d: F[n][HD ? 2 : 1] }); } L = {}; };
 
 // una pianta alta in vaso, per gli interni: un alberello vero in un vaso chiaro
