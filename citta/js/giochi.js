@@ -18,7 +18,7 @@ const GIOCHI3D = { fatti: {}, attivo: null,
     { id: 'icaro', posto: 1, gioco: 'Le ali di cera', file: 'gioco-icaro', nome: 'La caduta di Icaro', anno: '1558', artista: 'Pieter Bruegel il Vecchio', quadro: 'icaro', dove: 'Musei reali di belle arti, Bruxelles', sotto: 'Vola tra il sole e il mare con ali di cera' },
     { id: 'neve', posto: 1, gioco: 'Risveglia il villaggio', file: 'gioco-villaggio', nome: 'Cacciatori nella neve', anno: '1565', artista: 'Pieter Bruegel il Vecchio', quadro: 'neve', dove: 'Kunsthistorisches Museum, Vienna', sotto: 'Trova le scene nascoste, falle tornare a vivere e gioca coi pattinatori' },
     { id: 'zattera', rifare: 1, file: 'gioco-zattera', nome: 'La zattera della Medusa', anno: '1819', artista: 'Théodore Géricault', quadro: 'zattera', dove: 'Museo del Louvre, Parigi', sotto: 'Resta a galla e fatti vedere dalla nave' },
-    { id: 'oro', rifare: 1, file: 'gioco-oro', nome: 'Danae e la pioggia d’oro', anno: '1545', artista: 'Tiziano', quadro: 'oro', dove: 'Museo di Capodimonte, Napoli', sotto: 'Sei la pioggia d’oro: scendi tra nuvole e drappi' }
+    { id: 'oro', gioco: 'La pioggia d’oro', file: 'gioco-pioggia', nome: 'Danae e la pioggia d’oro', anno: '1545', artista: 'Tiziano', quadro: 'oro', dove: 'Museo di Capodimonte, Napoli', sotto: 'Sei la pioggia d’oro di Giove: accendi il buio della torre' }
   ] };
 // le stampe dei capolavori: solo le opere con che il museo lascia libere anche per la vendita (citta/giochi/PERMESSI.md). Le stampa I-Piero.
 // Tre misure, spedizione in Italia compresa: [chiave, nome, euro]. L'ordine e i Piero li gestisce la cassa (CASSA.vendi in cassa.js): qui non si incassa nulla.
