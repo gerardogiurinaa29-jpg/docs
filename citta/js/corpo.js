@@ -1,6 +1,8 @@
 // Il corpo di chi gioca: uno scheletro vero, che cammina, si siede, cavalca, rema e balla.
 // Legge sia le persone della città (umani/) sia i personaggi nuovi (personaggi/). Se ne carica uno solo alla volta, quando lo si sceglie.
 const CORPO = {};
+// sul telefono la città tiene piccole le immagini: questa passa alla sua misura vera
+CORPO.grande = (t, W) => { const R = CORPO.disegno; if (!R) return; const c = R.capabilities, v = c.maxTextureSize; if (v >= W) return; c.maxTextureSize = W; try { R.initTexture(t); } finally { c.maxTextureSize = v; } };
 {
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, V = window.V_FILE || '';
 const leggi = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, int8: Int8Array, float32: Float32Array }, o = { h }; for (const k in h.a) { const [t, da, l] = h.a[k]; o[k] = new T[t](b.slice(4 + n + da, 4 + n + da + l * T[t].BYTES_PER_ELEMENT)); } return o; };
@@ -73,13 +75,16 @@ CORPO.crea = async (id, HD, T, W, alta, prova) => { // prova: un avatar a somigl
     // un oggetto rigido attaccato a un osso; o è nel sistema del corpo in posa di base
     appendi: (o, b) => { const w = new THREE.Group(); w.matrixAutoUpdate = false; w.matrix.copy(inv[b]); w.add(o); ossa[b].add(w); return w; },
     colora: (su, giu, pie, dis, disG) => { const f = (u, c) => { if (c) { const q = new THREE.Color(c); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; f(U.uSu, su); f(U.uGiu, giu); f(U.uPie, pie); U.uDis.value = su ? dis || 0 : 0; U.uDiG.value = giu ? disG || 0 : 0; },
-    via: () => { finito = true; if (io) { map.dispose(); if (nor) nor.dispose(); } gr.removeFromParent(); g.dispose(); mat.dispose(); sk.dispose(); if (!(T && T.map === map)) map.dispose(); if (nor && !(T && T.nor === nor)) nor.dispose(); for (const t of nitide) t.dispose(); } };
+    via: () => { finito = true; K.solita(); if (io) { map.dispose(); if (nor) nor.dispose(); } gr.removeFromParent(); g.dispose(); mat.dispose(); sk.dispose(); if (!(T && T.map === map)) map.dispose(); if (nor && !(T && T.nor === nor)) nor.dispose(); for (const t of nitide) t.dispose(); } };
   if (h.forma && CORPO.forme && CORPO.forme[h.forma]) CORPO.forme.veste(K, h.forma); // teste, code e ali del bestiario
   if (h.notte && CORPO.notturni) CORPO.notturni(K, h.notte); // le luci degli abitanti della notte
   if (alta && !h.forma && !(io && !io.vivo)) VIVI.volto(K, io ? io.vivo : (pers ? 'personaggi/' : 'umani/') + id + '-vivo.bin' + V, n, F[8] || [], () => finito).catch(() => { }); // il volto si muove appena arrivano le sue espressioni
   let finito = false; const nitide = [];
+  // dentro un gioco la città non si vede e la sua memoria è libera: chi gioca prende un'immagine più grande, e la lascia quando esce
+  K.fina = async W => { if (finito || io || K.piu) return; const segno = K.piu = {}; try { await K.nitida; const m = pers ? await immagine(base + '-g.webp', true, W) : await unita(base, W); if (finito || K.piu !== segno) return m.dispose(); m.anisotropy = 8; togli(m); CORPO.grande(m, W); segno.m = m; segno.prima = mat.map; mat.map = m; } catch (e) { if (K.piu === segno) K.piu = null; } };
+  K.solita = () => { const s = K.piu; K.piu = null; if (s && s.m) { mat.map = s.prima; s.m.dispose(); } };
   const togli = t => { t.onUpdate = () => { if (t.image && t.image.getContext) { t.image.width = t.image.height = 1; } t.onUpdate = null; }; return t; }; // la copia su tela non serve piu, una volta passata alla scheda grafica
-  if (io) { togli(map); if (nor) togli(nor); }
+  if (io) { togli(map); if (nor) togli(nor); CORPO.grande(map, 2048); }
   if (alta && !io) K.nitida = (async () => {
     const m = pers ? await immagine(base + '-g.webp', true, alta) : await unita(base, alta), n = nor && nor.image && nor.image.width > 1500 ? null : await immagine(base + '-n.jpg', false, Math.min(2560, alta * .625 | 0)).catch(() => null);
     for (const t of [m, n]) if (t) { t.anisotropy = 8; if (finito) t.dispose(); else nitide.push(t); } if (finito) return;
