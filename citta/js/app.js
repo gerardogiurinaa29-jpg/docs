@@ -230,6 +230,7 @@ const quadro = (dt, t) => {
   LUCE_CITTA.accendi(QUADRI.qui || DELIZIE.dentro || MONDO.interno ? 0 : CITTA.U.notte.value, NEON.qui && NEON.qui.luci);
   const GL = window.LUCE_GIOCO, DS = GL ? GL.sole : skyU.sd.value, S_ = GL ? 0 : OS; // dentro un gioco la luce è la sua, non quella dell'ora
   LUCE_CITTA.occhio(renderer, cam, DS, (GL ? GL.exp : LUCE.exp), MONDO.interno || QUADRI.qui || DELIZIE.dentro ? 0 : OROLOGIO.tra(S_, .14, .36, 0), dt);
+  RITAGLIO.fai(scene, cam, t, renderer.shadowMap.needsUpdate ? ombR * 1.5 : 0, ombC);
   if (resa) resa.disegna(scene, cam, { sole: DS, raggio: modo === 'cammina' ? .9 : clamp(orb.d * .012, 1.4, 9), raggi: DELIZIE.dentro || METRO.qui ? 0 : OROLOGIO.tra(S_, .35, .75, 0), bagliore: OROLOGIO.tra(S_, .075, .075, .15), t, grezzo: QUADRI.qui, senzaAO: QUADRI.qui || DELIZIE.dentro || METRO.qui }); else { renderer.render(scene, cam); LUCE_CITTA.copia(renderer, cam, modo === 'cammina' && livello < 3 && !QUADRI.qui && !DELIZIE.dentro && !MONDO.interno, livello < 3 && (QUADRI.qui || DELIZIE.dentro || MONDO.interno ? { bagliore: .10, soglia: .84, vignetta: .16, grana: .012, t } : { sole: DS, raggi: OROLOGIO.tra(S_, .2, .42, 0), bagliore: OROLOGIO.tra(S_, .07, .07, .36), soglia: OROLOGIO.tra(S_, .88, .88, .62), vignetta: OROLOGIO.tra(S_, .22, .22, .26), t })); } etichette(); };
 // la cartolina: un fotogramma senza pulsanti, con l'avatar girato verso chi guarda
 const scatta = () => {
