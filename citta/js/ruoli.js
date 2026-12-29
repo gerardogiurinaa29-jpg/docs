@@ -1,4 +1,4 @@
-// Due ingressi: il visitatore entra e basta; il proprietario ha già uno spazio e lo apre con la sua chiave.
+// Due ingressi: il visitatore vede il film della chiave ed entra in città; il proprietario ha già uno spazio e lo apre con la sua chiave.
 // Ogni spazio avrà una chiave sola, casuale, che non si ricava dall'indirizzo. Questo sito è pubblico: qui sta soltanto la chiave di prova.
 // Le chiavi vere vanno create e controllate da un servizio online, mai scritte in un file del sito.
 const CHIAVI_PROVA = { 'RKU3XSKRYPSH': 'DES-5-0' };
@@ -12,9 +12,14 @@ const RUOLO = { K: 'ipiero-chiave', mio: null, suEntra: null, A: {} };
 
   // ---------- all'ingresso ----------
   const porta = (r, t, s, f) => { const b = el('button', 'ruolo ' + (r === 'visitatore' ? 'pr' : 'sec')); b.type = 'button'; b.dataset.r = r; b.append(el('b', '', t), el('span', '', s)); b.onclick = f; return b; };
-  const porte = [porta('visitatore', 'Visitatore', 'Entra e scopri artisti e opere', () => RUOLO.suEntra('visitatore')), porta('proprietario', 'Proprietario', 'Entra nel tuo spazio con la chiave', () => RUOLO.mio ? dentro() : chiedi())];
+  const porte = [porta('visitatore', 'Visitatore', 'Entra e scopri artisti e opere', () => visita()), porta('proprietario', 'Proprietario', 'Entra nel tuo spazio con la chiave', () => RUOLO.mio ? dentro() : chiedi())];
   const dentro = () => { NEGOZIO.scegli(RUOLO.mio); const s = RUOLO.mio; if (SCENA.accesa) { NEGOZIO.muto = true; // la musica della città aspetta la fine della scena
     SCENA.apri(`${VIALI[s.via].nome} ${s.c}`, () => !!(NEGOZIO.dentro && NEGOZIO.dentro() && !$r('#velo.su')), () => { NEGOZIO.muto = false; if (typeof SUONO !== 'undefined') setTimeout(() => SUONO.suona(1), 2500); }); } setTimeout(() => RUOLO.suEntra('proprietario'), 60); };
+  // lo stesso film anche per chi visita. Al telefono la città si carica solo a film finito e tolto dalla memoria: insieme pesano troppo per un iPhone
+  const visita = () => { if (!SCENA.accesa) return RUOLO.suEntra('visitatore'); if (SCENA.attiva) return; let entrato = false; const vai = () => { if (entrato) return; entrato = true; RUOLO.suEntra('visitatore'); };
+    try { localStorage.setItem('ipiero-apertura', 'finita'); } catch (e) { } NEGOZIO.muto = true;
+    SCENA.apri('La città si apre', () => entrato && document.body.classList.contains('dentro') && !$r('#velo.su'), () => { NEGOZIO.muto = false; if (typeof SUONO !== 'undefined' && document.body.classList.contains('dentro')) setTimeout(() => SUONO.suona(1), 600); }, 'Sei dentro I-Piero', vai); if (typeof THREE !== 'undefined') setTimeout(vai, 60); };
+  { const c = navigator.connection; if (!(c && c.saveData)) setTimeout(() => { if (!SCENA.attiva && !document.body.classList.contains('dentro')) SCENA.prepara(); }, 2500); }
 
   // ---------- la chiave ----------
   const C = el('section', 'foglio'); C.id = 'chiaveF'; C.hidden = true; C.innerHTML = '<button class="x" data-chiudi aria-label="Chiudi">×</button><h2>Inserisci la tua chiave</h2><form><label for="chiaveT">La chiave del tuo spazio</label><input id="chiaveT" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" required><p class="err" role="alert"></p><div class="az"><button class="pr" type="submit">Apri il mio spazio</button></div></form><p>Ogni spazio ha una sola chiave: la riceve chi lo compra.</p><p class="nota">Per ora funziona una chiave di prova: arredi e opere restano su questo dispositivo.</p>'; document.body.append(C);
