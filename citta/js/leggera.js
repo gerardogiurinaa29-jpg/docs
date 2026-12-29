@@ -57,7 +57,7 @@ const LEGGERA = (() => {
     IDEE.monta({ apri, chiudi, artista, tre, caduta }); RITRATTO.monta({ apri, chiudi, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta }); INAUGURA.monta({ apri, chiudi, tre, caduta });
     if (BABELE.arrivo()) return;
     if (caduta) return; // dopo una chiusura si riparte sempre dalla copertina
-    try { if (sessionStorage.getItem('ipiero-torna')) return tre(); } catch (e) { } // chi ha appena cambiato architettura torna in città da solo
+    try { if (sessionStorage.getItem('ipiero-torna') || hash.startsWith('gioco-')) return tre(); } catch (e) { } // chi ha appena cambiato architettura torna in città da solo
     if (qui) artista(qui); else if (hash === 'artisti') CERCA.apri(); else if (hash === 'negozio') NEGOZIO.apri(); else if (hash === 'aa29') aa29(); else if (hash === 'spazi') SPAZI_P.apri(); else if (hash === 'bookshop') CATA.bookshop(apri);
   };
   return L;
