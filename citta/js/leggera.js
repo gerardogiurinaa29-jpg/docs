@@ -13,6 +13,8 @@ const LEGGERA = (() => {
   L.regge = () => { const k = +leggi(KO) || 0; if (k > (+leggi(TOT) > 2 ? 1 : 0)) scrivi(KO, k > 1 ? k - 1 : null); };
   // se la grafica ricca scorre a fatica, la volta dopo si parte da quella misurata
   L.modesta = () => { if (!leggi(KO)) scrivi(KO, 1); };
+  // a che punto era l'avvio e, se c'è stato un errore, quale: alla riapertura si legge in copertina, così basta uno screenshot
+  const DOVE = 'ipiero-3d-dove', dove = caduta ? leggi(DOVE) : null; scrivi(DOVE, null); L.tappa = t => scrivi(DOVE, t || null); L.guasto = e => scrivi(DOVE, 'errore ' + String(e && e.message || e).slice(0, 90) + ' ' + ((String(e && e.stack || '').match(/\/js\/([\w-]+\.js)[^:]*:(\d+)/) || []).slice(1).join(' ')));
   L.torna = innocua => { scrivi(CHI, innocua ? null : 1); via = true; location.reload(); }; let via = false, attivo = false;
   // il segno resta solo finché il 3D è acceso e in primo piano: uscire o cambiare app non conta come chiusura improvvisa
   const segna = si => { if (attivo && !via) scrivi(CHI, si ? 1 : null); };
@@ -45,7 +47,7 @@ const LEGGERA = (() => {
 
     // il 3D, solo a richiesta
     const tre = () => {
-      attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.livello = +leggi(KO) > 1 ? 1 : 0; L.ricca = /[?&]ricca\b/.test(location.search); /* pesa il triplo e su iPhone faceva chiudere la pagina: solo per prova */ SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Entra in città'; $('#eCerca').hidden = $('#eSpazi').hidden = false;
+      attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.livello = +leggi(KO) > (+leggi(TOT) > 0 ? 0 : 1) || /[?&]leggera\b/.test(location.search) ? 1 : 0; /* dopo una chiusura si riparte subito leggeri, senza aspettare la seconda */ L.ricca = /[?&]ricca\b/.test(location.search); /* pesa il triplo e su iPhone faceva chiudere la pagina: solo per prova */ SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Entra in città'; $('#eCerca').hidden = $('#eSpazi').hidden = false;
       B.classList.remove('leggera'); ['pArt', 'pSpa', 'pGus', 'pLib', 'pNeg', 'pMus', 'p3D', 'pNota'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); $('#eEntra').hidden = false; $('#eEntra').after($('#eCerca'), $('#eSpazi'), $('#eVisita')); porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
     };
     const b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };
@@ -53,7 +55,7 @@ const LEGGERA = (() => {
     const inCitta = () => { try { sessionStorage.setItem('ipiero-torna', '1'); } catch (e) { } tre(); }; if (qui) b('p3D', 'sec', 'Entra in città', inCitta); RUOLO.suEntra = r => { inCitta(); try { sessionStorage.setItem('ipiero-torna', r); } catch (e) { } };
     $('#eVisita').textContent = 'Guarda il video con Senecio'; $('#eVisita').onclick = visita; $('#eEntra').hidden = $('#eCerca').hidden = $('#eSpazi').hidden = true;
     b('pArt', 'pr', qui ? 'Le opere di ' + qui.n : 'Cerca un artista', qui ? () => artista(qui) : () => CERCA.apri()); if (!qui) $('#pArt').className = 'lieve'; b('pSpa', 'lieve', 'Trova uno spazio', () => SPAZI_P.apri()); b('pGus', 'lieve', 'Confida i tuoi gusti a Senecio', () => CONSIGLI.apri()); b('pLib', 'lieve', 'Bookshop', () => CATA.bookshop(apri)); porte.append($('#eVisita')); $('#eVisita').className = 'lieve'; MUSICA.monta(); RUOLO.monta({ artista, apri, chiudi });
-    const nota = el('p', '', caduta ? 'La città si è chiusa da sola: il telefono aveva finito la memoria. Tocca «Entra in città»: si riapre più leggera e riparti da dove eri.' : 'Dal computer la città si vede ancora più definita.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); if (caduta) porte.prepend(nota); else porte.append(nota); porte.hidden = false;
+    const nota = el('p', '', caduta ? (dove && dove.startsWith('errore') ? 'La città non si è aperta. Tocca «Entra in città» per riprovare.' : 'La città si è chiusa da sola: il telefono aveva finito la memoria. Tocca «Entra in città»: si riapre più leggera e riparti da dove eri.') + (dove ? ' (Si è fermata qui: ' + dove + ')' : '') : 'Dal computer la città si vede ancora più definita.'); nota.id = 'pNota'; nota.setAttribute('role', 'status'); if (caduta) porte.prepend(nota); else porte.append(nota); porte.hidden = false;
     IDEE.monta({ apri, chiudi, artista, tre, caduta }); RITRATTO.monta({ apri, chiudi, tre, caduta }); AVATAR.monta({ apri, chiudi, tre }); INCONTRI.monta({ apri, chiudi, tre, caduta }); INAUGURA.monta({ apri, chiudi, tre, caduta });
     if (BABELE.arrivo()) return;
     if (caduta) return; // dopo una chiusura si riparte sempre dalla copertina

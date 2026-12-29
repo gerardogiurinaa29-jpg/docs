@@ -1,7 +1,7 @@
 // Cielo, luci, camere e interfaccia.
 {
 const { V, lerp } = K, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const passoCar = async (p, t) => { $('#barra i').style.width = p + '%'; $('#fase').textContent = t; await new Promise(r => setTimeout(r, 30)); };
+const passoCar = async (p, t) => { LEGGERA.tappa(p < 100 ? t : null); $('#barra i').style.width = p + '%'; $('#fase').textContent = t; await new Promise(r => setTimeout(r, 30)); };
 let renderer; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .5, 9000); UCCELLI.cam = cam;
 const PC = matchMedia('(pointer:fine)').matches && Math.min(screen.width, screen.height) >= 700; let resa, infos, infosAttiva = false;
 const comandiFilm = () => { const su = (q, f) => { $(q).onclick = f; }; su('#fPrec', () => FILM.vai(-1)); su('#fSucc', () => FILM.vai(1)); su('#fPausa', () => FILM.pausa()); su('#fEsci', () => FILM.chiudi(false)); su('#fMuto', () => { SUONO.silenzia(!SUONO.muta); $('#fMuto').textContent = SUONO.muta ? 'Voce spenta' : 'Voce accesa'; }); };
@@ -254,7 +254,7 @@ const avvia = async () => {
   renderer.toneMapping = THREE.CustomToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; sun.shadow.mapSize.setScalar(PC ? 4096 : LEGGERA.livello ? 1024 : 2048); if (!PC) { K.alleggerisci(); if (!LEGGERA.ricca) renderer.capabilities.maxTextureSize = LEGGERA.livello ? 1024 : 2560; } if (minimo) { prx = PC ? 1 : prx; livello = PC || LEGGERA.livello ? 6 : 1; } K.ALTO = MATERIA.sa(renderer) && !PC; /* le foto dei materiali, compresse, pesano meno dei disegni: sempre accese */ if (K.ALTO) prx = NITORE.punti(LEGGERA.livello ? 1 : 2); prxAlto = prx; pm = new THREE.PMREMGenerator(renderer);
   NITIDO.max = PC ? 8 : K.ALTO ? 4 : 3; NITIDO.raggio = PC ? 9 : K.ALTO ? 7 : 6; K.HD = PC ? 2 : 1; CITTA.HD = PC ? 2 : 1; K.AN = Math.min(PC || K.ALTO ? 16 : 8, renderer.capabilities.getMaxAnisotropy()); CITTA.gente = PC ? 460 : K.ALTO ? 130 : minimo ? 100 : 160; CITTA.folla = PC ? 560 : K.ALTO ? 190 : minimo ? 100 : 180; const gl = renderer.getContext(); if (!minimo && renderer.capabilities.isWebGL2 && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) { resa = RESA.crea(renderer); if (!PC) resa.ao = Math.min(screen.width, screen.height) >= 380; }
   await Promise.race([Promise.all([document.fonts.load('400 40px Oswald'), document.fonts.load('400 16px Figtree'), document.fonts.load('600 40px Figtree')]).catch(() => { }), new Promise(r => setTimeout(r, 2500))]);
-  try { await CITTA.costruisci(renderer, scene, passoCar); } catch (e) { console.error(e); tentativi(null); return errore('La città non si è aperta per intero su questo telefono. Puoi visitarla in video con Senecio.'); }
+  try { await CITTA.costruisci(renderer, scene, passoCar); } catch (e) { console.error(e); LEGGERA.guasto(e); tentativi(null); return errore('La città non si è aperta per intero su questo telefono. Puoi visitarla in video con Senecio.'); }
   // schermo della Videoarte
   if (CITTA.schermo) { const v = document.createElement('video'); Object.assign(v, { src: 'video/piazza.mp4', muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); const m = CITTA.schermo.material; m.map = CITTA.mat.arte.map.clone(); m.map.repeat.set(.25, .14); m.map.offset.set(.5, .055); MUSEO.proporzioni(m, 19.6 / 11); const ok = () => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.userData.film(v); m.needsUpdate = true; }; v.addEventListener('playing', ok, { once: true }); const p = () => v.play().catch(() => { }); p(); addEventListener('pointerdown', p, { once: true }); }
   const voce = (dove, a, b, f) => { const li = el('button', 'voce'); li.append(el('b', '', a), el('span', '', b)); li.onclick = f; $(dove).append(li); return li; };
@@ -300,5 +300,5 @@ const avvia = async () => {
   setInterval(() => { if (modo !== 'cammina' || document.hidden || !document.body.classList.contains('dentro')) return; const r = MONDO.interno ? VITA.ritorno : io.y < 1 ? io : null; if (r) try { localStorage.setItem('ipiero-qui', JSON.stringify({ x: r.x, z: r.z, yaw: r.yaw, t: Date.now() })); } catch (e) { } }, 3000);
   requestAnimationFrame(ciclo); setTimeout(() => tentativi(null), 20000);
 };
-avvia();
+avvia().catch(e => { console.error(e); LEGGERA.guasto(e); errore('La città non si è aperta per intero. Ricarica la pagina.'); });
 }
