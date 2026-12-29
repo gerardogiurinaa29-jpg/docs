@@ -74,7 +74,7 @@ const LINGUE = (() => {
     for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C) for (const f of ['fillText', 'strokeText']) {
       const vero = C.prototype[f]; C.prototype[f] = function (s, x, y, max) {
         const giusto = (t, X, Y) => max === undefined ? vero.call(this, t, X, Y) : vero.call(this, t, X, Y, max);
-        s = String(s); const t = L.di(s); if (t === s) return giusto(s, x, y);
+        s = String(s); const t = L.qui !== 'it' && esatte.get('tela:' + s) || L.di(s); if (t === s) return giusto(s, x, y);
         const w0 = this.measureText(s).width, ls = this.letterSpacing; if (ls && !/^(en|zh|es|fr|pt|id)$/.test(L.qui)) this.letterSpacing = '0px';
         const w1 = this.measureText(t).width, k = w1 > w0 * 1.12 ? w0 * 1.12 / w1 : 1;
         if (k === 1) giusto(t, x, y); else { this.save(); this.translate(x, y); this.scale(k, k); vero.call(this, t, 0, 0); this.restore(); }
