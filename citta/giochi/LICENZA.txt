@@ -7,6 +7,7 @@ quadro-neve: Pieter Bruegel il Vecchio, Cacciatori nella neve, 1565. File "Piete
 quadro-icaro: Pieter Bruegel il Vecchio (attribuito), La caduta di Icaro, 1558 circa. File "Pieter Bruegel de Oude - De val van Icarus.jpg".
 quadro-zattera: Théodore Géricault, La zattera della Medusa, 1819. File "JEAN LOUIS THÉODORE GÉRICAULT - La Balsa de la Medusa (Museo del Louvre, 1818-19).jpg".
 quadro-oro: Tiziano, Danae, 1545 circa. File "Tizian 011.jpg".
+quadro-bosch: Hieronymus Bosch, Il giardino delle delizie, 1490-1500. File "The Garden of Earthly Delights by Bosch High Resolution.jpg".
 quadro-ninfee: Claude Monet, Lo stagno delle ninfee, 1899. File "Claude Monet - Water Lilies and Japanese Bridge.jpg".
 quadro-notte: Vincent van Gogh, Notte stellata, 1889. File "Van Gogh - Starry Night - Google Art Project.jpg".
 quadro-meninas: Diego Velázquez, Las Meninas, 1656. File "Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg".
