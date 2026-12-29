@@ -27,7 +27,7 @@ const ruotina = (R, w, c, cm = '#d8dade') => { const k = off(); k.cil('opaco', 0
 // ---------- pose di chi guida ----------
 const gx = (K0, b, x, y = 0, z = 0) => K0.giraOsso(b, x, y, z);
 // siede: bacino nel punto s, mani e piedi nei punti dati (coordinate del mezzo)
-const siede = (P, s, o) => { P.ossa[0].position.set(s[0], s[1], s[2]); P.ossa[0].updateMatrix(); gx(P, 0, 0, 0, 0); if (o.giro) gx(P, 0, 0, o.giro, 0); if (o.sch) { gx(P, O.S0, o.sch); gx(P, O.TESTA, -o.sch * .8); } if (o.piedi) o.piedi.forEach((q, i) => P.piede(!!i, V(...q), o.pol ? V(...o.pol[i]) : V(i ? -.35 : .35, .5, 1))); if (o.mani) o.mani.forEach((q, i) => q && P.mano(!!i, V(...q), o.polM ? V(...o.polM[i]) : V(i ? -.7 : .7, -.8, -.2))); };
+const siede = (P, s, o) => { P.ossa[0].position.set(s[0], s[1], s[2]); P.ossa[0].updateMatrix(); gx(P, 0, 0, 0, 0); if (o.giro) gx(P, 0, 0, o.giro, 0); if (o.sch) { gx(P, O.S0, o.sch); gx(P, O.TESTA, -o.sch * .8); } if (o.prima) o.prima(); if (o.piedi) o.piedi.forEach((q, i) => P.piede(!!i, V(...q), o.pol ? V(...o.pol[i]) : V(i ? -.35 : .35, .5, 1))); if (o.mani) o.mani.forEach((q, i) => q && P.mano(!!i, V(...q), o.polM ? V(...o.polM[i]) : V(i ? -.7 : .7, -.8, -.2))); };
 // in piedi: come da fermo, con piccoli aggiustamenti
 const inPiedi = (P, s, o) => { siede(P, [s[0], s[1] + P.bacino - (o.giu || .04), s[2]], o); if (o.piedi) due(s => P.pianta(s < 0, o.punte ? o.punte[s < 0 ? 1 : 0] : o.giro || 0)); };
 

@@ -11,14 +11,14 @@ const GIOCHI3D = { fatti: {}, attivo: null,
     { id: 'restauro', file: 'gioco-restauro', nome: 'Las Meninas', anno: '1656', artista: 'Diego Velázquez', quadro: 'meninas', dove: 'Museo del Prado, Madrid', sotto: 'Pulisci il capolavoro annerito e riportalo alla luce' },
     { id: 'onda', file: 'gioco-onda', nome: 'La grande onda di Kanagawa', anno: '1831', artista: 'Katsushika Hokusai', quadro: 'onda', dove: 'Metropolitan Museum, New York, e altri musei', sotto: 'Governa la barca e non farti travolgere' },
     { id: 'vespa', file: 'gioco-vespa', nome: 'La ragazza con l’orecchino di perla', anno: '1665', artista: 'Johannes Vermeer', quadro: 'ragazza', dove: 'Mauritshuis, L’Aia', sotto: 'È legata sul tetto di una Cinquecento in fuga: riprendila in Vespa' },
-    { id: 'ladro', file: 'gioco-ladro', nome: 'L’urlo', anno: '1893', artista: 'Edvard Munch', quadro: 'urlo', dove: 'Nasjonalmuseet, Oslo', sotto: 'Di notte nel museo, fra le torce dei guardiani, a rubare un capolavoro' },
+    { id: 'ladro', fermo: 1, file: 'gioco-ladro', nome: 'L’urlo', anno: '1893', artista: 'Edvard Munch', quadro: 'urlo', dove: 'Nasjonalmuseet, Oslo', sotto: 'Di notte nel museo, fra le torce dei guardiani, a rubare un capolavoro' },
     { id: 'ninfee', file: 'gioco-ninfee', nome: 'Lo stagno delle ninfee', anno: '1899', artista: 'Claude Monet', quadro: 'ninfee', dove: 'Princeton University Art Museum', sotto: 'Regata in gondola tra le ninfee e il ponte giapponese' },
     { id: 'falso', file: 'gioco-falso', nome: 'La ronda di notte', anno: '1642', artista: 'Rembrandt', quadro: 'ronda', dove: 'Rijksmuseum, Amsterdam', sotto: 'Vero o falso? Trova l’indizio e batti il martello' },
-    { id: 'viandante', file: 'gioco-rupe', nome: 'Viandante sul mare di nebbia', anno: '1818', artista: 'Caspar David Friedrich', quadro: 'viandante', dove: 'Hamburger Kunsthalle, Amburgo', sotto: 'Scala la torre a mani nude prima che salga la nebbia' },
+    { id: 'viandante', fermo: 1, file: 'gioco-rupe', nome: 'Viandante sul mare di nebbia', anno: '1818', artista: 'Caspar David Friedrich', quadro: 'viandante', dove: 'Hamburger Kunsthalle, Amburgo', sotto: 'Scala la torre a mani nude prima che salga la nebbia' },
     { id: 'icaro', file: 'gioco-icaro', nome: 'La caduta di Icaro', anno: '1558', artista: 'Pieter Bruegel il Vecchio', quadro: 'icaro', dove: 'Musei reali di belle arti, Bruxelles', sotto: 'Vola tra il sole e il mare con ali di cera' },
-    { id: 'neve', file: 'gioco-neve', nome: 'Cacciatori nella neve', anno: '1565', artista: 'Pieter Bruegel il Vecchio', quadro: 'neve', dove: 'Kunsthistorisches Museum, Vienna', sotto: 'Battaglia a palle di neve prima che faccia buio' },
-    { id: 'zattera', file: 'gioco-zattera', nome: 'La zattera della Medusa', anno: '1819', artista: 'Théodore Géricault', quadro: 'zattera', dove: 'Museo del Louvre, Parigi', sotto: 'Resta a galla e fatti vedere dalla nave' },
-    { id: 'oro', file: 'gioco-oro', nome: 'Danae e la pioggia d’oro', anno: '1545', artista: 'Tiziano', quadro: 'oro', dove: 'Museo di Capodimonte, Napoli', sotto: 'Sei la pioggia d’oro: scendi tra nuvole e drappi' }
+    { id: 'neve', fermo: 1, file: 'gioco-neve', nome: 'Cacciatori nella neve', anno: '1565', artista: 'Pieter Bruegel il Vecchio', quadro: 'neve', dove: 'Kunsthistorisches Museum, Vienna', sotto: 'Battaglia a palle di neve prima che faccia buio' },
+    { id: 'zattera', fermo: 1, file: 'gioco-zattera', nome: 'La zattera della Medusa', anno: '1819', artista: 'Théodore Géricault', quadro: 'zattera', dove: 'Museo del Louvre, Parigi', sotto: 'Resta a galla e fatti vedere dalla nave' },
+    { id: 'oro', fermo: 1, file: 'gioco-oro', nome: 'Danae e la pioggia d’oro', anno: '1545', artista: 'Tiziano', quadro: 'oro', dove: 'Museo di Capodimonte, Napoli', sotto: 'Sei la pioggia d’oro: scendi tra nuvole e drappi' }
   ] };
 // le stampe dei capolavori: solo le opere con che il museo lascia libere anche per la vendita (citta/giochi/PERMESSI.md). Le stampa I-Piero.
 // Tre misure, spedizione in Italia compresa: [chiave, nome, euro]. L'ordine e i Piero li gestisce la cassa (CASSA.vendi in cassa.js): qui non si incassa nulla.
@@ -28,7 +28,8 @@ window.GIOCHI3D_ATTIVO = () => GIOCHI3D.attivo;
 GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
 GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };
 {
-let aprendo = false; const pronti = GIOCHI3D.lista;
+// fermo = tolto dall'isola finché non è rifatto bene
+GIOCHI3D.lista = GIOCHI3D.lista.filter(g => !g.fermo); let aprendo = false; const pronti = GIOCHI3D.lista;
 GIOCHI3D.apri = async id => { const g = GIOCHI3D.lista.find(g => g.id === id), A = GIOCHI3D.regia; if (!g || aprendo || GIOCHI3D.attivo) return; aprendo = true; GIOCHI3D.suono && GIOCHI3D.suono.sveglia(); A.suggerisci('Sto preparando il gioco…');
   try { await window.CARICA(['gioco-motore', 'gioco-storie']); GIOCHI3D.suono.sveglia(); await window.CARICA([g.file]); await GIOCHI3D.avvia(g, GIOCHI3D.fatti[id]); } catch (e) { console.warn('gioco', id, e); if (GIOCHI3D.attivo) GIOCHI3D.esci(); A.suggerisci('Il gioco non si è caricato. Controlla la connessione e riprova.'); } aprendo = false; };
 // nella pagina dei premi: i videogiochi stanno in cima
