@@ -1,0 +1,22 @@
+// I videogiochi della città. Qui c'è solo l'elenco e la porta d'ingresso: il motore e i quattro giochi si caricano quando si apre un gioco.
+// Per aggiungere un gioco: una riga in GIOCHI3D.lista e un file gioco-….js che chiama GIOCHI3D.aggiungi(id, gioco).
+const GIOCHI3D = { fatti: {}, attivo: null,
+  isola: 'Isola dei Prodigi', // il nome dell'isola dei giochi: si cambia solo qui
+  lista: [
+    { id: 'onda', file: 'gioco-onda', nome: 'La Grande Onda', sotto: 'Hokusai. Governa la barca e non farti travolgere' }
+  ] };
+GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
+GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };
+{
+let aprendo = false; const pronti = GIOCHI3D.lista;
+GIOCHI3D.apri = async id => { const g = GIOCHI3D.lista.find(g => g.id === id), A = GIOCHI3D.regia; if (!g || aprendo || GIOCHI3D.attivo) return; aprendo = true; GIOCHI3D.suono && GIOCHI3D.suono.sveglia(); A.suggerisci('Sto preparando il gioco…');
+  try { await window.CARICA(['gioco-motore']); GIOCHI3D.suono.sveglia(); await window.CARICA([g.file]); await GIOCHI3D.avvia(g, GIOCHI3D.fatti[id]); } catch (e) { console.warn('gioco', id, e); if (GIOCHI3D.attivo) GIOCHI3D.esci(); A.suggerisci('Il gioco non si è caricato. Controlla la connessione e riprova.'); } aprendo = false; };
+// nella pagina dei premi: i videogiochi stanno in cima
+const monta = GIOCO.monta; GIOCO.monta = A => { monta(A); GIOCHI3D.regia = A; const { el } = A, pg = document.getElementById('gioco'), t = el('h3', '', GIOCHI3D.isola), n = el('p', 'nota'), q = el('div', 'carte'), primo = pg.querySelector('h3'); q.id = 'giochi3d'; pg.insertBefore(t, primo); pg.insertBefore(n, primo); pg.insertBefore(q, primo);
+  const st = document.createElement('style'); st.textContent = '#giochi3d .carta{position:relative;min-height:150px;justify-content:flex-end}#giochi3d .carta img{position:absolute;inset:0;height:100%;aspect-ratio:auto}#giochi3d .carta::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 25%,#120b06e6 78%)}#giochi3d .carta b,#giochi3d .carta span{position:relative;z-index:1}#giochi3d .carta b{font:400 23px/1.1 Oswald,sans-serif;color:var(--oro)}#giochi3d .carta span{color:#fff3df}'; document.head.append(st);
+  // un indirizzo che finisce con #gioco-onda porta dritto al gioco, appena si è in città
+  const diretto = GIOCHI3D.lista.find(g => location.hash === '#gioco-' + g.id); if (diretto) { const id = setInterval(() => { if (!document.body.classList.contains('dentro') || !GUARDAROBA.corpo()) return; clearInterval(id); setTimeout(() => GIOCHI3D.apri(diretto.id), 700); }, 300); }
+  const apri = GIOCO.apri; GIOCO.apri = () => { const o = ABITA.video(); n.textContent = o < PREMI.videoGiorno ? `Fino a ${PREMI.video} Piero per partita, al massimo ${PREMI.videoGiorno} al giorno. Oggi: ${o}.` : 'Per oggi hai già vinto tutti i Piero dei videogiochi. Puoi giocare quanto vuoi e battere il tuo record.';
+    q.replaceChildren(...pronti.map(g => { const c = el('button', 'carta'), i = el('img'); i.src = '../citta/giochi/' + g.id + '.jpg'; i.alt = ''; i.loading = 'lazy'; c.append(i, el('b', '', g.nome), el('span', '', g.sotto)); c.onclick = () => GIOCHI3D.apri(g.id); return c; })); apri(); };
+};
+}

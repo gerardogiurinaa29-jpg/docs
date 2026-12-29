@@ -7,6 +7,8 @@ const PREMI = {
   galleriaUnaVolta: true, // true: ogni galleria paga una volta sola. false: una volta al giorno
   sosta: 12,          // per quanti secondi bisogna guardare le opere
   gioco: 10,          // finire un gioco sulle opere
+  video: 10,          // il massimo che si vince in una partita ai videogiochi
+  videoGiorno: 30,    // il massimo che si vince ai videogiochi in un giorno, sommando tutte le partite
   ritorno: 10,        // tornare il giorno dopo
   parla: 25,          // parlare con un artista nella sua galleria (serve il servizio degli incontri)
   invito: 30,         // chi riceve l'invito entra in città per la prima volta (inviti.js)
@@ -35,6 +37,9 @@ const ABITA = (() => {
   const gia = id => A.fatto('galleria:' + id) || PREMI.galleriaUnaVolta && S.gallerie.includes(id);
   // paga un gesto una volta al giorno. Restituisce quanto, oppure 0
   A.paga = (tipo, chi = '') => { oggi(); const k = tipo + ':' + chi; if (S.fatti[k] || !PREMI[tipo] || tipo === 'galleria' && gia(chi)) return 0; S.fatti[k] = 1; if (tipo === 'galleria' && !S.gallerie.includes(chi)) S.gallerie.push(chi); salva(); return PREMI[tipo]; };
+  // i videogiochi pagano secondo la bravura, fino al massimo del giorno. Restituisce quanti Piero ha dato davvero
+  A.video = () => { oggi(); return +S.fatti['video:oggi'] || 0; };
+  A.pagaVideo = n => { oggi(); const v = Math.max(0, Math.min(Math.round(n), PREMI.video, PREMI.videoGiorno - A.video())); if (v) { S.fatti['video:oggi'] = A.video() + v; salva(); } return v; };
   // fermarsi davanti alle opere: il tempo corre solo da fermi o quasi, e solo guardando
   let chi = '', tempo = 0; A.guarda = (id, fermo, dt) => { if (!id) { tempo = max0(tempo - dt); return 0; } if (id !== chi) { chi = id; tempo = 0; } if (fermo && !gia(id)) tempo += dt; if (tempo < PREMI.sosta) return 0; tempo = 0; return A.paga('galleria', id); }; const max0 = v => v > 0 ? v : 0;
   A.quanto = id => id && id === chi && !gia(id) ? tempo / PREMI.sosta : 0;
