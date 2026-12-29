@@ -15,6 +15,8 @@ quadro-urlo: Edvard Munch, L’urlo, 1893. File "Edvard Munch, 1893, The Scream,
 quadro-viandante: Caspar David Friedrich, Viandante sul mare di nebbia, 1818 circa. File "Caspar David Friedrich - Wanderer above the sea of fog.jpg".
 quadro-onda: Katsushika Hokusai, La grande onda di Kanagawa, 1831 circa. File "Tsunami by hokusai 19th century.jpg".
 quadro-lattaia: Johannes Vermeer, La lattaia, 1658 circa. File "Johannes Vermeer - Het melkmeisje - Google Art Project.jpg".
+quadro-goya: Francisco Goya, La famiglia di Carlo IV, 1800 circa. File "La familia de Carlos IV, por Francisco de Goya.jpg".
+posto-goya, posto-meninas, posto-ronda: figure ritagliate dagli stessi tre dipinti; il fondo dietro di loro è ricostruito (Segment Anything e LaMa, licenza Apache 2.0).
 Las Meninas, La ronda di notte: schiarite per leggersi sullo schermo. L’urlo: senza la fascia rossa del bordo destro.
 
 onda.jpg: veduta del gioco stesso.

@@ -4,6 +4,7 @@ const GIOCHI3D = { fatti: {}, attivo: null,
   isola: 'Isola dei Prodigi', // il nome dell'isola dei giochi: si cambia solo qui
   // fuori si legge sempre l'opera, mai il nome del gioco: nome = titolo dell'opera, poi anno e artista; quadro = citta/giochi/quadro-….jpg (piccolo) e quadro-…-g.jpg (definito)
   lista: [
+    { id: 'posto', file: 'gioco-posto', nome: 'La famiglia di Carlo IV', anno: '1800', artista: 'Francisco Goya', quadro: 'goya', sotto: 'Le figure sono scese dal quadro: rimettile al loro posto' },
     { id: 'perla', file: 'gioco-perla', nome: 'Notte stellata', anno: '1889', artista: 'Vincent van Gogh', quadro: 'notte', sotto: 'Vola sui nastri di vento, di stella in stella, fino alla luna' },
     { id: 'tetti', file: 'gioco-tetti', nome: 'La Gioconda', anno: '1503', artista: 'Leonardo da Vinci', quadro: 'gioconda', sotto: 'L’hanno rubata: insegui il ladro sopra i tetti della città' },
     { id: 'restauro', file: 'gioco-restauro', nome: 'Las Meninas', anno: '1656', artista: 'Diego Velázquez', quadro: 'meninas', sotto: 'Pulisci il capolavoro annerito e riportalo alla luce' },
