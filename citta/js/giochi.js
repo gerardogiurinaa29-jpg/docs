@@ -5,7 +5,8 @@ const GIOCHI3D = { fatti: {}, attivo: null,
   lista: [
     { id: 'onda', file: 'gioco-onda', nome: 'La Grande Onda', sotto: 'Hokusai. Governa la barca e non farti travolgere' },
     { id: 'viandante', file: 'gioco-rupe', nome: 'La rupe', sotto: 'Friedrich. Scala a mani nude sopra il mare di nebbia' },
-    { id: 'neve', file: 'gioco-neve', nome: 'La battaglia di neve', sotto: 'Bruegel. Tira ai paesani prima che faccia buio' }
+    { id: 'neve', file: 'gioco-neve', nome: 'La battaglia di neve', sotto: 'Bruegel. Tira ai paesani prima che faccia buio' },
+    { id: 'icaro', file: 'gioco-icaro', nome: 'Icaro', sotto: 'Bruegel. Vola tra il sole e il mare con ali di cera' }
   ] };
 GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
 GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };
