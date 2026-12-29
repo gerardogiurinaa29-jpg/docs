@@ -1,18 +1,22 @@
 // Vetri veri: dietro ogni finestra e ogni vetrina c'è una stanza calcolata in prospettiva, con pareti, pavimento, luci e opere.
 // Lungo i viali, al piano terra, le gallerie degli artisti sono costruite davvero e ci si entra a piedi dalla porta.
-const VETRI = { U: { uArt: { value: null }, uMis: { value: null }, uL: null, notte: null }, posti: [], gallerie: [] };
+const VETRI = { U: { uArt: { value: null }, uMis: { value: null }, uL: null, notte: null, veglia: { value: .62 }, piove: { value: 0 }, tG: { value: 0 } }, posti: [], gallerie: [] };
 VETRI.prepara = () => {
-  VETRI.U.uL = GAL.uL; VETRI.U.notte = CITTA.U.notte; VETRI.U.uArt.value = GAL.txAtlante;
+  VETRI.U.uL = GAL.uL; VETRI.U.notte = CITTA.U.notte; VETRI.U.tG = CITTA.U.t; VETRI.U.uArt.value = GAL.txAtlante;
   const n = ARTISTI.length, d = new Uint8Array(n * 4); ARTISTI.forEach((a, i) => d.set([a.w / 312 * 255, a.h / 312 * 255, 0, 255], i * 4)); const t = new THREE.DataTexture(d, n, 1); t.needsUpdate = true; VETRI.U.uMis.value = t;
 };
 // ciò che si specchia nei vetri: il palazzo di fronte con le sue finestre, il cielo sopra i tetti, il selciato
 VETRI.specchio = `float vsH(vec2 n){ return fract(sin(dot(n,vec2(12.9898,78.233)))*43758.5453); }
-vec3 vSpecchio(vec3 p,vec3 r,float nt){ float l=max(length(r.xz),.05); vec2 e=r.xz/l; float D=11.,h=p.y+r.y/l*D,s=dot(p.xz+e*D,vec2(.72,.69)); float b=floor(s/14.8),te=15.5+3.*vsH(vec2(b,3.)); vec3 cie=mix(mix(vec3(.80,.88,.95),vec3(.24,.45,.80),smoothstep(0.,.7,r.y)),vec3(.012,.02,.055),smoothstep(.3,1.,nt)); vec3 tin=mix(${ABITO.forme && ABITO.forme.nuova ? 'vec3(.60,.61,.62),vec3(.74,.74,.72)' : 'vec3(.46,.33,.24),vec3(.55,.50,.42)'},vsH(vec2(b,7.)))*mix(.62,.035,smoothstep(.2,1.,nt));
+vec3 vSpecchio(vec3 p,vec3 r,float nt){ float l=max(length(r.xz),.05); vec2 e=r.xz/l; float D=11.,h=p.y+r.y/l*D,s=dot(p.xz+e*D,vec2(.72,.69)); float b=floor(s/14.8),te=15.5+3.*vsH(vec2(b,3.)); vec3 cie=mix(mix(vec3(.80,.88,.95),vec3(.24,.45,.80),smoothstep(0.,.7,r.y)),vec3(.012,.02,.055),smoothstep(.3,1.,nt)); cie=mix(cie,mix(vec3(1.05,.52,.26),vec3(.26,.34,.56),smoothstep(0.,.55,r.y)),smoothstep(.12,.32,nt)*(1.-smoothstep(.36,.75,nt))*.85); vec3 tin=mix(${ABITO.forme && ABITO.forme.nuova ? 'vec3(.60,.61,.62),vec3(.74,.74,.72)' : 'vec3(.46,.33,.24),vec3(.55,.50,.42)'},vsH(vec2(b,7.)))*mix(.62,.035,smoothstep(.2,1.,nt));
  vec2 g=vec2(s/3.7,(h-4.6)/3.7),c=floor(g),q=abs(fract(g)-.5); float w=max(fwidth(g.x),fwidth(g.y))+.02, fi=(1.-smoothstep(.17-w,.17+w,q.x))*(1.-smoothstep(.30-w,.30+w,q.y))*step(0.,g.y); vec3 lu=mix(vec3(.10,.12,.14),step(.45,vsH(c+b))*vec3(1.5,.95,.42),smoothstep(.3,1.,nt)); vec3 o=mix(tin*(.9+.2*step(.94,fract(g.y))),lu,fi); if(h<4.6) o=mix(tin*.7,mix(vec3(.30,.27,.22),vec3(.36,.27,.17),smoothstep(.2,1.,nt)),(1.-smoothstep(.34,.36,abs(fract(s/3.7)-.5)))*step(.5,h)*step(h,3.8)); if(h<0.) o=mix(vec3(.42,.40,.37),vec3(.05,.05,.07),smoothstep(.2,1.,nt)); return mix(o,cie,smoothstep(te-.12,te+.12,h)); }
+// gocce di pioggia sul vetro, in metri: quelle ferme, e quelle che colano lasciando la scia. xy = quanto piegano la luce, z = quanta acqua c'è
+vec3 vGocce(vec2 p,float t,float f){ vec3 o=vec3(0.); for(int i=0;i<2;i++){ float S=i==0?26.:47.; vec2 q=p*S+float(i)*7.3,c=floor(q); float h=vsH(c+.5),h2=vsH(c+3.7),v=fract(h2+t*.02*(.4+h)); vec2 m=fract(q)-.5-(vec2(h,h2)-.5)*.5; float r=(.10+.22*h2)*smoothstep(0.,.12,v)*(1.-smoothstep(.9,1.,v))*step(h,.62*f); float l=length(m*vec2(1.,.86)); if(l<r){ o.xy+=m/max(r,.01)*.55; o.z=max(o.z,1.-smoothstep(.75,1.,l/r)*.4); } }
+ float X=p.x*7.,k=floor(X),g=vsH(vec2(k,2.)); if(g<.7*f){ float y=p.y+t*(.10+.22*vsH(vec2(k,5.)))+g*9.,P=1.7+g,c=floor(y/P),z=y-c*P,w=.5+(vsH(vec2(k,c))-.5)*.5+.05*sin(p.y*19.+k)+.03*sin(p.y*43.+c); vec2 m=vec2((fract(X)-w)/7.,z-.05); float r=.0095,l=length(m*vec2(1.,.62)); if(l<r){ o.xy=m/r*vec2(.8,.5); o.z=1.; } else if(z>.05&&z<.6){ float a=abs(m.x)/(r*.55*(1.-z/.62)); if(a<1.){ o.x+=sign(m.x)*a*.35; o.z=max(o.z,.5*(1.-a)); } } }
+ return o; }
 float vFres(float c){ return .115+.885*pow(1.-clamp(c,0.,1.),4.2); }
 `;
 const _vetriGLSL = VETRI.specchio + `
-uniform sampler2D uArt,uMis; uniform float uL,notte; float vChi,vViva; varying vec3 vWp,vWn;
+uniform sampler2D uArt,uMis; uniform float uL,notte,veglia,piove,tG; vec3 vGo=vec3(0.); float vChi,vViva; varying vec3 vWp,vWn;
 float vh(float n){ return fract(sin(n*12.9898+4.1)*43758.5453); }
 float vo(float d){ return 1.-.5*exp(-max(d,0.)/.4); }
 vec3 vTela(float s,float y,float L,float seme,vec3 muro,float lod,float grande,float quante){
@@ -53,8 +57,8 @@ wq=instanceMatrix*wq; wn=mat3(instanceMatrix)*wn;
 vWp=(modelMatrix*wq).xyz; vWn=mat3(modelMatrix)*wn;`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', _vetriGLSL + 'void main() {').replace('#include <emissivemap_fragment>', `
 { float mk=texture2D(emissiveMap,vEmissiveMapUv).r, vetD=1., vetO=1.; vec3 N=normalize(vWn),vv=vWp-cameraPosition; float dist=length(vv); vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5)); T*=dFdx(vMapUv.x)*dot(dFdx(vWp),T)+dFdy(vMapUv.x)*dot(dFdy(vWp),T)<0.?-1.:1.;
-  totalEmissiveRadiance=vec3(0.); if(mk>.02&&abs(N.y)<.5){ vec3 d=vv/dist; d=vec3(dot(d,T),d.y,max(.02,-dot(d,N))); d/=length(d); vec2 g=vMapUv*vec2(${cx}.,${cy}.); vec3 c; float seme,lit;
-  ${casa ? `seme=floor(g.x)+floor(g.y)*17.3; lit=step(vh(seme+.31),.62)*smoothstep(.12,.7,notte); vec3 q=vec3(fract(g.x)*${W.toFixed(1)},fract(g.y)*${H.toFixed(1)},0.); float giorno=.21*(1.-notte*.92);
+  totalEmissiveRadiance=vec3(0.); if(mk>.02&&abs(N.y)<.5){ vec3 d=vv/dist; d=vec3(dot(d,T),d.y,max(.02,-dot(d,N))); if(piove>.02&&dist<16.){ vGo=vGocce(vec2(dot(vWp,T),vWp.y),tG,piove)*smoothstep(16.,7.,dist); d.xy-=vGo.xy*.55; } d/=length(d); vec2 g=vMapUv*vec2(${cx}.,${cy}.); vec3 c; float seme,lit;
+  ${casa ? `seme=floor(g.x)+floor(g.y)*17.3; lit=step(vh(seme+.31),veglia)*smoothstep(0.,.10,notte-.22-.42*vh(seme+.77)); vec3 q=vec3(fract(g.x)*${W.toFixed(1)},fract(g.y)*${H.toFixed(1)},0.); float giorno=.21*(1.-notte*.92);
     if(dist<150.) c=vStanza(q,d,vec3(${W.toFixed(1)},${H.toFixed(1)},4.4),seme,dist,1.,lit); else c=vec3(.42,.36,.28); c=mix(c,vec3(.42,.36,.28),smoothstep(100.,150.,dist)); c*=giorno+lit*vec3(1.05,.8,.5);
     { float o=abs(fract(g.x)-.5)*${W.toFixed(1)}+d.x/d.z*.12*sign(fract(g.x)-.5),r=vh(seme+6.); if(r<.6){ float te=smoothstep(${quale === 'torre' ? '.72,.76' : '.3,.33'},o); vec3 tc=(r<.35?vec3(.8,.76,.68):r<.48?vec3(.5,.16,.14):vec3(.26,.34,.36))*(.72+.28*sin(o*95.)); c=mix(c,tc*(giorno*1.2+lit*vec3(.7,.5,.3)),te*.93); } }
     /* il vetro sta sedici centimetri dentro il muro: di lato si vede lo spessore, in alto scende l'ombra */
@@ -65,7 +69,7 @@ vWp=(modelMatrix*wq).xyz; vWn=mat3(modelMatrix)*wn;`);
     if(o>39.5){ float k=floor(o)-40.,n=mod(k,3.)+1.; vChi=floor(k/3.+.01)-1.; L=n*3.7; sx=(g.x-4.*floor(o)-(n>2.5?0.:1.))*3.7; seme=k*1.37+3.; }
     vec3 q=vec3(sx,max(.02,vWp.y-.08),0.); if(dist<170.) c=vStanza(q,d,vec3(L,hb-.35,5.4),seme,dist,0.,1.); else c=vec3(.62,.5,.36); c=mix(c,vec3(.6,.49,.36),smoothstep(120.,170.,dist)); c*=vec3(1.04,.97,.86)*(.58+.36*notte); }
     roughnessFactor=.04; metalnessFactor=.06; diffuseColor.rgb*=1.-mk;`}
-  totalEmissiveRadiance=c*uL*mk; { vec3 vd=vv/dist, oN=dot(N,vd)>0.?-N:N; oN=normalize(oN+vec3(vh(floor(g.x)+floor(g.y)*7.)-.5,vh(floor(g.x)*3.+floor(g.y)*5.)-.5,vh(floor(g.x)*11.+floor(g.y))-.5)*.035); float fr=vFres(-dot(vd,oN)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vSpecchio(vWp,reflect(vd,oN),notte),${casa ? (ABITO.forme && ABITO.forme.nuova ? '(.26+.74*fr)' : '(.10+.90*fr)') : 'fr*.85'}*mk*smoothstep(190.,120.,dist)); totalEmissiveRadiance*=vetD*vetO; } } }`); };
+  totalEmissiveRadiance=c*uL*mk; { vec3 vd=vv/dist, oN=dot(N,vd)>0.?-N:N; oN=normalize(oN+vGo.x*T*.5+vec3(0.,vGo.y*.5,0.)+vec3(vh(floor(g.x)+floor(g.y)*7.)-.5,vh(floor(g.x)*3.+floor(g.y)*5.)-.5,vh(floor(g.x)*11.+floor(g.y))-.5)*.035); float fr=vFres(-dot(vd,oN)); totalEmissiveRadiance=mix(totalEmissiveRadiance,vSpecchio(vWp,reflect(vd,oN),notte),${casa ? (ABITO.forme && ABITO.forme.nuova ? '(.26+.74*fr)' : '(.10+.90*fr)') : 'fr*.85'}*mk*smoothstep(190.,120.,dist)); totalEmissiveRadiance*=1.+vGo.z*(vGo.y>0.?.55:-.28); totalEmissiveRadiance*=vetD*vetO; } } }`); };
   m.customProgramCacheKey = () => 'vetri-' + quale;
 };
 
