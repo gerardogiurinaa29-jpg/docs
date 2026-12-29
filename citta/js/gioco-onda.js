@@ -99,7 +99,7 @@ const faiVetri = () => { vetri = []; const g = new THREE.SphereGeometry(.42, 28,
 
 // ---------- i livelli: [altezza dell'onda, quanto è lontano il varco] ----------
 const LIV = [
-  { nome: 'Onda lunga', onde: [[6, 16], [7.5, 19], [9, 21]], w: [10, 9.5, 9], c: 9.5, mare: .75, piove: .25, chiude: .35, deriva: 0, peso: 1 },
+  { nome: 'Onda lunga', onde: [[5, 13], [6.5, 16], [8, 18]], w: [12, 11.5, 11], c: 8.8, mare: .7, piove: .2, chiude: .2, deriva: 0, peso: 1 },
   { nome: 'Burrasca', onde: [[9, 19], [11, 21], [13, 18]], w: [10.5, 9.5, 9], c: 10.6, mare: 1.05, piove: .7, chiude: .75, deriva: .9, peso: 3 },
   { nome: 'La Grande Onda', onde: [[12, 23], [14, 25], [20, 21]], w: [8.5, 8, 7.5], c: 11.8, mare: 1.3, piove: 1, chiude: 1.1, deriva: 1.7, peso: 6 }
 ];
