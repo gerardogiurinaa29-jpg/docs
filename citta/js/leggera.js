@@ -9,8 +9,8 @@ const LEGGERA = (() => {
   const caduta = !!leggi(CHI); if (caduta) { scrivi(KO, Math.min(2, (+leggi(KO) || 0) + 1)); scrivi(TOT, (+leggi(TOT) || 0) + 1); } scrivi(CHI, null);
   // le misure di prima scambiavano i caricamenti per lentezza: si riparte una volta da capo
   if (leggi('ipiero-3d-misura') !== '3') { scrivi(KO, caduta ? 1 : null); scrivi(TOT, caduta ? 1 : null); scrivi('ipiero-3d-misura', 3); }
-  // una visita di cinque minuti senza chiusure fa risalire di un gradino la definizione della volta dopo; dopo tre chiusure ci si ferma al gradino di mezzo
-  L.regge = () => { const k = +leggi(KO) || 0; if (k > (+leggi(TOT) > 2 ? 1 : 0)) scrivi(KO, k > 1 ? k - 1 : null); };
+  // una visita di cinque minuti senza chiusure fa risalire di un gradino la definizione della volta dopo; dopo una chiusura ci si ferma al gradino di mezzo
+  L.regge = () => { const k = +leggi(KO) || 0; if (k > (+leggi(TOT) > 0 ? 1 : 0)) scrivi(KO, k > 1 ? k - 1 : null); };
   // se la grafica ricca scorre a fatica, la volta dopo si parte da quella misurata
   L.modesta = () => { if (!leggi(KO)) scrivi(KO, 1); };
   // a che punto era l'avvio e, se c'è stato un errore, quale: alla riapertura si legge in copertina, così basta uno screenshot
@@ -47,7 +47,7 @@ const LEGGERA = (() => {
 
     // il 3D, solo a richiesta
     const tre = () => {
-      attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.livello = +leggi(KO) > (+leggi(TOT) > 0 ? 0 : 1) || /[?&]leggera\b/.test(location.search) ? 1 : 0; /* dopo una chiusura si riparte subito leggeri, senza aspettare la seconda */ L.ricca = /[?&]ricca\b/.test(location.search); /* pesa il triplo e su iPhone faceva chiudere la pagina: solo per prova */ SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Entra in città'; $('#eCerca').hidden = $('#eSpazi').hidden = false;
+      attivo = true; segna(true); { let buoni = 0; const o = setInterval(() => { if (!document.hidden && ++buoni >= 30) { clearInterval(o); L.regge(); } }, 10000); } L.ricca = /[?&]ricca\b/.test(location.search); L.livello = +leggi(KO) > (+leggi(TOT) > 0 ? 0 : 1) || /[?&]leggera\b/.test(location.search) || !L.ricca && (/iPhone|iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 1 : 0; /* su iPhone e iPad si entra sempre leggeri: metà della memoria; ?ricca chiede la grafica piena */ /* dopo una chiusura si riparte subito leggeri, senza aspettare la seconda */ L.ricca = /[?&]ricca\b/.test(location.search); /* pesa il triplo e su iPhone faceva chiudere la pagina: solo per prova */ SUONO.zitto(); document.querySelectorAll('.foglio').forEach(f => f.hidden = true); ['#nomi', '#aaW', '#aaX', '#aaT'].forEach(q => $(q).replaceChildren()); $('#oGuida').className = 'sec'; $('#eVisita').textContent = 'Entra con Senecio'; $('#eEntra').textContent = 'Entra in città'; $('#eCerca').hidden = $('#eSpazi').hidden = false;
       B.classList.remove('leggera'); ['pArt', 'pSpa', 'pGus', 'pLib', 'pNeg', 'pMus', 'p3D', 'pNota'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); $('#eEntra').hidden = false; $('#eEntra').after($('#eCerca'), $('#eSpazi'), $('#eVisita')); porte.hidden = true; $('#carica').hidden = false; vIng.pause(); vIng.removeAttribute('src'); vIng.load(); carica3D();
     };
     const b = (id, cls, t, f) => { const e = el('button', cls, t); e.id = id; e.onclick = f; porte.append(e); };
