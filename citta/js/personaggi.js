@@ -1,4 +1,13 @@
-// I personaggi fra cui scegliere, divisi per categorie. Ognuno si scarica solo quando lo si sceglie (cartella personaggi/).
+// Gli avatar fra cui scegliere: persone comuni, due o tre per tipo. Chi vuole essere se stesso parte dalla propria foto (somiglianza.js).
+const SCELTE = [
+  ['Uomo', [['Male_Adult_08', 'In camicia'], ['Business_Male_02', 'In abito blu'], ['Male_Adult_12', 'In jeans']]],
+  ['Donna', [['Female_Adult_05', 'In giacca rosa'], ['Female_Party_02', 'Con i ricci'], ['Business_Female_03', 'In tailleur']]],
+  ['Ragazzo', [['ragazzo_tuta', 'In tuta'], ['ragazzo_cappuccio', 'Col cappuccio'], ['Male_Adult_04', 'Con la felpa']]],
+  ['Ragazza', [['ragazza_felpa', 'Con la felpa'], ['ragazza_verde', 'In verde'], ['ragazza_salopette', 'In salopette']]],
+  ['Bambino', [['Bimbo_01', 'In blu'], ['Bimbo_02', 'In arancione']]],
+  ['Bambina', [['Bimba_01', 'In rosa'], ['Bimba_02', 'Con il velo']]]
+];
+// Personaggi non più fra le scelte. I file restano nella cartella personaggi/: alcuni abiti dell'armadio vengono da qui.
 const PERSONAGGI = [
   ['Gente di città', null, []], // le persone della città: sono in avatar.js
   ['Di ogni età', '', [['nonno', 'Il nonno'], ['nonna', 'La nonna'], ['ragazzo_tuta', 'Ragazzo in tuta'], ['ragazza_felpa', 'Ragazza con la felpa'], ['ragazzo_cappuccio', 'Ragazzo col cappuccio'], ['ragazza_salopette', 'Ragazza in salopette'], ['ragazza_verde', 'Ragazza in verde'], ['tunica_bianca', 'In tunica bianca']]],
@@ -14,3 +23,6 @@ const PERSONAGGI = [
   ['Punk, rock e strani', '', [['punk', 'Il punk'], ['punk_lei', 'La punk'], ['rockettaro', 'Il rockettaro'], ['arlecchino', 'Arlecchino'], ['latta', 'Robot di latta'], ['astronauta', 'Astronauta'], ['marziano', 'Il marziano']]]
 ];
 const NUOVI = new Map(PERSONAGGI.flatMap(c => c[2])), VISO = k => k === 'io' && AVATAR.mio() ? AVATAR.mio().viso : (NUOVI.has(k) ? 'personaggi/' : 'umani/') + k + '-v.jpg';
+// chi aveva scelto un personaggio che non c'è più ritrova una persona comune
+const avatarValido = (() => { const si = new Set(SCELTE.flatMap(c => c[1].map(p => p[0]))), lei = /^(nonna|ragazza|frida|artemisia|morisot|curie|ipazia|cubista_lei|turbante|rinascimento|sirena|sfinge|arpia|gatta|ologrammi|fioraia|dama|signora|ballerina|rabbina|suora|pastora|amish_lei|murshida|monaca|jaina|miko|iyalorixa|mudang|punk_lei)/;
+  return k => k === 'io' || si.has(k) || PERSONE.some(p => p[0] === k) ? k : lei.test(k) ? SCELTE[1][1][0][0] : SCELTE[0][1][0][0]; })();

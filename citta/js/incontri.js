@@ -66,7 +66,7 @@ const INCONTRI = (() => {
   const arrivo = (id, v) => {
     let o = persone.get(id); const nuovo = !o; if (nuovo) { if (persone.size >= MAX) return; const e = el('div', 'nomeO'); e.append(el('i'), el('b')); E.append(e); o = { el: e, x: 0, z0: 0, y: 0, a: 0, fase: 0, passo: 0, inc: 0, sem: .7, al: 1, c: null, vis: false, si: v.si, abito: '', e: num(v.e) }; persone.set(id, o); }
     const p = String(v.p || '').split(',').map(num), z = String(v.z || 'c'), salto = nuovo || z !== o.z; Object.assign(o, { n: AVATAR.pulito(v.n) || 'Ospite', z, d: String(v.d || '').slice(0, 60), mx: num(p[0]), mz: num(p[1]), my: num(p[2]), ma: num(p[3]) }); if (salto) o.salta = true;
-    const ab = v.k + '|' + v.v; if (ab !== o.abito) { o.abito = ab; GENTE.vestiOspite(o, String(v.k), /^#[0-9a-f]{6}$/i.test(v.v) ? v.v : ''); } o.el.lastChild.textContent = o.n;
+    const ab = v.k + '|' + v.v; if (ab !== o.abito) { o.abito = ab; GENTE.vestiOspite(o, avatarValido(String(v.k)), /^#[0-9a-f]{6}$/i.test(v.v) ? v.v : ''); } o.el.lastChild.textContent = o.n;
     if (v.si !== o.si) { o.si = v.si; const t = SALUTI[v.s]; if (t) { o.detto = 5; o.el.firstChild.textContent = t; if (!vedo(o)) H.suggerisci(`${o.n}: ${t}`); } }
     if (nuovo && nodo) H.suggerisci(o.n + ' è in città con te'); if (nuovo || salto) aggiorna();
   };

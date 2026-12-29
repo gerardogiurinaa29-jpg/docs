@@ -10,12 +10,12 @@ const PERSONE = [
   ['Male_Adult_13', 'Con il gilet a rombi'], ['Female_Adult_14', 'Con il cappotto'], ['Business_Male_04', 'Con il panciotto'], ['Female_Adult_13', 'In camicetta']];
 
 const AVATAR = (() => {
-  const CHI = 'ipiero-registrato', PERSONA = 'ipiero-persona', DONO = 100, NT = 9, A = {};
+  const CHI = 'ipiero-registrato', PERSONA = 'ipiero-persona', DONO = 100, A = {};
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
   const pulito = A.pulito = s => String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
   let H = null, io = mem(CHI), scelto = null, dopo = null, da = ''; if (!io || !pulito(io.nome)) io = null; else io.nome = pulito(io.nome);
-  Object.defineProperty(A, 'nome', { get: () => io ? io.nome : '' }); A.persona = () => Object.assign({ k: PERSONE[2][0], v: '' }, mem(PERSONA));
+  Object.defineProperty(A, 'nome', { get: () => io ? io.nome : '' }); A.persona = () => { const p = Object.assign({ k: PERSONE[2][0], v: '' }, mem(PERSONA)); p.k = avatarValido(p.k); return p; };
 
   const f = el('section', 'foglio'); f.id = 'registraF'; f.hidden = true;
   f.innerHTML = '<div class="testa"><div class="capo"><button class="sec" id="reIndietro" type="button">‹ Indietro</button><button class="x" data-chiudi aria-label="Chiudi">×</button></div></div><form><h2></h2><p class="t"></p><label for="reNome">Il nome del tuo avatar</label><input id="reNome" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Il tuo nome, o un nome d’arte"><p class="err" role="alert"></p><h3>Chi vuoi essere</h3><div class="az volti"></div><div class="az"><button class="pr" type="submit"></button></div><p class="nota">Nome e avatar restano su questo dispositivo. Non servono email né password. I Piero sono di prova e non hanno valore.</p></form><div class="fatto" hidden><h2></h2><div class="grande"><strong></strong><span></span></div><div class="az"></div></div>';
@@ -28,7 +28,7 @@ const AVATAR = (() => {
   campo.addEventListener('focus', adatta); campo.addEventListener('blur', adatta); if (vv) { vv.addEventListener('resize', adatta); vv.addEventListener('scroll', adatta); }
   q('[type=submit]').addEventListener('pointerdown', e => e.preventDefault()); q('[type=submit]').addEventListener('mousedown', e => e.preventDefault());
 
-  const volti = () => { const G = (A.mio() ? [['Il tuo avatar', '', [['io', 'Ti somiglia']]]] : []).concat(PERSONAGGI.slice(1), [[PERSONAGGI[0][0], '', PERSONE.slice(1, H.tutte ? PERSONE.length : NT)]]); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
+  const volti = () => { const G = (A.mio() ? [['Il tuo avatar', '', [['io', 'Ti somiglia']]]] : []).concat(SCELTE.map(([t, L]) => [t, '', L])); if (!G.some(g => g[2].some(p => p[0] === scelto))) scelto = PERSONE[2][0];
     q('.volti').replaceChildren(...G.flatMap(([t, , L]) => [el('h4', '', t), ...L.map(([k, t]) => { const b = el('button', 'viso'), m = new Image(); b.type = 'button'; m.loading = 'lazy'; m.alt = ''; m.src = VISO(k); b.append(m, el('span', '', t)); b.dataset.k = k; b.setAttribute('aria-pressed', k === scelto); b.onclick = () => { scelto = k; q('.volti').querySelectorAll('.viso').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === k)); }; return b; })])); };
   // l'avatar fatto dalla propria foto (somiglianza.js). Gli altri dispositivi ne ricevono solo l'abito, mai il viso
   let mio; A.mio = () => mio === undefined ? mio = mem('ipiero-io') : mio; A.mioCambia = () => { mio = undefined; }; A.perAltri = k => k !== 'io' ? k : A.mio() ? A.mio().o.corpo : PERSONE[2][0];
