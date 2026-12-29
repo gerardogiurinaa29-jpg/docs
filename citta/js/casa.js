@@ -70,7 +70,7 @@ const CASA = (() => {
     <div role="tabpanel" data-p="muro" hidden><div class="colori mu"></div><p class="nota mu2"></p></div>
     <div role="tabpanel" data-p="cornice" hidden><div class="scorri co"></div><div class="opzC"><h3>Larghezza</h3><div class="fila la"></div><div class="pas"><h3>Passepartout</h3><div class="fila pa"></div><div class="colori pc" style="margin-top:9px"></div></div></div></div>
     <p class="nota sotto"></p><div class="az"><button class="sec tieni">Tieni per confrontare</button><button class="sec salva">Salva l’immagine</button><button class="sec link">Manda il link</button></div><div class="prove" hidden></div>
-    <div class="fine"><h3>Ti piace?</h3><div class="az"><button class="pr compra">Compra quest’opera</button><a class="posta">Chiedi con questa cornice</a><a href="tel:${TEL}">Chiama 089 301397</a></div><p class="nota">Cornici e passepartout sono esempi: se li vuoi, la galleria ti dice se può fornirli e quanto costano.</p></div><input type="file" accept="image/*" hidden></div>`;
+    <div class="fine"><h3>Ti piace?</h3><div class="az"><button class="pr compra">Compra quest’opera</button><a class="posta">Chiedi con questa cornice</a><a href="tel:${TEL}">Chiama 089 301397</a></div><p class="nota">Cornici e passepartout sono esempi: se li vuoi, la galleria ti dice se può fornirli e quanto costano. Anche quelli si pagano in Piero fino a metà.</p></div><input type="file" accept="image/*" hidden></div>`;
   document.body.append(F);
   const q = s => F.querySelector(s), tela = q('.vista'), ctx = tela.getContext('2d'), linea = q('#casaL'), larg = q('#casaW'), file = q('[type=file]');
   let ora = null, foto = null, posto = null, blob = null, turno = 0, base = null, davanti = null, muro = null, tara = null, da = null, scala = 0, prove = [];
@@ -138,9 +138,10 @@ const CASA = (() => {
   }, 'image/jpeg', .9);
   const indirizzo = () => { const p = new URLSearchParams({ casa: ora.o.k, s: st.s === 'mia' ? 'salotto' : st.s, w: st.w.slice(1), c: st.c, l: st.l, p: st.p, pc: st.pc.slice(1) }); return `${DOCS}citta/?${p}`; };
   q('.link').onclick = () => IDEE.manda(`Guarda come sta a casa: ${ora.o.t}, di ${ora.o.a.n}\n${indirizzo()}`);
-  const posta = ({ o, m }) => { const t = CORNICI.tipo(st.c), c = t.id === 'no' ? 'senza cornice' : `con cornice ${t.n.toLowerCase()}${t.cassetta ? '' : ' ' + CORNICI.LARGHE.find(l => l[0] === st.l)[1].toLowerCase()}${!t.cassetta && st.p ? ` e passepartout di ${st.p} cm (${CARTE.find(p => p[0] === st.pc)[1].toLowerCase()})` : ''}`; return `mailto:${POSTA}?subject=${encodeURIComponent(`Informazioni su «${o.t}», di ${o.a.n}`)}&body=${encodeURIComponent(`Buongiorno,\nho provato a casa mia «${o.t}», di ${o.a.n}${m.ind ? '' : ` (${m.testo})`}, ${c}.\n\nMi dite ${m.ind ? 'misure, ' : ''}prezzo, disponibilità e costo di spedizione${t.id === 'no' ? '' : ', e se potete fornirla con questa cornice'}?\n\n${indirizzo()}\n\nIl mio nome:\nIl mio telefono:\n`)}`; };
+  const conCornice = () => { const t = CORNICI.tipo(st.c); return t.id === 'no' ? 'senza cornice' : `con cornice ${t.n.toLowerCase()}${t.cassetta ? '' : ' ' + CORNICI.LARGHE.find(l => l[0] === st.l)[1].toLowerCase()}${!t.cassetta && st.p ? ` e passepartout di ${st.p} cm (${CARTE.find(p => p[0] === st.pc)[1].toLowerCase()})` : ''}`; };
+  const posta = ({ o, m }) => { const t = CORNICI.tipo(st.c), c = conCornice(); return `mailto:${POSTA}?subject=${encodeURIComponent(`Informazioni su «${o.t}», di ${o.a.n}`)}&body=${encodeURIComponent(`Buongiorno,\nho provato a casa mia «${o.t}», di ${o.a.n}${m.ind ? '' : ` (${m.testo})`}, ${c}.\n\nMi dite ${m.ind ? 'misure, ' : ''}prezzo, disponibilità e costo di spedizione${t.id === 'no' ? '' : ', e se potete fornirla con questa cornice'}?\n\n${indirizzo()}\n\nIl mio nome:\nIl mio telefono:\n`)}`; };
 
-  q('.compra').onclick = () => { const o = ora.o; CAMMINO.compra({ a: o.a, i: +o.k.split('-').pop(), k: o.k, t: o.t }); };
+  q('.compra').onclick = () => { const o = ora.o; CAMMINO.compra({ a: o.a, i: +o.k.split('-').pop(), k: o.k, t: o.t, cornice: st.c === 'no' ? '' : conCornice() }); };
 
   // ---------- AR Quick Look: collegamento nascosto con un'immagine dentro, come vuole Safari ----------
   const ponte = el('a'); ponte.rel = 'ar'; ponte.style.display = 'none'; ponte.append(el('img')); document.body.append(ponte);

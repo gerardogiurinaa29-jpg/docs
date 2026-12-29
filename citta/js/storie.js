@@ -132,7 +132,7 @@ const OPP = [
     { id: 'eredita', t: 'Consulenza ed eredità', film: ['eredita'], p: ['Avvocati, commercialisti e fiscalisti che conoscono l’arte.', 'Anche per lasciare la collezione, o lo spazio, a chi viene dopo.'] } ] },
   { g: 'Per tutti', c: [
     { id: 'recensioni', t: 'Il tuo giudizio conta', film: ['recensione', 'studio'], v: 'recensioni', p: ['La recensione del visitatore conta come il giudizio di critici e curatori.', 'Critici e curatori in città ci saranno, e la loro voce sta accanto alla tua.', 'Ogni recensione ti fa guadagnare Piero.'], az: ['recensisci', 'Scrivi una recensione di prova'] },
-    { id: 'piero', t: 'Guadagnare Piero', film: ['amici', 'forziere', 'oggetti'], v: 'piero', p: ['Li guadagna chi abita la città: ti fermi davanti alle opere, giochi, torni il giorno dopo.', 'Pagano fino al 50% di un’opera, e poi cataloghi, e-book e oggetti d’artista.', 'Sono crediti della piattaforma: non si cambiano in denaro.'], az: ['gioco', 'Come si guadagna'] },
+    { id: 'piero', t: 'Guadagnare Piero', film: ['amici', 'forziere', 'oggetti'], v: 'piero', p: ['Li guadagna chi abita la città: ti fermi davanti alle opere, giochi, torni il giorno dopo.', 'Pagano fino al 50% di tutto ciò che compri: opere, cornici, stampe, cataloghi, servizi.', 'Sono crediti della piattaforma: non si cambiano in denaro.'], az: ['gioco', 'Come si guadagna'] },
     { id: 'semplice', t: 'Comprare arte è semplice', film: ['prima', 'parete', 'visore'], v: 'semplice', p: ['Come Booking e Airbnb per i viaggi e Amazon per gli acquisti: un posto solo, dove scegliere è facile.', 'Con i Piero paghi fino al 50% del prezzo.', 'La quotazione tiene conto di mostre, anni di attività, cataloghi e ore di lavoro sull’opera.', 'Prima provi l’opera sulla tua parete, a misura reale.'], n: 'Booking, Airbnb e Amazon sono citati solo come paragone e non hanno rapporti con I-Piero.', az: ['conto', 'Calcola con i Piero'] },
     { id: 'oggetti', t: 'Oggetti d’artista', film: ['oggetti', 'libri'], p: ['L’artista sceglie una sua opera e vede subito i gadget: tazza, maglietta, borsa, foulard, ombrello, cover.', 'Si acquisteranno anche con i Piero.'], az: ['gadget', 'Crea i gadget da un’opera'] },
     { id: 'libri', t: 'Bookshop', film: ['libri'], p: ['Cataloghi e riviste d’arte, su carta o in e-book.', 'Anche questi si pagano con i Piero.'] },
@@ -149,7 +149,7 @@ const NODI = [
   { n: 'Critici e curatori', da: 'Letture, scelte, visite agli studi.', ha: 'Artisti da scoprire, ovunque si trovino.', o: 'critici' },
   { n: 'Senecio', da: 'Ascolto, consigli, incontri.', ha: 'I gusti di chi passa, per presentare meglio la volta dopo.', o: 'incontro' },
   { n: 'Casa d’Aste e Market', da: 'Un luogo dove comprare e rivendere.', ha: 'Opere certificate e pubblico collegato.', o: 'aste' },
-  { n: 'Piero', da: 'Fino al 50% del prezzo di un’opera.', ha: 'Torna in circolo a ogni acquisto.', o: 'piero' },
+  { n: 'Piero', da: 'Fino al 50% del prezzo di ciò che compri.', ha: 'Torna in circolo a ogni acquisto.', o: 'piero' },
   { n: 'Museo', da: 'Memoria: le opere scelte restano.', ha: 'Le indicazioni di pubblico, mercato, critica e Senecio.', o: 'collezione' },
   { n: 'Scuole', da: 'Occhi nuovi.', ha: 'Il museo in classe, corsi e masterclass.', o: 'scuola' },
   { n: 'Mostre reali', da: 'Un QR accanto all’opera.', ha: 'La mostra continua in città anche dopo la chiusura.', o: 'galleria' }
