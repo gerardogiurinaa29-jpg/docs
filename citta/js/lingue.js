@@ -55,7 +55,7 @@ const LINGUE = (() => {
   };
 
   // ---- le schermate
-  const ATTR = ['placeholder', 'aria-label', 'title', 'alt'], testi = new WeakMap(), attr = new WeakMap(), SALTA = /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
+  const ATTR = ['placeholder', 'aria-label', 'title', 'alt', 'label'], testi = new WeakMap(), attr = new WeakMap(), SALTA = /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
   const nodo = n => {
     const p = n.parentNode; if (!p || SALTA.test(p.nodeName) || p.closest && p.closest('[translate="no"]')) return;
     const m = testi.get(n), src = m && m[1] === n.data ? m[0] : n.data; if (m && m[1] === n.data && m[2] === L.qui) return;
