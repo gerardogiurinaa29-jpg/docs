@@ -4,7 +4,7 @@
 const CASSA = {
   PIERO_MAX: .5,        // parte massima del prezzo pagabile in Piero
   // Eccezioni per tipo di acquisto, per esempio { catalogo: .05 }. Chi non è qui segue PIERO_MAX. Spazi e affitti non passano dalla cassa
-  QUOTE: {},
+  QUOTE: { catalogo: .05 }, // sui libri con ISBN lo sconto di legge è di norma al 5% (legge 128 del 2011): in attesa della scelta di chi gestisce la città
   PIERO_EURO: 1,        // quanto vale un Piero come sconto, in euro
   COMMISSIONE: .05,     // commissione di I-Piero su ogni vendita, calcolata sul prezzo intero, Piero compresi
   LA_PAGA: 'vende',     // 'vende': si toglie dall'incasso di chi vende. 'compra': si aggiunge al totale di chi compra
