@@ -135,7 +135,7 @@ html body #aiuto{bottom:calc(92px + var(--sb))}html body #leva{bottom:calc(94px 
  html body #giu button{min-width:0;padding:0 9px}html body #senecio h2{font-size:23px}}
 @media(max-width:389px){html body #su{left:8px}html body #su button{padding:0 6px;font-size:13px}}
 @media(max-width:350px){html body #giu button{padding:0 5px;font-size:11.5px}}
-@media(max-height:500px){html body #aiuto{bottom:calc(12px + var(--sb))}html body #qui{top:calc(60px + var(--st))}html body #leva{bottom:calc(12px + var(--sb))}html body.dentro #entra{left:auto;right:calc(104px + env(safe-area-inset-right,0px));transform:none;bottom:calc(76px + var(--sb))}html body.dentro #entra2{left:auto;right:calc(104px + env(safe-area-inset-right,0px));transform:none;bottom:calc(140px + var(--sb))}html body:is(.stanza,.galleria) #bAvatar{visibility:hidden}}
+@media(max-height:500px){html body #aiuto{bottom:calc(12px + var(--sb))}html body #qui{top:calc(60px + var(--st))}html body #leva{bottom:calc(12px + var(--sb))}html body.dentro #entra{left:auto;right:calc(104px + env(safe-area-inset-right,0px));transform:none;bottom:calc(76px + var(--sb))}html body.dentro #entra2{left:auto;right:calc(104px + env(safe-area-inset-right,0px));transform:none;bottom:calc(140px + var(--sb))}html body:is(.stanza,.galleria,.uscita) #bAvatar{visibility:hidden}}
 
 /* telefono in affanno, o sfocatura non disponibile: stesso disegno, vetro più scuro */
 body.vetro-lieve{--v-tinta:#0c1626c7}

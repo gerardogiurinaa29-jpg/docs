@@ -1827,6 +1827,7 @@ LINGUE.metti('bn', {"Città I-Piero in 3D":"I-Piero থ্রিডি শহর
 "Terracotta":"পোড়ামাটি",
 "Esci dal museo":"জাদুঘর থেকে বেরোন",
 "Esci dalla scultura":"ভাস্কর্য থেকে বেরোন",
+"Esci all’aperto":"খোলা জায়গায় বেরোন",
 "Esci in strada":"রাস্তায় বেরোন",
 "atrio":"অলিন্দ",
 "Torre degli":"মিনার",

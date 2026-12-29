@@ -65,6 +65,7 @@ VETRERIA.blocca = (x, z, m, y) => { _p.set(x, 0, z).applyMatrix4(LInv); const X 
 const ostacoli = [];
 // due isolotti sul lato del mare aperto, uno per torre, con una passerella ciascuno
 const SCOGLI = [-1, 1].map(s => ({ t: s * 4.5 / 96 * TAU, r: 122, R: 20 })), suScoglio = (X, Z, m = 1.5) => SCOGLI.some(q => { const S = Math.sin(q.t), C = Math.cos(q.t), l = X * S + Z * C; return l > 88 && (Math.hypot(X - S * q.r, Z - C * q.r) < q.R - m || l < q.r - q.R + 4 && Math.abs(X * C - Z * S) < 3.9 - m * .8); }), suScoglioM = (x, z) => { const X = x - IS.c.x, Z = z - IS.c.z, r = Math.hypot(X, Z); if (r < 88 || r > 144) return false; const c = Math.cos(IS.a), s = Math.sin(IS.a); return suScoglio(X * c - Z * s, X * s + Z * c, .9); };
+VETRERIA.qui = io => { if (!G || MONDO.interno) return null; const e = qui(io.x, io.z) || (VETRERIA.progetti && Math.hypot(io.x - VETRERIA.progetti.c.x, io.z - VETRERIA.progetti.c.z) < VETRERIA.progetti.raggio ? VETRERIA.progetti : null); return e && !e.aperto && (e.dentro || !e.fronte || Math.abs(_p.set(io.x, 0, io.z).applyMatrix4(e.inv).z) < e.fronte + .6) ? e : null; };
 VETRERIA.dentro = io => { if (!G || MONDO.interno || !io || Math.hypot(io.x - IS.c.x, io.z - IS.c.z) > 144) return false; const e = qui(io.x, io.z); return !!e && !e.aperto; };
 VETRERIA.terra = (x, z) => { if (!IS.d) return false; const l = x * IS.d.x + z * IS.d.z, p = x * IS.d.z - z * IS.d.x; return l > 188 && l < IS.r - IS.R + 14 && Math.abs(p) < 3.5 || Math.hypot(x - IS.c.x, z - IS.c.z) < IS.R - 1.5 || suScoglioM(x, z); };
 

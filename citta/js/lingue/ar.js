@@ -1827,6 +1827,7 @@ LINGUE.metti('ar', {"Città I-Piero in 3D":"مدينة I-Piero ثلاثية ال
 "Terracotta":"تراكوتا",
 "Esci dal museo":"اخرج من المتحف",
 "Esci dalla scultura":"اخرج من المنحوتة",
+"Esci all’aperto":"اخرج إلى الهواء الطلق",
 "Esci in strada":"اخرج إلى الشارع",
 "atrio":"البهو",
 "Torre degli":"برج",
