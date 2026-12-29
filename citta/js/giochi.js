@@ -9,7 +9,8 @@ const GIOCHI3D = { fatti: {}, attivo: null,
     { id: 'icaro', file: 'gioco-icaro', nome: 'Icaro', sotto: 'Bruegel. Vola tra il sole e il mare con ali di cera' },
     { id: 'zattera', file: 'gioco-zattera', nome: 'La zattera', sotto: 'Géricault. Resta a galla e fatti vedere dalla nave' },
     { id: 'oro', file: 'gioco-oro', nome: 'La pioggia d’oro', sotto: 'Tiziano. Scendi tra nuvole e drappi fino al grembiule' },
-    { id: 'drago', file: 'gioco-drago', nome: 'Il drago', sotto: 'Paolo Uccello. Cavalca, schiva il fuoco e carica con la lancia' }
+    { id: 'drago', file: 'gioco-drago', nome: 'Il drago', sotto: 'Paolo Uccello. Cavalca, schiva il fuoco e carica con la lancia' },
+    { id: 'tempesta', file: 'gioco-tempesta', nome: 'La tempesta', sotto: 'Turner. Porta il piroscafo in porto tra neve, scogli e muri d’acqua' }
   ] };
 GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
 GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };
