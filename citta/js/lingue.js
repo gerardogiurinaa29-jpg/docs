@@ -3,7 +3,7 @@
 // Le traduzioni sono in js/lingue/xx.js, con la frase italiana come chiave. {0}, {1} sono le parti che cambiano. Una frase senza traduzione resta in italiano.
 // L'elenco sono le dieci lingue più parlate al mondo (Ethnologue 2026, madrelingua e non), più l'italiano.
 const LINGUE = (() => {
-  const VER = '3', L = { elenco: [['it', 'Italiano'], ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو']] };
+  const VER = '5', L = { elenco: [['it', 'Italiano'], ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو']] };
   const TASTO = { it: 'Seleziona lingua', en: 'Select language', zh: '选择语言', hi: 'भाषा चुनें', es: 'Selecciona idioma', ar: 'اختر اللغة', fr: 'Choisir la langue', bn: 'ভাষা বেছে নিন', pt: 'Selecionar idioma', id: 'Pilih bahasa', ur: 'زبان منتخب کریں' };
   const LOCALE = { en: 'en-GB', zh: 'zh-CN', hi: 'hi-IN-u-nu-latn', es: 'es-ES', ar: 'ar-u-nu-latn', fr: 'fr-FR', bn: 'bn-BD-u-nu-latn', pt: 'pt-BR', id: 'id-ID', ur: 'ur-PK-u-nu-latn' };
   const CHI = 'ipiero-lingua', valida = c => L.elenco.some(l => l[0] === c), destra = c => c === 'ar' || c === 'ur';
@@ -26,24 +26,25 @@ const LINGUE = (() => {
   };
   // 1.200 e 3,6 come si scrivono nella lingua scelta
   const numeri = s => { const q = L.qui; if (q === 'es' || q === 'pt' || q === 'id') return s; return s.replace(/(\d),(\d{1,2})(?!\d)/g, q === 'fr' ? '$1,$2' : '$1\u0001$2').replace(/\d{1,3}(?:\.\d{3})+(?!\d)/g, n => n.replace(/\./g, q === 'fr' ? '\u202f' : ',')).replace(/\u0001/g, '.'); };
-  const cerca = (s, giro) => {
+  const cerca = (s, giro, larga) => {
     let v = esatte.get(s); if (v != null) return v;
     if (s.length > 2 && s === s.toUpperCase() && (v = alte.get(s)) != null) return v.toUpperCase();
     for (const m of modelli) {
       if (m.peso < 7 && s.length > 90 || !s.includes(m.segno)) continue; const r = m.re.exec(s); if (!r) continue;
       if (m.nomi.some((n, i) => !r[i + 1] && m.peso < 7)) continue;
+      if (!larga && r.slice(1).some(p => /[\p{Ll}\d]{2}[.!?…] \p{Lu}/u.test(p))) continue; // si è mangiato un'altra frase: prima si prova a dividere
       return m.V.replace(/\{(\d)\}/g, (_, n) => { const i = m.nomi.indexOf('{' + n + '}'); return i < 0 ? '' : parte(r[i + 1], giro + 1); });
     }
     return null;
   };
   // una parte che cambia può contenere a sua volta parole da tradurre
-  const parte = (s, giro) => { const k = s.trim(); if (!k || giro > 4 || !/\p{L}{2}/u.test(k)) return s; const v = traduci(k, giro); return s.replace(k, () => v); };
+  const parte = (s, giro) => { const k = s.trim(); if (!k || giro > 4 || !/\p{L}{2}/u.test(k)) return s; let v = traduci(k, giro); if (v === k && /^\p{Ll}/u.test(k) && (v = alte.get(k.toUpperCase()) || k) !== k) v = v[0].toLowerCase() + v.slice(1); return s.replace(k, () => v); };
   const traduci = (s, giro) => {
     const v = cerca(s, giro); if (v != null) return v; if (giro > 4) return s;
     for (const [taglio, unione] of [[' · ', ' · '], [' | ', ' | ']]) if (s.includes(taglio)) return s.split(taglio).map(p => traduci(p, giro + 1)).join(unione);
     const frasi = s.split(/(?<=[.!?…]) (?=[\p{Lu}«€\d])/u); if (frasi.length > 1) { const t = frasi.map(f => traduci(f, giro + 1)); if (t.some((x, i) => x !== frasi[i])) return t.join(L.qui === 'zh' ? '' : ' '); }
     if (s.length < 160 && s.includes(', ')) { const p = s.split(', '), t = p.map(x => cerca(x, giro + 1) ?? cerca(x[0].toUpperCase() + x.slice(1), giro + 1)); if (t.every(x => x != null)) return t.join(L.qui === 'zh' ? '、' : destra(L.qui) ? '، ' : ', '); }
-    return s;
+    return cerca(s, giro, true) ?? s;
   };
   L.mancanti = null; // new Set() per raccogliere, in prova, ciò che resta in italiano
   L.di = testo => {
