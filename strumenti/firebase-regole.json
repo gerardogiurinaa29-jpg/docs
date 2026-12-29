@@ -38,6 +38,15 @@
           }
         }
       }
+    },
+    "inviti": {
+      "$c": {
+        ".read": "auth!=null&&$c.length===16",
+        "$u": {
+          ".write": "auth!=null&&auth.uid===$u&&$c.length===16&&!data.exists()&&newData.exists()",
+          ".validate": "newData.val()===true"
+        }
+      }
     }
   }
 }

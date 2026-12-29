@@ -59,6 +59,7 @@ p{margin:0;font-weight:500;text-wrap:balance}
 // Toccando il pulsante si passa oltre la porta: lo zoom va verso la cupola in fondo alla via.
 {
   const img = document.getElementById('img'), foto = document.getElementById('foto'), apri = document.getElementById('apri');
+  { const c = new URLSearchParams(location.search).get('invito') || ''; if (/^[a-z0-9]{16}$/.test(c)) apri.href = '../citta/?invito=' + c; } // chi arriva da un invito lo porta con sé
   const CENTRO = { verticale: [.27, .5], larga: [.27, .53] };
   const mira = () => {
     if (!img.naturalWidth) return;
