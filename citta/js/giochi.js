@@ -3,7 +3,8 @@
 const GIOCHI3D = { fatti: {}, attivo: null,
   isola: 'Isola dei Prodigi', // il nome dell'isola dei giochi: si cambia solo qui
   lista: [
-    { id: 'onda', file: 'gioco-onda', nome: 'La Grande Onda', sotto: 'Hokusai. Governa la barca e non farti travolgere' }
+    { id: 'onda', file: 'gioco-onda', nome: 'La Grande Onda', sotto: 'Hokusai. Governa la barca e non farti travolgere' },
+    { id: 'viandante', file: 'gioco-rupe', nome: 'La rupe', sotto: 'Friedrich. Scala a mani nude sopra il mare di nebbia' }
   ] };
 GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
 GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };

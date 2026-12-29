@@ -6,3 +6,5 @@ quadro-viandante.jpg: Caspar David Friedrich, Viandante sul mare di nebbia, 1818
 Riproduzione da Wikimedia Commons, file "Caspar David Friedrich - Wanderer above the sea of fog.jpg".
 
 onda.jpg: veduta del gioco stesso.
+
+roccia.jpg, roccia-n.jpg: fotografia di parete rocciosa «Rock Face 03» di Poly Haven, CC0 1.0 (https://polyhaven.com).
