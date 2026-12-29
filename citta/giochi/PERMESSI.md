@@ -30,3 +30,6 @@ Controllato il 29 dicembre 2026 sui siti dei musei. Le opere sono tutte di pubbl
 | La caduta di Icaro, Bruegel | Musei reali di belle arti, Bruxelles | Il servizio fotografico risulta chiuso a tempo indeterminato |
 
 Questo elenco riassume le pagine dei musei e non è un parere legale.
+
+## Da quale file si stampa
+La grande onda: usare il file del Metropolitan Museum (CC0, 3859 × 2594 punti). Regge bene fino al 50 × 70; per il 70 × 100 serve prima un'immagine più grande dal museo, quindi quel formato per ora non è in vendita.

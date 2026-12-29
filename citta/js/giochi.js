@@ -23,7 +23,7 @@ const GIOCHI3D = { fatti: {}, attivo: null,
 // le stampe dei capolavori: solo le opere con che il museo lascia libere anche per la vendita (citta/giochi/PERMESSI.md). Le stampa I-Piero.
 // Tre misure, spedizione in Italia compresa: [chiave, nome, euro]. L'ordine e i Piero li gestisce la cassa (CASSA.vendi in cassa.js): qui non si incassa nulla.
 // max = quanti formati regge la definizione dell'immagine del museo: 3 tutti, 2 fino al 50 x 70. firma = la dicitura che il museo chiede
-GIOCHI3D.stampe = { formati: [['30x40', '30 × 40 cm', 15], ['50x70', '50 × 70 cm', 25], ['70x100', '70 × 100 cm', 35]], opere: { onda: { max: 3, firma: 'The Metropolitan Museum of Art' }, falso: { max: 3, firma: 'Rijksmuseum, Amsterdam' }, vespa: { max: 3, firma: 'Mauritshuis, The Hague' }, ladro: { max: 3, firma: 'Foto: Børre Høstland, Nasjonalmuseet, CC BY' } } };
+GIOCHI3D.stampe = { formati: [['30x40', '30 × 40 cm', 15], ['50x70', '50 × 70 cm', 25], ['70x100', '70 × 100 cm', 35]], opere: { onda: { max: 2, firma: 'The Metropolitan Museum of Art' }, falso: { max: 3, firma: 'Rijksmuseum, Amsterdam' }, vespa: { max: 3, firma: 'Mauritshuis, The Hague' }, ladro: { max: 3, firma: 'Foto: Børre Høstland, Nasjonalmuseet, CC BY' } } };
 GIOCHI3D.aggiungi = (id, g) => { GIOCHI3D.fatti[id] = g; };
 GIOCHI3D.record = (id, v) => { let r = {}; try { r = JSON.parse(localStorage.getItem('ipiero-record')) || {}; } catch (e) { } if (v === undefined) return r[id]; r[id] = v; try { localStorage.setItem('ipiero-record', JSON.stringify(r)); } catch (e) { } return v; };
 {
