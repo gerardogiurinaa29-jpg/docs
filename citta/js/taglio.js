@@ -13,7 +13,6 @@
     METRO: { fermate: [], qui: null, sgombro: falso, crea: vuoto, vicino: no, anima: vuoto, vai: vuoto, monta: vuoto },
     FESTE: { neve: false, arreda: vuoto, posa: vuoto, cappelli: vuoto, monta: vuoto },
     BALENA: { sopra: null, vista: vuoto, daVolo: no, anima: vuoto, crea: vuoto, scheda: vuoto, monta: vuoto, vicino: no, canto: vuoto },
-    INAUGURA: { vicino: no, anima: vuoto, monta: vuoto, entra: vuoto },
     INCONTRI: { ospiti: [], vicino: no, anima: vuoto, monta: vuoto, apri: vuoto, acceso: false, quanti: zero },
     RITRATTO: { occupato: false, monta: vuoto, banco: { x: 1e6, z: 1e6, vicino: no, crea: vuoto, vai: vuoto, monta: vuoto } },
     UCCELLI: { crea: vuoto, anima: vuoto },

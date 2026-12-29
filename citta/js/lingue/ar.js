@@ -2012,4 +2012,15 @@ LINGUE.metti('ar', {"Città I-Piero in 3D":"مدينة I-Piero ثلاثية ال
 "I tuoi gusti restano su questo dispositivo.":"تبقى أذواقك على هذا الجهاز.",
 "Scegli un motivo":"اختر سببًا",
 "Altre tre opere":"ثلاثة أعمال أخرى",
-"Come nella foto":"كما في الصورة"});
+"Come nella foto":"كما في الصورة",
+"Vernissage fra {0}:{1}, entra":"الافتتاح بعد {0}:{1}، ادخل",
+"Vernissage in corso, entra":"الافتتاح جارٍ الآن، ادخل",
+"In regalo {0} Piero a chi resta in sala almeno {1} minuti.":"{0} Piero هدية لمن يبقى في القاعة {1} دقائق على الأقل.",
+"Hai già ricevuto il regalo di {0} Piero.":"لقد حصلت بالفعل على هدية {0} Piero.",
+"Fra {0}:{1} il tuo regalo: {2} Piero":"هديتك بعد {0}:{1}: {2} Piero",
+"Il regalo di questo vernissage":"هدية هذا الافتتاح",
+"Vieni al vernissage":"تعال إلى الافتتاح",
+"{0} Piero in regalo a chi è presente.":"{0} Piero هدية للحاضرين.",
+"L’avatar dell’artista segue un programma scritto, e il pubblico intorno è animato dal computer.":"تتبع الشخصية الافتراضية للفنان برنامجًا مكتوبًا، والجمهور من حولها يحركه الحاسوب.",
+"Così arriva il regalo. In prova non si aggiunge al saldo":"هكذا تصل الهدية. في التجربة لا تُضاف إلى رصيدك",
+"Chiudi l’avviso":"أغلق الإشعار"});

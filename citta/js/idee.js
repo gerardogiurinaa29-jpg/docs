@@ -1,11 +1,14 @@
 // L'opera del giorno, la mia collezione, la cartolina e il vernissage del mese.
 // Si carica prima del 3D, quindi funziona anche nella versione leggera per telefono. Senza server: collezioni e inviti viaggiano dentro il link.
 
-// Il prossimo vernissage. Finché è null, in città non compare nulla. Per annunciarlo:
-// { titolo: '…', artista: 'm03', inizio: '2027-01-15T18:30:00+01:00', minuti: 60, link: 'https://… (videochiamata, facoltativo)', testo: '…',
+// I vernissage in programma. Finché l'elenco è vuoto, in città non compare nulla. Quello che si vede è il primo non ancora passato, e resta visibile per due giorni dopo la fine.
+// Per sceglierli senza scrivere codice: citta/?vernissage=prepara (vernissage-prepara.js). Per annunciarne uno:
+// { titolo: '…', artista: 'm03', inizio: '2027-01-15T18:30:00+01:00', minuti: 60, piero: 30 (il regalo a chi è presente; se manca vale PREMI.vernissage), link: 'https://… (videochiamata, facoltativo)', testo: '…',
 //   corpo: 'Female_Adult_05' (l'avatar dell'artista, da PERSONE in avatar.js), benvenuto: ['…'], parole: [['frase sulla prima opera', '…'], …] }
 // benvenuto e parole sono ciò che l'avatar dice nella sala (inaugura.js): solo parole scritte o approvate dall'artista. Se mancano, parla una presentazione con i dati già pubblicati.
-const VERNISSAGE = null;
+const VERNISSAGI = [
+];
+const VERNISSAGE = VERNISSAGI.filter(v => Date.parse(v.inizio) + ((v.minuti || 60) + 2880) * 6e4 > Date.now()).sort((a, b) => Date.parse(a.inizio) - Date.parse(b.inizio))[0] || null;
 
 const IDEE = (() => {
   const DOCS = 'https://gerardogiurinaa29-jpg.github.io/docs/', MAX = 9, Q = new URLSearchParams(location.search), SITO = /\/(museo|citta)\//.test(location.pathname);
@@ -86,13 +89,13 @@ const IDEE = (() => {
 
   // ---------- il vernissage del mese ----------
   const Ve = VERNISSAGE && ARTISTI.some(a => a.id === VERNISSAGE.artista) ? VERNISSAGE : null, vA = Ve && ARTISTI.find(a => a.id === Ve.artista), vI = Ve && new Date(Ve.inizio), vF = Ve && new Date(+vI + (Ve.minuti || 60) * 6e4);
-  const V_ = Ve && foglio('vernissageF', '<p class="chi"></p><h2></h2><p class="di"></p><p class="testo"></p><div class="griglia grandi"></div><div class="az"><a class="pr en" target="_blank" rel="noopener">Entra nell’incontro</a><a class="wa" target="_blank" rel="noopener">Invita su WhatsApp</a><button class="sec ic">Mettilo in calendario</button><button class="sec sa">Entra nella sala 3D</button></div>');
+  const V_ = Ve && foglio('vernissageF', '<p class="chi"></p><h2></h2><p class="di"></p><p class="testo"></p><p class="dono"></p><div class="griglia grandi"></div><div class="az"><button class="pr sa">Entra nella sala</button><a class="en" target="_blank" rel="noopener">Entra nell’incontro</a><a class="wa" target="_blank" rel="noopener">Invita su WhatsApp</a><button class="sec ic">Mettilo in calendario</button></div><p class="nota">L’avatar dell’artista segue un programma scritto, e il pubblico intorno è animato dal computer.</p>');
   const quando = () => vI.toLocaleString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (ora italiana)';
   const vernissage = I.vernissage = () => {
     const t = Date.now(), manca = giorno(vI) - giorno(); V_('.chi').textContent = t > vF ? 'Il vernissage è passato, la mostra resta aperta' : t > vI - 9e5 ? 'Vernissage in corso' : manca === 0 ? 'Vernissage, oggi' : manca === 1 ? 'Vernissage, domani' : `Vernissage, fra ${manca} giorni`;
-    V_('h2').textContent = Ve.titolo; V_('.di').textContent = `${vA.n}, ${quando()}`; V_('.testo').textContent = Ve.testo || ''; V_('.grandi').replaceChildren(...vA.o.map((_, n) => trova(vA.id + '-' + n)).map(o => miniatura(o, () => scheda(o), '', true)));
-    const en = V_('.en'); en.hidden = !Ve.link || t > vF; if (Ve.link) en.href = Ve.link; V_('.wa').href = wa(`Un invito per te: ${Ve.titolo}, vernissage di ${vA.n} a I-Piero\n${quando()}\n${DOCS}museo/?vernissage`); V_('.ic').hidden = t > vF; V_('.sa').onclick = () => INAUGURA.entra();
-    V_('.ic').onclick = () => { const z = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), e = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), a = el('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//I-Piero//Vernissage//IT', 'BEGIN:VEVENT', `UID:vernissage-${z(vI)}@i-piero`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(vI)}`, `DTEND:${z(vF)}`, `SUMMARY:${e('Vernissage I-Piero: ' + Ve.titolo)}`, `DESCRIPTION:${e(vA.n + '\n' + DOCS + 'museo/?vernissage')}`, `URL:${Ve.link || DOCS + 'museo/?vernissage'}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' })); a.download = 'vernissage-i-piero.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    V_('h2').textContent = Ve.titolo; V_('.di').textContent = `${vA.n}, ${quando()}`; V_('.testo').textContent = Ve.testo || ''; V_('.dono').textContent = t > vF ? '' : INAUGURA.regalo(); V_('.grandi').replaceChildren(...vA.o.map((_, n) => trova(vA.id + '-' + n)).map(o => miniatura(o, () => scheda(o), '', true)));
+    const en = V_('.en'); en.hidden = !Ve.link || t > vF; if (Ve.link) en.href = Ve.link; V_('.wa').href = wa(`Un invito per te: ${Ve.titolo}, vernissage di ${vA.n} a I-Piero\n${quando()}\n${DOCS}citta/?vernissage`); V_('.ic').hidden = t > vF; V_('.sa').onclick = () => INAUGURA.entra();
+    V_('.ic').onclick = () => { const z = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), e = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), a = el('a'); a.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//I-Piero//Vernissage//IT', 'BEGIN:VEVENT', `UID:vernissage-${z(vI)}@i-piero`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(vI)}`, `DTEND:${z(vF)}`, `SUMMARY:${e('Vernissage I-Piero: ' + Ve.titolo)}`, `DESCRIPTION:${e(vA.n + '\n' + DOCS + 'citta/?vernissage')}`, `URL:${Ve.link || DOCS + 'citta/?vernissage'}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' })); a.download = 'vernissage-i-piero.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     H.apri('#vernissageF');
   };
 

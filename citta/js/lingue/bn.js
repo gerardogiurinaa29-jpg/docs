@@ -2012,4 +2012,15 @@ LINGUE.metti('bn', {"Città I-Piero in 3D":"I-Piero থ্রিডি শহর
 "I tuoi gusti restano su questo dispositivo.":"আপনার পছন্দ এই ডিভাইসেই থাকে।",
 "Scegli un motivo":"একটি কারণ বেছে নিন",
 "Altre tre opere":"আরও তিনটি শিল্পকর্ম",
-"Come nella foto":"ছবির মতো"});
+"Come nella foto":"ছবির মতো",
+"Vernissage fra {0}:{1}, entra":"উদ্বোধন {0}:{1} পরে, ভেতরে আসুন",
+"Vernissage in corso, entra":"উদ্বোধন চলছে, ভেতরে আসুন",
+"In regalo {0} Piero a chi resta in sala almeno {1} minuti.":"যিনি অন্তত {1} মিনিট হলে থাকবেন, তাঁর জন্য {0} Piero উপহার।",
+"Hai già ricevuto il regalo di {0} Piero.":"আপনি ইতিমধ্যে {0} Piero উপহার পেয়েছেন।",
+"Fra {0}:{1} il tuo regalo: {2} Piero":"আপনার উপহার {0}:{1} পরে: {2} Piero",
+"Il regalo di questo vernissage":"এই উদ্বোধনের উপহার",
+"Vieni al vernissage":"উদ্বোধনে আসুন",
+"{0} Piero in regalo a chi è presente.":"উপস্থিতদের জন্য {0} Piero উপহার।",
+"L’avatar dell’artista segue un programma scritto, e il pubblico intorno è animato dal computer.":"শিল্পীর অবতার একটি লিখিত অনুষ্ঠানসূচি অনুসরণ করে, আর চারপাশের দর্শক কম্পিউটারে অ্যানিমেট করা।",
+"Così arriva il regalo. In prova non si aggiunge al saldo":"উপহার এভাবেই আসে। পরীক্ষায় এটি ব্যালেন্সে যোগ হয় না",
+"Chiudi l’avviso":"বিজ্ঞপ্তি বন্ধ করুন"});

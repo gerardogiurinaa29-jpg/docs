@@ -7,7 +7,7 @@ GIOCO.monta = A => {
   let au; const nota = (...n) => { if (SUONO.muta) return; try { au = au || new (window.AudioContext || window.webkitAudioContext)(); au.resume(); n.forEach((f, i) => { const o = au.createOscillator(), g = au.createGain(), t = au.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + .42); o.connect(g).connect(au.destination); o.start(t); o.stop(t + .45); }); } catch (e) { } };
   const premio = document.createElement('div'); premio.id = 'premio'; premio.setAttribute('aria-live', 'polite'); document.body.append(premio); let pT; const festa = (a, b) => { premio.replaceChildren(el('b', '', a), el('span', '', b)); premio.classList.remove('su'); void premio.offsetWidth; premio.classList.add('su'); clearTimeout(pT); pT = setTimeout(() => premio.classList.remove('su'), 3600); nota(660, 880, 1320); };
   GIOCO.guadagnato = n => { G.xp += n; salva(); if (n === 1) nota(1180, 1570); setTimeout(CAMMINO.segna, 3800); };
-  const vinci = (n, perche) => { A.guadagna(n); festa('+' + n + ' Piero', perche); };
+  const vinci = GIOCO.premia = (n, perche) => { A.guadagna(n); festa('+' + n + ' Piero', perche); }; GIOCO.festa = festa;
 
   GIOCO.evento = (n, k) => { const L = G.fatti[n] = G.fatti[n] || []; k = String(k); if (L.includes(k)) return false; L.push(k); if (L.length > 60) L.shift(); salva(); return true; };
   // un gioco finito vale sempre lo stesso, una volta al giorno
@@ -36,7 +36,7 @@ GIOCO.monta = A => {
       riga('Fermati davanti alle opere di un artista', `${p.galleria} Piero per galleria, una volta al giorno.` + (ng ? ` Oggi: ${ng}.` : ' Passare di corsa non conta.'), ng),
       riga('Finisci un gioco sulle opere', `${p.gioco} Piero per ogni gioco, una volta al giorno.`, ABITA.oggi('gioco:')),
       riga('Torna domani', `${p.ritorno} Piero per ogni giorno di seguito.` + (ns > 1 ? ` Sei al ${ns}° giorno.` : ''), ns > 1),
-      riga('Scrivi che cosa hai sentito', `${p.recensione} Piero, una volta per artista.`, Object.keys(mem('ipiero-recensioni') || {}).length),
+      riga('Scrivi che cosa hai sentito', `${p.recensione} Piero, una volta per artista.`, Object.keys(mem('ipiero-recensioni') || {}).length), ...(INAUGURA.dono ? [riga('Vieni al vernissage', `${INAUGURA.dono} Piero in regalo a chi è presente.`, INAUGURA.avuto())] : []),
       riga('Parla con un artista nella sua galleria', `In arrivo. Varrà ${p.parla} Piero.`, false, ' poi'), riga('Invita una persona', `In arrivo. Varrà ${p.invito} Piero quando avrà visitato ${p.invitoGallerie} gallerie.`, false, ' poi'));
     const g = H('.gio'); g.replaceChildren(); g.className = 'gio carte'; GIOCHI.forEach(([id, t, s, f], i) => { const c = el('button', 'carta'); c.append(quadro(ARTISTI[(i * 23 + new Date().getDate()) % ARTISTI.length], 0, ''), el('b', '', t), el('span', '', ABITA.fatto('gioco:' + id) ? 'Fatto oggi' : s)); c.onclick = f; g.append(c); });
     H('.liv').replaceChildren(...LIVELLI.map(([q, t, x], i) => riga(t, i > l ? q + '. ' + x : x, i <= l)));

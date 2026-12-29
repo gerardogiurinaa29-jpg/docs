@@ -3,7 +3,7 @@
 // Le traduzioni sono in js/lingue/xx.js, con la frase italiana come chiave. {0}, {1} sono le parti che cambiano. Una frase senza traduzione resta in italiano.
 // L'elenco sono le dieci lingue più parlate al mondo (Ethnologue 2026, madrelingua e non), più l'italiano.
 const LINGUE = (() => {
-  const VER = '5', L = { elenco: [['it', 'Italiano'], ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو']] };
+  const VER = '6', L = { elenco: [['it', 'Italiano'], ['en', 'English'], ['zh', '中文'], ['hi', 'हिन्दी'], ['es', 'Español'], ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'], ['id', 'Bahasa Indonesia'], ['ur', 'اردو']] };
   const TASTO = { it: 'Seleziona lingua', en: 'Select language', zh: '选择语言', hi: 'भाषा चुनें', es: 'Selecciona idioma', ar: 'اختر اللغة', fr: 'Choisir la langue', bn: 'ভাষা বেছে নিন', pt: 'Selecionar idioma', id: 'Pilih bahasa', ur: 'زبان منتخب کریں' };
   const LOCALE = { en: 'en-GB', zh: 'zh-CN', hi: 'hi-IN-u-nu-latn', es: 'es-ES', ar: 'ar-u-nu-latn', fr: 'fr-FR', bn: 'bn-BD-u-nu-latn', pt: 'pt-BR', id: 'id-ID', ur: 'ur-PK-u-nu-latn' };
   const CHI = 'ipiero-lingua', valida = c => L.elenco.some(l => l[0] === c), destra = c => c === 'ar' || c === 'ur';

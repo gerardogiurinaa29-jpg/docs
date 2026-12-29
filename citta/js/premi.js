@@ -9,7 +9,9 @@ const PREMI = {
   invito: 50,         // invitare una persona che entra davvero (serve il servizio degli incontri)
   invitoGallerie: 3,  // quante gallerie deve visitare chi è stato invitato
   benvenuto: 100,     // registrare il proprio avatar: il passo del cammino però si raggiunge solo abitando
-  recensione: 5       // scrivere che cosa si è sentito davanti a un'opera, una volta per artista
+  recensione: 5,      // scrivere che cosa si è sentito davanti a un'opera, una volta per artista
+  vernissage: 30,     // il regalo a chi è presente a un vernissage, una volta sola; ogni vernissage può averne uno suo (idee.js)
+  vernissageMinuti: 2 // per quanti minuti bisogna restare in sala
 };
 // [come ci si arriva, nome, che cosa apre, sconto sugli arredi]. A che passo si è lo dice cammino.js.
 const LIVELLI = [
