@@ -1,6 +1,10 @@
 // Persone vere: corpi, volti e abiti da fotografie, movimenti registrati dal vivo.
 // Modelli: Microsoft Rocketbox Avatar Library, licenza MIT (vedi umani/LICENZA.txt).
 const UMANI = { tipi: [], pronti: false };
+// quanto sono chiari i capelli di ogni corpo: serve a cambiarne il colore senza perdere le ciocche
+const CHIOME = { Business_Female_03: .0007, Business_Male_02: .0008, Female_Adult_02: .0024, Female_Adult_05: .0018, Female_Adult_06: .18, Female_Adult_08: .0035, Female_Adult_09: .0073, Female_Adult_11: .0008, Female_Adult_13: .052, Female_Adult_14: .0122, Female_Party_02: .0019, Male_Adult_02: .0018, Male_Adult_03: .0238, Male_Adult_04: .0016, Male_Adult_07: .0009, Male_Adult_08: .0044 };
+// ognuno ha i suoi capelli e la sua carnagione: stesso corpo, persone diverse
+UMANI.varia = (p, T) => { if (T.anni || /Anzian/.test(T.nome) || T.nome === UMANI.SEN || !p.c) return; const n = T.nome, r = Math.random, ricci = /Party_02|Male_Adult_0[47]$/.test(n), scuri = /Male_Adult_(04|12|15)$/.test(n), u = r(), kc = !CHIOME[n] || n === 'Female_Adult_13' ? 0 : /Female_Adult_08|Male_Adult_04/.test(n) ? (u < .5 ? 0 : 1) : u < .3 ? 0 : ricci ? (u < .7 ? 1 : 2) : [1, 2, 2, 6, 3, 4, 5, 6][r() * 8 | 0], q = r(), kp = scuri ? (q < .55 ? 0 : 3) : kc === 4 || kc === 3 ? 0 : q < .45 ? 0 : q < .72 ? 1 : q < .9 ? 2 : 4; p.c[4] = (kc + 7 * kp) / 100; };
 {
 // tutti = computer; la prima metà basta per il telefono
 UMANI.cast = PERSONE; // in avatar.js
@@ -72,7 +76,7 @@ const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines ||
  if(cP.z<.5){ float f=abs(fract(t*(.19+.05*st.w)+st.w*7.)-.5),b=1.-smoothstep(.006,.02,f),lp=0.; for(int i=0;i<4;i++) if(bi[i]>6.5&&bi[i]<8.5) lp+=bw[i]; transformed.y-=lp*b*.011; transformed.z+=lp*b*.002; }
 #endif
  transformed-=uCollo; transformed=suGiu(transformed,-su)+uCollo;`);
-    s.fragmentShader = 'uniform sampler2D uViso,uAbito; uniform vec2 uHd; uniform float uLm,uVe,uVi; varying vec3 vTi,vSt; varying float vAlt,vOr; ' + VOLTI.pars + '' + s.fragmentShader.replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); float zo=vMapUv.x;
+    s.fragmentShader = 'uniform sampler2D uViso,uAbito; uniform vec2 uHd; uniform float uLm,uVe,uVi,uCh; varying vec3 vTi,vSt; varying float vAlt,vOr; ' + VOLTI.pars + '' + s.fragmentShader.replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); float zo=vMapUv.x;
 #if PESI==4
  if(zo>.4&&zo<.8&&uHd.x>0.) tx.rgb=mix(tx.rgb,texture2D(uViso,vec2((zo-.4)*2.5,vMapUv.y)).rgb,uHd.x); else if(zo<.4&&uHd.y>0.) tx=mix(tx,texture2D(uAbito,vec2(zo*2.5,vMapUv.y)),uHd.y);
 #endif
@@ -83,7 +87,10 @@ const patch = (m, C, U, pesi, ombra) => { m.defines = Object.assign(m.defines ||
 #else
  gCa=zo>.8?1.:0.; gPe*=1.-gCa;
 #endif
- diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:' + VOLTI.ruvido + ';').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vOr*.92;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if PESI==4\n' + VOLTI.normaleFolla + '\n#endif\n if(vOr>.5&&vMapUv.x>.8) normal=normalize(vNormal); /* statua d\'oro: capelli dello stesso metallo */\n').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+ /* capelli e carnagione cambiano da persona a persona: il codice viaggia nella parte bassa di vOr */
+ if(vOr>.005&&vOr<.5){ int kv=int(vOr*100.+.5), kc=kv%7, kp=kv/7; if(kc>0&&uCh>0.){ vec3 H=kc==1?vec3(.007,.006,.006):kc==2?vec3(.015,.0068,.0034):kc==3?vec3(.029,.0088,.0036):kc==4?vec3(.062,.036,.016):kc==5?vec3(.040,.034,.029):vec3(.024,.0135,.0072); tx.rgb=mix(tx.rgb,H*clamp(dot(tx.rgb,vec3(.3,.59,.11))/uCh,.3,1.7),gCa*.94); }
+  if(kp>0){ float mx=max(tx.r,max(tx.g,tx.b)), sa=(mx-min(tx.r,min(tx.g,tx.b)))/max(mx,.001); vec3 P=kp==1?vec3(.82,.77,.71):kp==2?vec3(.60,.50,.42):kp==3?vec3(1.32,1.24,1.16):vec3(.42,.33,.27); tx.rgb*=mix(vec3(1.),P,gPe*(1.-gCa)*smoothstep(.10,.28,sa)); } }
+ diffuseColor.rgb*=tx.rgb; diffuseColor.a=1.;`).replace('#include <alphatest_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vOr>.5?.34:' + VOLTI.ruvido + ';').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=step(.5,vOr)*.92;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if PESI==4\n' + VOLTI.normaleFolla + '\n#endif\n if(vOr>.5&&vMapUv.x>.8) normal=normalize(vNormal); /* statua d\'oro: capelli dello stesso metallo */\n').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if PESI==4
 ${VOLTI.luceFolla()}
 #else
@@ -107,7 +114,7 @@ UMANI.carica = async (U, HD, base = 'umani/') => { const v = MATERIA.V, AL = !HD
   const [A, ...R] = await Promise.all([prendi(base + 'moti.bin' + v), ...L.map(c => prendi(base + c[0] + '.bin' + v))]), famiglia = {};
   const CA = await Promise.all(R.map((C, i) => C.ao || VOLTI.cavo(L[i][0], false, C.q.length / 4)));
   UMANI.tipi = R.map((C, i) => { VOLTI.chioma(C); const g = {}; const at = (n, a, d, norm) => { g[n] = new THREE.BufferAttribute(a, d, norm); }; at('position', C.q, 4, true); at('normal', C.n, 4, true); at('uv', C.uv, 2, true); at('bi', C.bi, 4); at('bw', C.bw, 4, true); at('ao', CA[i], 1, true); const b = C.inv.subarray(5 * 12, 6 * 12), M = new M4().set(...b, 0, 0, 0, 1).invert().elements;
-    const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', comp: i >= da, foto: C.h.foto || L[i][0], anni: C.h.anni || 0, dita: C.h.anni || C.h.anziano ? .6 : 0, tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uVivi: VIVI.u.uVivi, uForme: { value: UMANI.vuoto }, uFq: { value: new Array(8).fill(0) }, uFp: { value: 0 }, uOcA: { value: new V3() }, uOcB: { value: new V3() }, uOssa: { value: ossa(C, A) }, uBr: { value: [new M4(), new M4(), new M4()] }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: C.h.orlo || ORLO[L[i][0]] || .92 } };
+    const T = { nome: L[i][0], titolo: L[i][1], donna: C.h.s === 'f', comp: i >= da, foto: C.h.foto || L[i][0], anni: C.h.anni || 0, dita: C.h.anni || C.h.anziano ? .6 : 0, tinta: L[i][0] === 'Female_Adult_09' || L[i][0] === 'Business_Male_02' ? 0 : C.h.tinta, g, C, u: {}, mats: [], visto: false }; T.u = { uCh: { value: CHIOME[L[i][0]] || 0 }, uVivi: VIVI.u.uVivi, uForme: { value: UMANI.vuoto }, uFq: { value: new Array(8).fill(0) }, uFp: { value: 0 }, uOcA: { value: new V3() }, uOcB: { value: new V3() }, uOssa: { value: ossa(C, A) }, uBr: { value: [new M4(), new M4(), new M4()] }, uViso: { value: UMANI.vuoto }, uAbito: { value: UMANI.vuoto }, uHd: { value: new THREE.Vector2() }, uK: { value: C.h.clip.slice(0, 4).map(c => new V3(...c)) }, uLo: { value: new V3(...C.h.lo) }, uHi: { value: new V3(...C.h.hi) }, uCollo: { value: new V3(M[12], M[13], M[14]) }, uLm: { value: Math.max(.012, C.h.lm) }, uVe: { value: L[i][0] === 'Business_Male_02' ? 1 : C.h.gonna }, uVi: { value: C.h.orlo || ORLO[L[i][0]] || .92 } };
     // l'abito e il volto arrivano mentre la città è già aperta: prima di allora la persona non si vede
     const metti = t => { const v = T.map; for (const m of T.mats) { m.map = t; if (!v) m.needsUpdate = true; } T.map = t; T.visto = true; for (const q of T.piccoli || []) q.riceve(t); if (v) v.dispose(); }, rilievo = n => { for (const q of T.piccoli || []) q.rilievo(n); if (n) for (const m of T.mats) if (m.defines.PESI > 1) { m.normalMap = n; m.normalScale = new THREE.Vector2(.8, -.8); m.needsUpdate = true; } T.nor = n; };
     // la sorella piccola porta le stesse foto della grande: una sola copia sulla scheda grafica
