@@ -128,15 +128,63 @@ a{color:inherit}
 .btn.o{background:transparent;color:var(--cream);border:1px solid var(--gold)}
 .foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 </style>
-<h2>I-Piero, la città dell'arte in 3D</h2>
-<p class="sub">Entra in città con il cliente: Senecio la racconta a voce, poi si cammina con l'avatar fra le opere dei 92 artisti. Da computer, tablet e telefono.</p>
+<style>
+.eroe{display:block;position:relative;border:1px solid var(--gold);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.eroe img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.cit{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(6,20,42,.6);text-decoration:none;display:flex;flex-direction:column}
+.cit:hover,.cit:focus-visible{border-color:var(--gold)}.cit:focus-visible,.eroe:focus-visible,.gio a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.cit img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.cit div{padding:12px 14px 16px}
+.cit b{display:block;font:700 19px/1.2 "Source Serif 4",Georgia,serif;margin:4px 0 6px}.cit div>span{display:block;font-size:14px;color:var(--mute)}.cit .k{color:var(--gold2);font-size:12px}.cit .pill{display:inline-block;color:var(--navy);font-size:13px}
+.nov{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:15px}.nov li{border-top:1px solid var(--line);padding-top:10px}.nov b{color:var(--gold2)}
+.gio{display:flex;flex-wrap:wrap;gap:8px}.gio a{padding:10px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.25;min-height:44px}.gio a span{display:block;font-weight:400;font-size:13px;color:var(--mute)}.gio a:hover{border-color:var(--gold)}
+h3.g{font:700 19px/1.2 "Source Serif 4",Georgia,serif;margin:22px 0 10px}
+@media(max-width:760px){.cits,.nov{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2 id="i-piero">I-Piero, la città dell'arte in 3D</h2>
+<p class="sub">Entra in città con il cliente: Senecio la racconta a voce, poi si cammina con l'avatar fra le gallerie dei 92 artisti. Da computer, tablet e telefono, in 11 lingue.</p>
+<a class="eroe" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/" target="_blank" rel="noopener"><img src="img/citta-piazza.jpg" alt="La piazza di I-Piero al tramonto: entra in città"></a>
 <div class="museo">
  <a class="btn" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/" target="_blank" rel="noopener">Entra in I-Piero →</a>
+ <a class="btn o" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#artisti" target="_blank" rel="noopener">Cerca un artista</a>
  <a class="btn o" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#aa29" target="_blank" rel="noopener">Galleria aA29</a>
  <a class="btn o" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#spazi" target="_blank" rel="noopener">Spazi da acquistare oggi</a>
+ <a class="btn o" href="https://wa.me/?text=La%20porta%20%C3%A8%20aperta.%20Entra%20in%20I-Piero%3A%20https%3A%2F%2Fgerardogiurinaa29-jpg.github.io%2Fdocs%2Fbenvenuto%2F" target="_blank" rel="noopener">Invita su WhatsApp</a>
 </div>
-<div class="docs" style="margin-top:14px">
- <div class="doc"><img src="img/biglietto-museo.jpg" alt="Biglietto del museo da inviare su WhatsApp" style="object-fit:contain;background:#0f0d0b"><div><span class="k">Da inviare all'artista</span><b>Biglietto museo – WhatsApp</b><span>L'invito con il QR che ora apre la nuova città e i loghi Re d'Italia Art e I-Piero.</span><button class="pill shr" data-f="img/biglietto-museo.jpg" data-n="Biglietto Re d'ItalIA Art Virtual Museum.jpg" style="border:0;cursor:pointer;font:inherit;font-weight:700">Invia</button> <a class="pill" href="img/biglietto-museo.jpg" download="Biglietto museo - WhatsApp.jpg" style="text-decoration:none">Scarica</a></div></div>
+<h3 class="g">Le novità della città</h3>
+<div class="cits" style="margin-top:0">
+ <a class="cit" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#dentro-museo" target="_blank" rel="noopener"><img src="img/citta-museo.jpg" alt="" loading="lazy"><div><span class="k">Museo</span><b>Museo Re d'ItalIA Art</b><span>Si entra e si percorrono i piani a piedi, davanti alle opere.</span><span class="pill">Entra nel museo</span></div></a>
+ <a class="cit" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#cristallo" target="_blank" rel="noopener"><img src="img/citta-cristallo.jpg" alt="" loading="lazy"><div><span class="k">Nuovo</span><b>Isola di Cristallo</b><span>Quattordici spazi di vetro per installazioni e sculture: cupole, poligoni e duplex.</span><span class="pill">Vai all'isola</span></div></a>
+ <a class="cit" href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#prodigi" target="_blank" rel="noopener"><img src="img/citta-giochi.jpg" alt="" loading="lazy"><div><span class="k">Videogiochi</span><b>Isola dei Prodigi</b><span>15 capolavori in cui si entra per giocare e guadagnare Piero.</span><span class="pill">Vai all'isola</span></div></a>
+</div>
+<ul class="nov">
+ <li><b>Una galleria per ogni artista.</b> Tutti i 92 hanno il loro spazio, con il nome sul vetro. Gli spazi liberi hanno il cartello «Affitta / Compra».</li>
+ <li><b>Servizi in ogni galleria.</b> Stampe, cover e altri oggetti, ufficio legale, agevolazioni fiscali, assicurazione, certificato.</li>
+ <li><b>Pagare anche in Piero.</b> Fino al 50% del prezzo di un'opera. La cassa prepara la richiesta, l'incasso avviene poi con la galleria.</li>
+ <li><b>Provala a casa.</b> Il cliente vede l'opera su una parete, con cornice e passepartout.</li>
+ <li><b>I consigli di Senecio.</b> Si confidano i propri gusti e Senecio propone le opere adatte.</li>
+ <li><b>Avatar personale.</b> Chi registra il suo riceve 100 Piero di prova.</li>
+</ul>
+<h3 class="g">Entra subito in un capolavoro</h3>
+<div class="gio">
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-bosch" target="_blank" rel="noopener">Il giardino delle delizie<span>Hieronymus Bosch</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-posto" target="_blank" rel="noopener">La famiglia di Carlo IV<span>Francisco Goya</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-perla" target="_blank" rel="noopener">Notte stellata<span>Vincent van Gogh</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-tetti" target="_blank" rel="noopener">La Gioconda<span>Leonardo da Vinci</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-restauro" target="_blank" rel="noopener">Las Meninas<span>Diego Velázquez</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-onda" target="_blank" rel="noopener">La grande onda di Kanagawa<span>Katsushika Hokusai</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-vespa" target="_blank" rel="noopener">La ragazza con l’orecchino di perla<span>Johannes Vermeer</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-ladro" target="_blank" rel="noopener">L’urlo<span>Edvard Munch</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-ninfee" target="_blank" rel="noopener">Lo stagno delle ninfee<span>Claude Monet</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-falso" target="_blank" rel="noopener">La ronda di notte<span>Rembrandt</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-viandante" target="_blank" rel="noopener">Viandante sul mare di nebbia<span>Caspar David Friedrich</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-icaro" target="_blank" rel="noopener">La caduta di Icaro<span>Pieter Bruegel il Vecchio</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-neve" target="_blank" rel="noopener">Cacciatori nella neve<span>Pieter Bruegel il Vecchio</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-zattera" target="_blank" rel="noopener">La zattera della Medusa<span>Théodore Géricault</span></a>
+ <a href="https://gerardogiurinaa29-jpg.github.io/docs/citta/#gioco-oro" target="_blank" rel="noopener">Danae e la pioggia d’oro<span>Tiziano</span></a>
+</div>
+<div class="docs" style="margin-top:18px">
+ <div class="doc"><img src="img/biglietto-museo.jpg" alt="Biglietto d'ingresso da inviare su WhatsApp" style="object-fit:contain;background:#0f0d0b"><div><span class="k">Da inviare all'artista</span><b>Biglietto d'ingresso – WhatsApp</b><span>L'invito con il QR che apre la città nuova.</span><button class="pill shr" data-f="img/biglietto-museo.jpg" data-n="Biglietto Re d'ItalIA Art Virtual Museum.jpg" style="border:0;cursor:pointer;font:inherit;font-weight:700">Invia</button> <a class="pill" href="img/biglietto-museo.jpg" download="Biglietto museo - WhatsApp.jpg" style="text-decoration:none">Scarica</a></div></div>
 </div>
 
 <style>
@@ -150,7 +198,7 @@ a{color:inherit}
 .qf{width:100%;max-width:420px;padding:12px 14px;border-radius:10px;border:1px solid var(--gold);background:rgba(6,20,42,.8);color:var(--cream);font:16px "Source Sans 3",sans-serif;margin:0 0 14px}
 </style>
 <h2>QR degli artisti</h2>
-<p class="sub">Un biglietto per ogni artista selezionato: il QR apre la città davanti alla sua opera. Cerca il nome e invialo su WhatsApp.</p>
+<p class="sub">Un biglietto per ogni artista selezionato: il QR apre la città nuova e porta alle sue opere. Cerca il nome e invialo su WhatsApp.</p>
 <input class="qf" id="qf" type="search" placeholder="Cerca un artista…" aria-label="Cerca un artista">
 <div class="qrs" id="qrs"></div>
 <p class="foot">M&amp;M Re d'Italia Art · Via San Leonardo, Tr. Migliaro, c/o San Leonardo Palace · 84131 Salerno · Tel. 089 301397 · P. IVA 06191200655</p>
