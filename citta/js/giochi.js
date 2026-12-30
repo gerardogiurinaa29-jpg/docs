@@ -4,7 +4,7 @@ const GIOCHI3D = { fatti: {}, attivo: null,
   isola: 'Isola dei Prodigi', // il nome dell'isola dei giochi: si cambia solo qui
   // fuori si legge sempre l'opera, mai il nome del gioco: nome = titolo dell'opera, poi anno, artista e dove = il museo che la espone; quadro = citta/giochi/quadro-….jpg (piccolo) e quadro-…-g.jpg (definito)
   lista: [
-    { id: 'bosch', posto: 1, gioco: 'La cavalcata', file: 'gioco-bosch', nome: 'Il giardino delle delizie', anno: '1500', artista: 'Hieronymus Bosch', quadro: 'bosch', dove: 'Museo del Prado, Madrid', sotto: 'Galoppa nei tre pannelli saltando da un animale all’altro' },
+    { id: 'bosch', posto: 1, gioco: 'L’orchestra dell’Inferno', file: 'gioco-inferno', nome: 'Il giardino delle delizie', anno: '1500', artista: 'Hieronymus Bosch', quadro: 'bosch', dove: 'Museo del Prado, Madrid', sotto: 'Fai suonare gli strumenti dipinti da Bosch' },
     { id: 'posto', base: 'posto', file: 'gioco-posto', nome: 'La famiglia di Carlo IV', anno: '1800', artista: 'Francisco Goya', quadro: 'goya', dove: 'Museo del Prado, Madrid', sotto: 'Le figure sono scese dal quadro: rimettile al loro posto' },
     { id: 'perla', posto: 1, gioco: 'Il volo tra le stelle', file: 'gioco-perla', nome: 'Notte stellata', anno: '1889', artista: 'Vincent van Gogh', quadro: 'notte', dove: 'MoMA, New York', sotto: 'Vola sui nastri di vento, di stella in stella, fino alla luna' },
     { id: 'tetti', posto: 1, gioco: 'Il furto', file: 'gioco-tetti', nome: 'La Gioconda', anno: '1503', artista: 'Leonardo da Vinci', quadro: 'gioconda', dove: 'Museo del Louvre, Parigi', sotto: 'L’hanno rubata: insegui il ladro sopra i tetti della città' },
